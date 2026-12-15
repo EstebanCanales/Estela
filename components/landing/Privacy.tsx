@@ -4,9 +4,14 @@ const VERBS = [
   { n: "03", t: "Borrar", d: "Un clic y se olvida. De verdad." },
 ];
 
+import AsciiVideo from "./AsciiVideo";
+import { AURORA } from "./Hero";
+
 export default function Privacy() {
   return (
-    <section id="privacidad" className="gx-wrap py-28 md:py-40">
+    <section id="privacidad" className="relative overflow-hidden">
+      <AsciiVideo sources={AURORA} box={[0.5, 0.5, 0.9]} boxMobile={[0.5, 0.3, 0.5]} levels={[0.1, 0.8]} intensity={0.85} interactive={false} className="gx-ascii gx-ascii--top" />
+      <div className="gx-wrap relative z-10 pb-28 pt-[44svh] md:pb-40">
       <div className="gx-reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <h2 className="gx-h2">
           Tu memoria
@@ -22,6 +27,7 @@ export default function Privacy() {
             <p className="mt-3 text-[15px] text-[var(--mute)]">{v.d}</p>
           </div>
         ))}
+      </div>
       </div>
     </section>
   );

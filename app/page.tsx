@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import "@/components/landing/landing.css";
 import Nav from "@/components/landing/Nav";
 import Hero from "@/components/landing/Hero";
+import Marquee from "@/components/landing/Marquee";
+import Manifesto from "@/components/landing/Manifesto";
 import Steps from "@/components/landing/Steps";
+import Product from "@/components/landing/Product";
+import BeforeAfter from "@/components/landing/BeforeAfter";
 import Connect from "@/components/landing/Connect";
 import Privacy from "@/components/landing/Privacy";
 import Closing from "@/components/landing/Closing";
@@ -19,10 +23,13 @@ export default function Home() {
       <div className="gx-grain" aria-hidden="true" />
       <Nav />
       <Hero />
+      <Marquee />
+      <Manifesto />
       <Steps />
+      <Product />
+      <BeforeAfter />
       <div className="gx-wrap gx-rule" />
       <Connect />
-      <div className="gx-wrap gx-rule" />
       <Privacy />
       <Closing />
       <Reveal />

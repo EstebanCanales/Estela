@@ -9,8 +9,14 @@ export function Arrow() {
   );
 }
 
-export const RAICES = ["video/raices.webm", "video/raices.mp4"];
-export const RED = ["video/red.webm", "video/red.mp4"];
+const v = (n: string) => [`video/${n}.webm`, `video/${n}.mp4`];
+export const RAICES = v("raices");
+export const RED = v("red");
+export const ESTRELLAS = v("estrellas");
+export const AURORA = v("aurora");
+export const FUEGO = v("fuego");
+export const OLAS = v("olas");
+export const GAVIOTA = "video/gaviota.jpg";
 
 export default function Hero() {
   return (

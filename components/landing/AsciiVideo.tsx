@@ -11,7 +11,9 @@ import { useEffect, useRef } from "react";
 
 type Props = {
   /** Rutas del video, en orden de preferencia (webm, mp4). */
-  sources: string[];
+  sources?: string[];
+  /** Imagen fija en lugar de video (se mueve apenas, para que respire). */
+  image?: string;
   /** Lado de cada celda en px de CSS. */
   cell?: number;
   /** Lado de la celda en pantallas chicas. */
@@ -128,7 +130,8 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 }
 
 export default function AsciiVideo({
-  sources,
+  sources = [],
+  image,
   cell = 5,
   cellMobile = 4,
   box = [0.5, 0.5, 1.1],
@@ -145,7 +148,16 @@ export default function AsciiVideo({
 
   useEffect(() => {
     const cv = canvas.current!;
-    const vid = video.current!;
+    const vid = video.current;
+    let img: HTMLImageElement | null = null;
+    let imgReady = false;
+    let upload = false;
+    if (image) {
+      img = new Image();
+      img.decoding = "async";
+      img.onload = () => { imgReady = true; upload = true; };
+      img.src = image;
+    }
     const host = wrap.current!;
     const gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
     if (!gl) return;
@@ -218,25 +230,38 @@ export default function AsciiVideo({
     }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    vid.muted = true;
-    const play = () => vid.play().catch(() => {});
-    if (reduce) vid.addEventListener("loadeddata", () => { vid.currentTime = 2.5; }, { once: true });
-    else play();
+    const play = () => vid?.play().catch(() => {});
+    if (vid) {
+      vid.muted = true;
+      if (reduce) vid.addEventListener("loadeddata", () => { vid.currentTime = 2.5; }, { once: true });
+    }
 
-    let visible = true;
+    let visible = false;
+    let t0 = -1;
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (!reduce) (visible ? play() : vid.pause());
-    });
+      if (visible && t0 < 0) t0 = performance.now();
+      if (vid && !reduce) (visible ? play() : vid.pause());
+    }, { rootMargin: "120px" });
     io.observe(host);
 
-    const t0 = performance.now();
     let raf = 0;
     const frame = () => {
       raf = requestAnimationFrame(frame);
-      if (!visible) return;
+      if (!visible || t0 < 0) return;
       const t = (performance.now() - t0) / 1000;
-      if (vid.readyState >= 2) {
+      if (img && imgReady) {
+        if (upload) {
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.uniform2f(uVid, img.naturalWidth, img.naturalHeight);
+          upload = false;
+        }
+        if (!reduce) {
+          const b = host.clientWidth < 700 && boxMobile ? boxMobile : box;
+          gl.uniform3f(uBox, b[0] + Math.sin(t * 0.21) * 0.012, b[1] + Math.sin(t * 0.33) * 0.018, b[2] * (1 + Math.sin(t * 0.17) * 0.015));
+        }
+      } else if (vid && vid.readyState >= 2) {
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
         gl.uniform2f(uVid, vid.videoWidth, vid.videoHeight);
@@ -260,16 +285,18 @@ export default function AsciiVideo({
     };
     // Las cajas y niveles son constantes por instancia.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cell, cellMobile, intensity, interactive, mirror]);
+  }, [cell, cellMobile, intensity, interactive, mirror, image]);
 
   return (
     <div ref={wrap} className={className} aria-hidden="true">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
-      <video ref={video} muted loop playsInline autoPlay preload="auto" className="hidden">
-        {sources.map((s) => (
-          <source key={s} src={s} type={s.endsWith(".webm") ? "video/webm" : "video/mp4"} />
-        ))}
-      </video>
+      {sources.length > 0 && (
+        <video ref={video} muted loop playsInline preload="metadata" className="hidden">
+          {sources.map((s) => (
+            <source key={s} src={s} type={s.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+          ))}
+        </video>
+      )}
     </div>
   );
 }
