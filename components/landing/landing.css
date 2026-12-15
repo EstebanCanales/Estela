@@ -1,4 +1,4 @@
-/* Genio · landing. Paleta Obsidian Chrome. */
+/* Estela · landing. Paleta Obsidian Chrome. */
 html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 
 .gx {
@@ -35,17 +35,18 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 .gx-label::before { content: "["; }
 .gx-label::after { content: "]"; }
 
-.gx-wrap { width: min(1320px, 100% - 48px); margin-inline: auto; }
+.gx-wrap { width: min(1480px, 100% - 48px); margin-inline: auto; }
+@media (min-width: 900px) { .gx-wrap { width: min(1480px, 100% - 112px); } }
 
 .gx-h1 {
   font-weight: 500;
-  font-size: clamp(44px, 7.2vw, 104px);
+  font-size: clamp(48px, 8.2vw, 132px);
   line-height: 0.95;
   letter-spacing: -0.045em;
 }
 .gx-h2 {
   font-weight: 500;
-  font-size: clamp(34px, 4.6vw, 64px);
+  font-size: clamp(38px, 5.6vw, 84px);
   line-height: 1;
   letter-spacing: -0.04em;
 }
@@ -173,7 +174,7 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 /* ---------- v5: más secciones ---------- */
 
 .gx-display {
-  font-size: clamp(48px, 8.4vw, 128px); font-weight: 500; letter-spacing: -0.05em; line-height: .94;
+  font-size: clamp(52px, 9.4vw, 150px); font-weight: 500; letter-spacing: -0.05em; line-height: .94;
 }
 
 /* Cinta de palabras */
@@ -261,3 +262,20 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 .gx-chat__me { align-self: flex-end; background: var(--alabaster); color: var(--onyx); border-bottom-right-radius: 6px; }
 .gx-chat__ai { background: rgba(229,228,226,.06); color: var(--alabaster); border-bottom-left-radius: 6px; }
 .gx-chat:not(.gx-chat--on) .gx-chat__ai { color: var(--mute); }
+
+/* ---------- v6: más grande ---------- */
+.gx-sec { padding-block: 9rem; }
+@media (min-width: 900px) { .gx-sec { padding-block: 13rem; } }
+.gx-lead { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; color: var(--mute); }
+.gx-step__d { font-size: clamp(15px, 1.15vw, 17px); }
+.gx-card__media { height: clamp(320px, 34vw, 520px); }
+.gx-card__n { font-size: 64px; }
+
+/* Cuadro gris: lugar de la captura de la app */
+.gx-ph {
+  display: grid; place-items: center; aspect-ratio: 16 / 7; border-radius: 26px;
+  background: #1a1b1e; border: 1px solid var(--line-2);
+}
+.gx-ph--tall { aspect-ratio: 16 / 9; }
+.gx-ph span { font-size: clamp(22px, 2.4vw, 34px); font-weight: 500; letter-spacing: -0.03em; color: var(--dim); }
+@media (max-width: 760px) { .gx-ph, .gx-ph--tall { aspect-ratio: 4 / 5; } }

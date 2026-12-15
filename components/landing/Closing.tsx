@@ -1,13 +1,13 @@
 import Link from "next/link";
 import AsciiVideo from "./AsciiVideo";
-import { RED } from "./Hero";
+import { CASCADA } from "./Hero";
 import { Wordmark } from "./Logo";
 
 export default function Closing() {
   return (
     <>
-      <section className="relative h-[86svh] min-h-[560px] overflow-hidden">
-        <AsciiVideo sources={RED} box={[0.5, 0.5, 1.15]} levels={[0.08, 0.6]} intensity={0.65} interactive={false} className="gx-ascii gx-ascii--close" />
+      <section className="relative h-[100svh] min-h-[680px] overflow-hidden">
+        <AsciiVideo sources={CASCADA} box={[0.5, 0.5, 1.05]} boxMobile={[0.5, 0.5, 1]} levels={[0.25, 0.8]} intensity={1} interactive={false} className="gx-ascii gx-ascii--close" />
         <div className="gx-wrap relative z-10 flex h-full flex-col items-center justify-center text-center">
           <h2 className="gx-h1 max-w-[12ch]">Empieza a recordar.</h2>
           <div className="mt-10">

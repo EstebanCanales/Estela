@@ -2,7 +2,7 @@ const AIS = ["Claude", "ChatGPT", "Cursor", "Gemini", "Tu agente"];
 
 export default function Connect() {
   return (
-    <section id="conectar" className="gx-wrap py-28 md:py-40">
+    <section id="conectar" className="gx-wrap gx-sec">
       <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
         <div className="gx-reveal">
           <h2 className="gx-h2">
@@ -34,7 +34,7 @@ export default function Connect() {
             {"\n"}
             <span className="text-[var(--slate-hi)]">→</span> <b>&quot;Prefiere respuestas cortas.&quot;</b>
             {"\n\n"}
-            <span className="gx-quiet">$</span> <b>genio</b> recordar &quot;¿qué stack usamos?&quot;
+            <span className="gx-quiet">$</span> <b>estela</b> recordar &quot;¿qué stack usamos?&quot;
             {"\n"}
             <span className="text-[var(--slate-hi)]">→</span> Next.js, Postgres, pgvector <span className="gx-caret" />
           </pre>

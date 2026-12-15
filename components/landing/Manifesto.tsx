@@ -3,7 +3,7 @@ import { ESTRELLAS } from "./Hero";
 
 export default function Manifesto() {
   return (
-    <section className="relative h-[92svh] min-h-[600px] overflow-hidden">
+    <section className="relative h-[110svh] min-h-[720px] overflow-hidden">
       <AsciiVideo
         sources={ESTRELLAS}
         box={[0.5, 0.5, 1.25]}
@@ -17,7 +17,7 @@ export default function Manifesto() {
           <br />
           <span className="gx-quiet">deja algo.</span>
         </h2>
-        <p className="gx-reveal mt-8 max-w-[30ch] text-[17px] text-[var(--mute)]">Genio no deja que se pierda.</p>
+        <p className="gx-reveal gx-lead mt-9 max-w-[30ch]">Estela no deja que se pierda.</p>
       </div>
     </section>
   );

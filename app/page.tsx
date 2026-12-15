@@ -13,8 +13,8 @@ import Closing from "@/components/landing/Closing";
 import Reveal from "@/components/landing/Reveal";
 
 export const metadata: Metadata = {
-  title: "Genio · Memoria persistente para IA",
-  description: "Una memoria para todas tus IAs. Genio guarda tus sesiones y se las recuerda a Claude, ChatGPT, Cursor o tu agente.",
+  title: "Estela · Memoria persistente para IA",
+  description: "Una memoria para todas tus IAs. Estela guarda tus sesiones y se las recuerda a Claude, ChatGPT, Cursor o tu agente.",
 };
 
 export default function Home() {

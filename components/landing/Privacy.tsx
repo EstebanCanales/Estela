@@ -1,5 +1,5 @@
 const VERBS = [
-  { n: "01", t: "Ver", d: "Todo lo que Genio sabe de ti, en un lugar." },
+  { n: "01", t: "Ver", d: "Todo lo que Estela sabe de ti, en un lugar." },
   { n: "02", t: "Corregir", d: "Si algo cambió, lo cambias tú." },
   { n: "03", t: "Borrar", d: "Un clic y se olvida. De verdad." },
 ];
@@ -10,8 +10,8 @@ import { AURORA } from "./Hero";
 export default function Privacy() {
   return (
     <section id="privacidad" className="relative overflow-hidden">
-      <AsciiVideo sources={AURORA} box={[0.5, 0.5, 0.9]} boxMobile={[0.5, 0.3, 0.5]} levels={[0.1, 0.8]} intensity={0.85} interactive={false} className="gx-ascii gx-ascii--top" />
-      <div className="gx-wrap relative z-10 pb-28 pt-[44svh] md:pb-40">
+      <AsciiVideo sources={AURORA} box={[0.5, 0.5, 0.9]} boxMobile={[0.4, 0.3, 0.95]} levels={[0.25, 0.9]} intensity={0.85} interactive={false} className="gx-ascii gx-ascii--top" />
+      <div className="gx-wrap relative z-10 pb-36 pt-[48svh] md:pb-52">
       <div className="gx-reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <h2 className="gx-h2">
           Tu memoria

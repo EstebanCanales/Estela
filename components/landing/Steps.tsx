@@ -9,7 +9,7 @@ const STEPS = [
 
 export default function Steps() {
   return (
-    <section id="como-funciona" className="gx-wrap py-28 md:py-40">
+    <section id="como-funciona" className="gx-wrap gx-sec">
       <h2 className="gx-h2 gx-reveal max-w-[12ch]">
         Guarda. Ordena.
         <br />

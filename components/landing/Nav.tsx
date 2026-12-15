@@ -11,7 +11,7 @@ export default function Nav() {
   return (
     <header className="absolute inset-x-0 top-0 z-30">
       <div className="gx-wrap relative flex h-20 items-center justify-between">
-        <Link href="/" aria-label="Genio, inicio">
+        <Link href="/" aria-label="Estela, inicio">
           <Wordmark />
         </Link>
         <nav aria-label="Principal" className="absolute left-1/2 hidden -translate-x-1/2 md:block">

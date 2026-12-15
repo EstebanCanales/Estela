@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/context/theme-context";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
-  title: "Genio",
+  title: "Estela",
   description: "Memoria persistente para IA.",
 };
 

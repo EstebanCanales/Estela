@@ -11,7 +11,7 @@ export function Arrow() {
 
 const v = (n: string) => [`video/${n}.webm`, `video/${n}.mp4`];
 export const RAICES = v("raices");
-export const RED = v("red");
+export const CASCADA = v("cascada");
 export const ESTRELLAS = v("estrellas");
 export const AURORA = v("aurora");
 export const FUEGO = v("fuego");
@@ -20,7 +20,7 @@ export const GAVIOTA = "video/gaviota.jpg";
 
 export default function Hero() {
   return (
-    <section className="relative h-[100svh] min-h-[640px] overflow-hidden">
+    <section className="relative h-[100svh] min-h-[760px] overflow-hidden">
       <AsciiVideo sources={RAICES} box={[0.62, 0.5, 1.02]} boxMobile={[0.62, 0.3, 0.6]} levels={[0.06, 0.55]} className="gx-ascii" />
 
       <div className="gx-wrap relative z-10 flex h-full flex-col">
@@ -30,7 +30,7 @@ export default function Hero() {
             <br />
             <span className="text-[var(--slate-hi)]">empieza de cero.</span>
           </h1>
-          <p className="mt-6 max-w-[34ch] text-[17px] leading-snug text-[var(--mute)]">
+          <p className="gx-lead mt-7 max-w-[34ch]">
             Una memoria para todas tus IAs.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
