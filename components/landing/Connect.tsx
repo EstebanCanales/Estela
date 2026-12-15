@@ -1,52 +1,45 @@
-import ConnectField from "./ConnectField";
-
-const MCP = `{
-  "mcpServers": {
-    "genio": {
-      "url": "https://genio-flame.vercel.app/mcp",
-      "headers": { "Authorization": "Bearer gn_tu_llave" }
-    }
-  }
-}`;
-
-const API = `POST /api/v1/sessions      guarda una sesión
-POST /api/v1/recall        pide contexto para una pregunta
-GET  /api/v1/memories      lista lo que se recuerda
-DEL  /api/v1/memories/:id  olvida un recuerdo`;
+const AIS = ["Claude", "ChatGPT", "Cursor", "Gemini", "Tu agente"];
 
 export default function Connect() {
   return (
-    <section id="conectar" className="border-t border-[var(--line)]" aria-labelledby="connect-title">
-      <div className="gx-wrap border-x border-[var(--line)]">
-        <div className="relative h-[58svh] min-h-[420px]">
-          <ConnectField />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[var(--onyx)] to-transparent" />
-        </div>
-        <div className="grid gap-12 px-6 pb-24 pt-4 md:px-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <h2 id="connect-title" className="gx-reveal font-[family-name:var(--mono)] text-[clamp(30px,4vw,52px)] leading-[1.08] tracking-[-0.03em] text-[var(--dim)]">
-            <span className="text-[var(--alabaster)]">Cualquier IA.</span>
+    <section id="conectar" className="gx-wrap py-28 md:py-40">
+      <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
+        <div className="gx-reveal">
+          <span className="gx-mono gx-label">02 · Conectar</span>
+          <h2 className="gx-h2 mt-8">
+            Cualquier IA.
             <br />
-            Una memoria.
+            <span className="gx-quiet">Una memoria.</span>
           </h2>
-          <a href="/login" className="gx-chrome gx-reveal justify-self-start">
-            Crear mi llave
-          </a>
+          <p className="mt-6 max-w-[36ch] text-[17px] leading-snug text-[var(--mute)]">
+            Se lo dices a una. Lo saben todas.
+          </p>
+          <div className="gx-chipline mt-10">
+            {AIS.map((a) => (
+              <span key={a}>{a}</span>
+            ))}
+          </div>
         </div>
-        <div className="grid border-t border-[var(--line)] md:grid-cols-2">
-          <div className="gx-reveal min-w-0 px-6 py-10 md:border-r md:border-[var(--line)] md:px-10">
-            <p className="gx-mono gx-label mb-3">Para personas · MCP</p>
-            <p className="mb-6 max-w-[44ch] text-[15px] leading-[1.55] text-[var(--mute)]">
-              Pega esto en tu IA. Listo.
-            </p>
-            <pre className="gx-term overflow-x-auto px-5 py-4 text-[12.5px] text-[var(--alabaster)]">{MCP}</pre>
+
+        <div className="gx-code gx-reveal">
+          <div className="gx-code__bar">
+            <span className="gx-mono gx-quiet">genio · api</span>
+            <span className="gx-mono gx-live text-[var(--mute)]">MCP</span>
           </div>
-          <div className="gx-reveal min-w-0 border-t border-[var(--line)] px-6 py-10 md:border-t-0 md:px-10">
-            <p className="gx-mono gx-label mb-3">Para empresas · API</p>
-            <p className="mb-6 max-w-[44ch] text-[15px] leading-[1.55] text-[var(--mute)]">
-              Guarda cada chat. Pide contexto. Responde mejor.
-            </p>
-            <pre className="gx-term overflow-x-auto px-5 py-4 text-[12.5px] text-[var(--alabaster)]">{API}</pre>
-          </div>
+          <pre>
+            <i>POST</i> <b>/v1/memorias</b>
+            {"\n"}
+            {"{ "}
+            <b>&quot;texto&quot;</b>: &quot;Prefiero respuestas cortas.&quot;{" }"}
+            {"\n\n"}
+            <i>GET</i> <b>/v1/recordar</b>?q=preferencias
+            {"\n"}
+            <span className="text-[var(--slate-hi)]">→</span> <b>&quot;Prefiere respuestas cortas.&quot;</b>
+            {"\n\n"}
+            <span className="gx-quiet">$</span> <b>genio</b> recordar &quot;¿qué stack usamos?&quot;
+            {"\n"}
+            <span className="text-[var(--slate-hi)]">→</span> Next.js, Postgres, pgvector <span className="gx-caret" />
+          </pre>
         </div>
       </div>
     </section>

@@ -3,7 +3,6 @@ import { Wordmark } from "./Logo";
 
 const LINKS = [
   { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#producto", label: "Producto" },
   { href: "#conectar", label: "Conectar" },
   { href: "#privacidad", label: "Privacidad" },
 ];
