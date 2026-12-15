@@ -3,7 +3,7 @@ import { Wordmark } from "./Logo";
 
 const LINKS = [
   { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#funciones", label: "Funciones" },
+  { href: "#producto", label: "Producto" },
   { href: "#conectar", label: "Conectar" },
   { href: "#privacidad", label: "Privacidad" },
 ];
@@ -11,24 +11,27 @@ const LINKS = [
 export default function Nav() {
   return (
     <header className="absolute inset-x-0 top-0 z-30">
-      <div className="gx-wrap flex h-20 items-center justify-between">
+      <div className="gx-wrap relative flex h-20 items-center justify-between">
         <Link href="/" aria-label="Genio, inicio">
           <Wordmark />
         </Link>
-        <nav className="flex items-center" aria-label="Principal">
-          <ul className="hidden border border-[var(--line)] md:flex">
+        <nav aria-label="Principal" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+          <div className="gx-pill">
             {LINKS.map((l) => (
-              <li key={l.href} className="border-r border-[var(--line)] last:border-r-0">
-                <a href={l.href} className="gx-mono block px-4 py-2.5 text-[var(--mute)] transition-colors hover:bg-[var(--alabaster)] hover:text-[var(--onyx)]">
-                  {l.label}
-                </a>
-              </li>
+              <a key={l.href} href={l.href}>
+                {l.label}
+              </a>
             ))}
-          </ul>
-          <Link href="/login" className="gx-mono ml-3 border border-[var(--alabaster)] bg-[var(--alabaster)] px-4 py-2.5 text-[var(--onyx)] transition-colors hover:bg-white">
+          </div>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="hidden px-3 text-[13px] text-[var(--mute)] transition-colors hover:text-[var(--alabaster)] sm:block">
             Entrar
           </Link>
-        </nav>
+          <Link href="/login" className="gx-chrome !h-9 !px-4 !text-[13px]">
+            Empezar
+          </Link>
+        </div>
       </div>
     </header>
   );

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "./Logo";
 
 const COLS = [
-  { h: "Producto", l: [["Cómo funciona", "#como-funciona"], ["Funciones", "#funciones"], ["Privacidad", "#privacidad"]] },
+  { h: "Producto", l: [["Cómo funciona", "#como-funciona"], ["Panel", "#producto"], ["Funciones", "#funciones"], ["Privacidad", "#privacidad"]] },
   { h: "Desarrolladores", l: [["Servidor MCP", "#conectar"], ["API", "#conectar"], ["Documentación", "/documentation"]] },
   { h: "Genio", l: [["Sobre nosotros", "/about"], ["Contacto", "/contacts"], ["Blog", "/blog"]] },
   { h: "Empieza hoy", l: [["Crear cuenta", "/login"], ["Entrar", "/login"]] },
@@ -35,7 +35,7 @@ export default function Closing() {
               genio
             </h2>
             <p className="mt-10 text-[clamp(28px,3.4vw,44px)] tracking-[-0.03em]">Empieza a recordar</p>
-            <Link href="/login" className="gx-btn gx-btn--light mt-10">
+            <Link href="/login" className="gx-chrome mt-10">
               Crear mi memoria
             </Link>
           </div>
@@ -48,7 +48,7 @@ export default function Closing() {
             <div>
               <Wordmark />
               <p className="mt-4 max-w-[28ch] text-[14px] leading-[1.55] text-[var(--mute)]">
-                El lugar donde tu IA guarda todo lo que sabe de ti.
+                La memoria de tus IAs.
               </p>
             </div>
             {COLS.map((c) => (

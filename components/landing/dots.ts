@@ -62,6 +62,34 @@ export class DotBuffer {
     }
   }
 
+  /** Suma luz con reparto bilineal: un punto fino, subpíxel, que se acumula
+   *  donde hay muchos (así salen las figuras de partículas nítidas). */
+  add(x: number, y: number, k: number, c: RGB = ALABASTER) {
+    const p = this.px;
+    if (!p || k <= 0.004) return;
+    const w = this.w, h = this.h;
+    if (x < 0 || y < 0 || x >= w - 1 || y >= h - 1) return;
+    const x0 = x | 0, y0 = y | 0;
+    const fx = x - x0, fy = y - y0;
+    const r = c[0] * k, g = c[1] * k, b = c[2] * k;
+    const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+    let i = (y0 * w + x0) * 4;
+    p[i] += r * w00; p[i + 1] += g * w00; p[i + 2] += b * w00;
+    p[i + 4] += r * w10; p[i + 5] += g * w10; p[i + 6] += b * w10;
+    i += w * 4;
+    p[i] += r * w01; p[i + 1] += g * w01; p[i + 2] += b * w01;
+    p[i + 4] += r * w11; p[i + 5] += g * w11; p[i + 6] += b * w11;
+  }
+
+  /** Borrado rápido con el color de fondo. */
+  fastClear() {
+    const p = this.px;
+    if (!p) return;
+    const u = new Uint32Array(p.buffer, p.byteOffset, p.length >> 2);
+    const [r, g, b] = this.bg;
+    u.fill((255 << 24) | (b << 16) | (g << 8) | r);
+  }
+
   flush() {
     if (this.img) this.ctx.putImageData(this.img, 0, 0);
   }

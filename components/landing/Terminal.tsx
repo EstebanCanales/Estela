@@ -56,19 +56,19 @@ export default function Terminal() {
         <div className="gx-reveal">
           <p className="gx-mono gx-label mb-8">Así recuerda</p>
           <h2 id="demo-title" className="gx-h2">
-            Lo que le dijiste a una IA,
+            Se lo dices a una.
             <br />
-            <span className="gx-quiet">lo sabe la siguiente.</span>
+            <span className="gx-quiet">Lo saben todas.</span>
           </h2>
-          <p className="mt-8 max-w-[40ch] text-[16px] leading-[1.6] text-[var(--mute)]">
-            Hablas con Claude por la mañana y abres Cursor por la tarde. Las dos leen la misma memoria, así que la segunda ya
-            sabe lo que le contaste a la primera.
+          <p className="mt-8 max-w-[34ch] text-[16px] leading-[1.6] text-[var(--mute)]">
+            Claude en la mañana. Cursor en la tarde. La misma memoria.
           </p>
         </div>
-        <div ref={box} className="gx-term gx-reveal overflow-hidden" aria-label="Demostración de Genio en una terminal">
-          <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-3">
+        <div ref={box} className="gx-win gx-reveal overflow-hidden" aria-label="Demostración de Genio en una terminal">
+          <div className="gx-win__bar">
+            <span className="flex gap-1.5"><span className="gx-dot3" /><span className="gx-dot3" /><span className="gx-dot3" /></span>
             <span className="gx-mono gx-label">genio · memoria</span>
-            <span className="gx-mono text-[var(--dim)]">● ● ●</span>
+            <span className="gx-tag gx-tag--on">En vivo</span>
           </div>
           <pre className="min-h-[360px] whitespace-pre-wrap px-5 py-5">
             {SCRIPT.slice(0, Math.min(line + 1, SCRIPT.length)).map((l, i) => {

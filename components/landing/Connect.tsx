@@ -24,10 +24,11 @@ export default function Connect() {
         </div>
         <div className="grid gap-12 px-6 pb-24 pt-4 md:px-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <h2 id="connect-title" className="gx-reveal font-[family-name:var(--mono)] text-[clamp(30px,4vw,52px)] leading-[1.08] tracking-[-0.03em] text-[var(--dim)]">
-            Conecta <span className="text-[var(--alabaster)]">cualquier IA</span>
-            <br />a la misma memoria
+            <span className="text-[var(--alabaster)]">Cualquier IA.</span>
+            <br />
+            Una memoria.
           </h2>
-          <a href="/login" className="gx-btn gx-btn--light gx-reveal justify-self-start">
+          <a href="/login" className="gx-chrome gx-reveal justify-self-start">
             Crear mi llave
           </a>
         </div>
@@ -35,14 +36,14 @@ export default function Connect() {
           <div className="gx-reveal min-w-0 px-6 py-10 md:border-r md:border-[var(--line)] md:px-10">
             <p className="gx-mono gx-label mb-3">Para personas · MCP</p>
             <p className="mb-6 max-w-[44ch] text-[15px] leading-[1.55] text-[var(--mute)]">
-              Pega esto en Claude, ChatGPT o Cursor y tu IA tendrá herramientas para recordar, buscar y olvidar.
+              Pega esto en tu IA. Listo.
             </p>
             <pre className="gx-term overflow-x-auto px-5 py-4 text-[12.5px] text-[var(--alabaster)]">{MCP}</pre>
           </div>
           <div className="gx-reveal min-w-0 border-t border-[var(--line)] px-6 py-10 md:border-t-0 md:px-10">
             <p className="gx-mono gx-label mb-3">Para empresas · API</p>
             <p className="mb-6 max-w-[44ch] text-[15px] leading-[1.55] text-[var(--mute)]">
-              Tu agente guarda cada conversación con sus clientes y pide contexto antes de responder.
+              Guarda cada chat. Pide contexto. Responde mejor.
             </p>
             <pre className="gx-term overflow-x-auto px-5 py-4 text-[12.5px] text-[var(--alabaster)]">{API}</pre>
           </div>

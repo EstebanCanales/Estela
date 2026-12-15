@@ -156,3 +156,96 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
   .gx-reveal { opacity: 1; transform: none; transition: none; }
 }
 @keyframes gx-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- v2: detalle fino ---------- */
+
+/* Botón cromado (como metal pulido) */
+.gx-chrome {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 46px; padding: 0 22px; border-radius: 999px;
+  color: #0b0b0b; font-size: 14px; font-weight: 500; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #f4f3f1 0%, #cfcdc9 48%, #e9e8e5 52%, #bdbbb6 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.25), 0 8px 30px -8px rgba(229,228,226,.35);
+  transition: transform .2s, box-shadow .3s;
+}
+.gx-chrome:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.25), 0 12px 40px -8px rgba(229,228,226,.5); }
+.gx-ghost { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px; color: var(--mute); font-size: 14px; transition: color .2s; }
+.gx-ghost:hover { color: var(--alabaster); }
+.gx-ghost svg { transition: transform .25s; }
+.gx-ghost:hover svg { transform: translateX(3px); }
+
+/* Navegación en píldora */
+.gx-pill {
+  display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: rgba(20,21,23,.72); border: 1px solid var(--line-2);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.gx-pill a { padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--mute); transition: color .2s, background .2s; }
+.gx-pill a:hover, .gx-pill a[data-on="true"] { color: var(--alabaster); background: rgba(229,228,226,.08); }
+
+/* Cinta de texto */
+.gx-marquee { display: flex; overflow: hidden; white-space: nowrap; mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.gx-marquee__track { display: flex; flex: none; gap: 0; animation: gx-marquee 38s linear infinite; }
+@keyframes gx-marquee { to { transform: translateX(-50%); } }
+
+/* Chips flotantes del problema */
+.gx-chip {
+  position: absolute; display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 16px 10px 10px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(180deg, #1b1c1f, #111214); border: 1px solid var(--line-2);
+  box-shadow: 0 18px 40px -18px #000, inset 0 1px 0 rgba(255,255,255,.06);
+  font-size: 13px; color: var(--alabaster);
+  animation: gx-float 7s ease-in-out infinite;
+}
+.gx-chip__ic { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--alabaster); color: var(--onyx); font-family: var(--mono); font-size: 11px; }
+@keyframes gx-float { 50% { translate: 0 -8px; } }
+
+/* Estrellitas */
+.gx-spark { position: absolute; width: 11px; height: 11px; }
+.gx-spark::before, .gx-spark::after { content: ""; position: absolute; left: 50%; top: 50%; background: var(--alabaster); transform: translate(-50%,-50%); }
+.gx-spark::before { width: 1px; height: 11px; } .gx-spark::after { width: 11px; height: 1px; }
+
+/* Ventana del producto */
+.gx-win { border: 1px solid var(--line-2); border-radius: 16px; background: #0c0d0f; overflow: hidden; box-shadow: 0 60px 120px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.6); }
+.gx-win__bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #0f1012; }
+.gx-dot3 { width: 10px; height: 10px; border-radius: 999px; background: #2a2c30; }
+.gx-panel { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, #131417, #0e0f11); }
+.gx-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line-2); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.gx-tag--on { color: var(--slate-hi); border-color: rgba(125,147,163,.45); background: rgba(83,104,120,.14); }
+
+/* Cúpula luminosa */
+.gx-dome { position: relative; overflow: hidden; }
+.gx-dome__arc {
+  position: absolute; left: 50%; top: 120px; width: 1600px; height: 1600px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, #0d0e10 96%, transparent 100%);
+  box-shadow: 0 -1px 0 rgba(229,228,226,.55), 0 -30px 90px -10px rgba(229,228,226,.16), inset 0 40px 120px -40px rgba(125,147,163,.25);
+}
+.gx-dome__arc2 { top: 60px; width: 1900px; height: 1900px; opacity: .5; background: none; box-shadow: 0 -1px 0 rgba(229,228,226,.14); }
+
+/* Riel numerado lateral */
+.gx-rail { position: fixed; left: 18px; top: 50%; translate: 0 -50%; z-index: 40; display: none; flex-direction: column; gap: 10px; }
+@media (min-width: 1500px) { .gx-rail { display: flex; } }
+.gx-rail a { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--dim); transition: color .3s; }
+.gx-rail a::before { content: ""; width: 10px; height: 1px; background: currentColor; transition: width .3s; }
+.gx-rail a[data-on="true"] { color: var(--alabaster); }
+.gx-rail a[data-on="true"]::before { width: 26px; }
+
+/* Rejilla de puntos de fondo */
+.gx-dotgrid { position: absolute; inset: 0; pointer-events: none; }
+
+/* Número grande de tarjeta */
+.gx-num { font-size: 64px; line-height: .9; letter-spacing: -0.05em; font-weight: 300; color: var(--alabaster); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-marquee__track, .gx-chip { animation: none; }
+}
+
+/* Tarjetas: en la abierta el número sube arriba a la derecha */
+.gx-card__icon { transition: top .4s, bottom .4s, font-size .4s, color .4s; }
+.gx-card[data-open="true"] .gx-card__icon { bottom: auto; top: 16px; left: auto; right: 22px; color: var(--alabaster); }
+.gx-card__head { right: 110px; }
+@media (max-width: 860px) {
+  .gx-card__icon, .gx-card[data-open="true"] .gx-card__icon { font-size: 26px; bottom: auto; top: 18px; left: auto; right: 20px; }
+  .gx-card__head { right: 80px; }
+}

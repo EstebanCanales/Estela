@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import BrainField from "./BrainField";
+import DotGrid from "./DotGrid";
 
 // Ejemplos de lo que Genio guarda; rotan debajo del contador
 const SAMPLES = [
@@ -14,7 +15,6 @@ const SAMPLES = [
   "no le gustan los correos largos",
 ];
 
-const STEPS = ["Captura la sesión", "Extrae los hechos", "Conecta los recuerdos", "Recuerda cuando importa"];
 
 export default function Hero() {
   const [count, setCount] = useState(0);
@@ -27,35 +27,41 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden pt-20" aria-labelledby="hero-title">
+    <section id="inicio" className="relative overflow-hidden pt-20" aria-labelledby="hero-title">
+      <div className="absolute inset-0 opacity-90">
+        <DotGrid gap={24} />
+      </div>
       <div className="gx-wrap relative grid min-h-[calc(100svh-80px)] grid-rows-[1fr_auto] border-x border-[var(--line)]">
-        <div className="relative grid items-center gap-10 py-12 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative grid items-center gap-6 py-10 lg:grid-cols-[1fr_1.05fr]">
           <div className="relative z-10 px-6 md:px-10">
-            <p className="gx-mono gx-label mb-8">Memoria persistente para IA</p>
+            <p className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--line-2)] bg-[#0d0e10]/80 py-1.5 pl-1.5 pr-3 text-[12px] text-[var(--mute)] backdrop-blur">
+              <span className="rounded-full bg-[var(--alabaster)] px-2 py-0.5 font-[family-name:var(--mono)] text-[10px] uppercase tracking-[.06em] text-[var(--onyx)]">Nuevo</span>
+              Memoria para cualquier IA
+            </p>
             <h1 id="hero-title" className="gx-h1">
               Tu IA ya no
               <br />
-              empieza de&nbsp;cero
+              <span className="gx-quiet">empieza de&nbsp;cero.</span>
             </h1>
-            <p className="mt-8 max-w-[34ch] text-[17px] leading-[1.55] text-[var(--mute)]">
-              Genio guarda lo que le das a tu IA: datos, preferencias, archivos y cada sesión. La próxima vez que hables con
-              cualquier IA, ya te conoce.
+            <p className="mt-7 max-w-[30ch] text-[18px] leading-[1.5] text-[var(--mute)]">
+              Una sola memoria. Todas tus IAs la comparten.
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-5">
-              <Link href="/login" className="gx-btn">
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link href="/login" className="gx-chrome">
                 Empezar gratis
+                <Arrow />
               </Link>
-              <span className="flex items-center gap-5">
-                <span className="gx-mono gx-label">o</span>
-                <a href="#conectar" className="gx-mono gx-link text-[13px] text-[var(--alabaster)]">
-                  Conectar por MCP
-                </a>
-              </span>
+              <a href="#conectar" className="gx-ghost">
+                Conectar por MCP
+                <Arrow />
+              </a>
             </div>
           </div>
 
-          <div className="relative -mx-6 h-[56svh] min-h-[380px] md:mx-0 lg:h-[78svh]">
-            <BrainField onCount={onCount} />
+          <div className="relative -mx-6 h-[56svh] min-h-[380px] md:mx-0 lg:h-[80svh]">
+            <div className="absolute inset-0 mix-blend-screen">
+              <BrainField onCount={onCount} />
+            </div>
             <div className="pointer-events-none absolute bottom-6 right-6 text-right md:right-10">
               <p className="gx-mono gx-label">Recuerdos</p>
               <p className="mt-1 font-[family-name:var(--mono)] text-[28px] tabular-nums tracking-tight">
@@ -68,41 +74,27 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="grid border-t border-[var(--line)] md:grid-cols-[1fr_1fr]">
-          <div className="grid gap-6 px-6 py-8 sm:grid-cols-[auto_1fr] md:px-10">
-            <div>
-              <p className="gx-mono gx-label mb-4">Cómo funciona</p>
-              <ol className="gx-mono space-y-1.5 text-[var(--alabaster)]">
-                {STEPS.map((s, i) => (
-                  <li key={s}>
-                    <span className="text-[var(--dim)]">0{i + 1} </span>
-                    {s}
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <p className="gx-mono max-w-[46ch] leading-[1.7] text-[var(--mute)] sm:pl-8">
-              Cada conversación se guarda completa. Al cerrarla, Genio saca los hechos importantes, actualiza lo que cambió y
-              los conecta con lo que ya sabía. Cuando tu IA lo necesita, se lo da.
-            </p>
+        <div className="relative flex flex-wrap items-center justify-between gap-6 border-t border-[var(--line)] bg-[var(--onyx)]/70 px-6 py-6 backdrop-blur md:px-10">
+          <span className="gx-mono gx-label">Funciona con</span>
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-3 text-[15px] tracking-[-0.01em] text-[var(--mute)]">
+            {["Claude", "ChatGPT", "Cursor", "Gemini", "Tu agente"].map((n) => (
+              <span key={n} className="inline-flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--alabaster)]" />
+                {n}
+              </span>
+            ))}
           </div>
-          <div className="border-t border-[var(--line)] px-6 py-8 md:border-l md:border-t-0 md:px-10">
-            <p className="gx-mono gx-label mb-5">Funciona con</p>
-            <div className="gx-mono grid grid-cols-2 gap-y-3 text-[var(--alabaster)] sm:grid-cols-4">
-              {["Claude", "ChatGPT", "Cursor", "Tu agente"].map((n) => (
-                <span key={n} className="inline-flex items-center gap-2">
-                  <span className="h-2 w-2 bg-[var(--alabaster)]" />
-                  {n}
-                </span>
-              ))}
-            </div>
-            <div className="mt-6 flex justify-between border-t border-[var(--line)] pt-4">
-              <span className="gx-mono gx-label">MCP · API · Web</span>
-              <span className="gx-mono gx-label">Hecho en Costa Rica</span>
-            </div>
-          </div>
+          <span className="gx-mono gx-label">MCP · API</span>
         </div>
       </div>
     </section>
+  );
+}
+
+export function Arrow() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
   );
 }

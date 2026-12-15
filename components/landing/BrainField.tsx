@@ -12,10 +12,10 @@ type P = {
   flash: number;                       // destello al guardarse un recuerdo nuevo
 };
 
-const COUNT = 10500;
-const GROW_SECONDS = 9;
+const COUNT = 64000;
+const GROW_SECONDS = 6;
 
-function buildBrain(): P[] {
+function buildBrain(count: number): P[] {
   const r = rand(7);
   const pts: P[] = [];
   const base = { x: -0.12, y: -0.6, z: 0 }; // la memoria crece desde el tallo
@@ -29,7 +29,7 @@ function buildBrain(): P[] {
     });
   };
 
-  for (let i = 0; i < COUNT; i++) {
+  for (let i = 0; i < count; i++) {
     const roll = r();
     if (roll < 0.06) {
       // Tallo: largo y fino, baja hasta el borde
@@ -47,7 +47,9 @@ function buildBrain(): P[] {
       let dx = r() * 2 - 1, dy = r() * 2 - 1, dz = r() * 2 - 1;
       const n = Math.hypot(dx, dy, dz) || 1; dx /= n; dy /= n; dz /= n;
       const x = -0.78 + dx * 0.36, y = -0.52 + dy * 0.24, z = dz * 0.58;
-      const tone = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(y * 70));
+      const stripe = 0.5 + 0.5 * Math.sin(y * 64 + dz * 3);
+      if (r() > 0.1 + 0.9 * stripe * stripe) { i--; continue; }
+      const tone = 0.25 + 0.45 * stripe;
       const born = 0.05 + Math.hypot(x - base.x, y - base.y, z) * 0.22 + r() * 0.12;
       push(x, y, z, dx, dy, dz, tone, born);
       continue;
@@ -55,19 +57,22 @@ function buildBrain(): P[] {
     // Cerebro: elipsoide deformado con cisura central y circunvoluciones
     let dx = r() * 2 - 1, dy = r() * 2 - 1, dz = r() * 2 - 1;
     const n = Math.hypot(dx, dy, dz) || 1; dx /= n; dy /= n; dz /= n;
-    const inner = r() < 0.1;
+    const inner = r() < 0.05;
     let rx = 1.18, ry = dy > 0 ? 0.86 : 0.5, rz = 0.92;
     let k = 1 + 0.08 * dx;
     // lóbulo temporal
     if (dy < 0) k += 0.12 * Math.exp(-((dx - 0.2) ** 2) / 0.18) * Math.abs(dz);
     // cisura longitudinal arriba
     if (dy > 0) ry -= 0.16 * Math.exp(-((dz / 0.13) ** 2)) * dy;
-    const f = folds(dx * 1.7, dy * 1.7, dz * 1.7);
-    k *= 1 + 0.07 * f;
+    const f = folds(dx * 2.3, dy * 2.3, dz * 2.3);
+    const ridge0 = Math.max(0, Math.min(1, 0.5 + f * 1.5));
+    // más puntos sobre las circunvoluciones, menos en los surcos: así se leen los pliegues
+    if (!inner && r() > 0.12 + 0.88 * ridge0 * ridge0) { i--; continue; }
+    k *= 1 + 0.06 * f;
     if (inner) k *= 0.55 + r() * 0.35;
     rx *= k; ry *= k; rz *= k;
     const x = dx * rx + 0.05, y = dy * ry - 0.02, z = dz * rz;
-    const ridge = Math.max(0, Math.min(1, 0.5 + f * 1.3));
+    const ridge = ridge0;
     const tone = inner ? 0.18 : 0.2 + 0.8 * ridge * ridge;
     const born = 0.08 + Math.hypot(x - base.x, y - base.y, z) * 0.32 + r() * 0.18;
     push(x, y, z, dx, dy, dz, tone, born);
@@ -83,8 +88,8 @@ export default function BrainField({ onCount }: { onCount?: (n: number) => void 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const buf = new DotBuffer(canvas);
-    const pts = buildBrain();
+    const buf = new DotBuffer(canvas, [0, 0, 0]);
+    const pts = buildBrain(window.innerWidth < 760 ? 26000 : COUNT);
     const maxBorn = pts.reduce((m, p) => Math.max(m, p.born), 0);
     for (const p of pts) p.born /= maxBorn;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -119,14 +124,13 @@ export default function BrainField({ onCount }: { onCount?: (n: number) => void 
         if (p.born < grow) p.flash = 1;
       }
 
-      buf.clear();
+      buf.fastClear();
       const W = buf.w, H = buf.h;
       const S = Math.min(W * 0.3, H * 0.33);
       const cx = W * 0.47, cy = H * 0.38;
       const ay = -0.55 + Math.sin(t * 0.12) * 0.35 + mx * 0.5;
       const ax = 0.16 + my * 0.18;
       const cya = Math.cos(ay), sya = Math.sin(ay), cxa = Math.cos(ax), sxa = Math.sin(ax);
-      const cell = Math.max(2, Math.round(2.6 * buf.dpr));
       const R = 90 * buf.dpr;
       let shown = 0;
 
@@ -162,14 +166,15 @@ export default function BrainField({ onCount }: { onCount?: (n: number) => void 
           Y += dyh * inv * f * 14 * buf.dpr;
           k = Math.min(1, k + f * 0.35);
         }
-        const gx = Math.round(X / cell) * cell;
-        const gy = Math.round(Y / cell) * cell;
-        const size = persp > 1 ? cell - 1 : Math.max(1, cell - 2);
         if (p.flash > 0.02) {
-          buf.dot(gx - cell, gy - cell, size + cell * 2, p.flash * 0.9, SLATE);
-          p.flash *= Math.pow(0.04, dt);
+          const rr = 2.2 * buf.dpr;
+          for (let j = 0; j < 10; j++) {
+            const a = (j / 10) * Math.PI * 2;
+            buf.add(X + Math.cos(a) * rr * (1 + (1 - p.flash) * 2), Y + Math.sin(a) * rr * (1 + (1 - p.flash) * 2), p.flash * 0.9, SLATE);
+          }
+          p.flash *= Math.pow(0.05, dt);
         }
-        buf.dot(gx, gy, size, Math.min(1, k * 1.5), ALABASTER);
+        buf.add(X, Y, Math.min(1, k * 1.05), ALABASTER);
       }
       buf.flush();
 

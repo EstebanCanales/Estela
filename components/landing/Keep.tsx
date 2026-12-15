@@ -1,10 +1,10 @@
 import MemoryOrb from "./MemoryOrb";
 
 const KINDS = [
-  { k: "Hechos", d: "Quién es, a qué se dedica, con quién trabaja." },
-  { k: "Preferencias", d: "Cómo le gusta que le respondan y qué evitar." },
-  { k: "Archivos", d: "Documentos y notas que la IA puede volver a leer." },
-  { k: "Sesiones", d: "Cada conversación completa, con fecha y origen." },
+  { k: "Hechos", d: "Quién eres. Qué haces." },
+  { k: "Preferencias", d: "Cómo te gusta." },
+  { k: "Archivos", d: "Lo que subes." },
+  { k: "Sesiones", d: "Cada chat, entero." },
 ];
 
 export default function Keep() {
@@ -34,9 +34,8 @@ export default function Keep() {
               <br />
               <span className="gx-quiet">Tu IA lo recuerda siempre.</span>
             </h2>
-            <p className="mt-8 max-w-[44ch] text-[17px] leading-[1.6] text-[var(--mute)]">
-              Hoy cada chat empieza en blanco y repites tu contexto una y otra vez. Con Genio, todo lo que compartes se vuelve
-              memoria ordenada que cualquier IA conectada puede consultar.
+            <p className="mt-8 max-w-[36ch] text-[17px] leading-[1.6] text-[var(--mute)]">
+              Todo lo que compartes se vuelve memoria. Ordenada. Lista para cualquier IA.
             </p>
           </div>
           <dl className="gx-reveal grid gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
