@@ -131,7 +131,6 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 .gx-step__n { font-family: var(--mono); font-size: 11px; color: var(--slate-hi); letter-spacing: .08em; }
 .gx-step__t { margin-top: 56px; font-size: clamp(30px, 3vw, 42px); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
 .gx-step__d { margin-top: 14px; color: var(--mute); font-size: 15px; line-height: 1.45; max-width: 26ch; }
-.gx-step__ascii { position: absolute; top: 28px; right: 0; color: var(--dim); }
 
 /* Código */
 .gx-code {
@@ -166,5 +165,7 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 .gx-ascii--close::after {
   background:
     linear-gradient(180deg, var(--onyx) 0%, transparent 30%, transparent 70%, var(--onyx) 100%),
-    radial-gradient(ellipse 42% 30% at 50% 50%, rgba(10,10,10,.7), transparent 75%);
+    radial-gradient(ellipse 38% 34% at 50% 52%, rgba(10,10,10,.88), rgba(10,10,10,.5) 55%, transparent 85%);
 }
+
+.gx-dot3 { display: block; width: 9px; height: 9px; border-radius: 99px; background: #2a2c30; }

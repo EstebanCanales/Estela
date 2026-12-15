@@ -13,7 +13,6 @@ export default function Privacy() {
           <br />
           <span className="gx-quiet">es tuya.</span>
         </h2>
-        <span className="gx-mono gx-label">03 · Privacidad</span>
       </div>
       <div className="gx-verbs gx-reveal mt-16 md:mt-20">
         {VERBS.map((v) => (

@@ -5,8 +5,7 @@ export default function Connect() {
     <section id="conectar" className="gx-wrap py-28 md:py-40">
       <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
         <div className="gx-reveal">
-          <span className="gx-mono gx-label">02 · Conectar</span>
-          <h2 className="gx-h2 mt-8">
+          <h2 className="gx-h2">
             Cualquier IA.
             <br />
             <span className="gx-quiet">Una memoria.</span>
@@ -23,8 +22,7 @@ export default function Connect() {
 
         <div className="gx-code gx-reveal">
           <div className="gx-code__bar">
-            <span className="gx-mono gx-quiet">genio · api</span>
-            <span className="gx-mono gx-live text-[var(--mute)]">MCP</span>
+            <span className="flex gap-2"><i className="gx-dot3" /><i className="gx-dot3" /><i className="gx-dot3" /></span>
           </div>
           <pre>
             <i>POST</i> <b>/v1/memorias</b>

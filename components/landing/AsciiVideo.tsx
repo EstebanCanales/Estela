@@ -3,31 +3,31 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Pasa un video real por un filtro ASCII en tiempo real (WebGL).
- * Cada celda de la pantalla toma el brillo del video en ese punto y
- * dibuja el carácter que le corresponde en la rampa.
+ * Pasa un video real por un filtro de puntos en tiempo real (WebGL).
+ * La pantalla se divide en celdas chicas; cada celda toma el brillo del
+ * video en ese punto y dibuja un punto cuyo tamaño sigue ese brillo,
+ * en unos pocos niveles fijos, como los caracteres de una rampa ASCII.
  */
-
-const RAMP = " .·:-=+*o#%@";
-// Caracteres de borde: | / - \ (se eligen según la dirección del contorno)
-const EDGES = "|/-\\";
-const GLYPHS = RAMP + EDGES;
 
 type Props = {
   /** Rutas del video, en orden de preferencia (webm, mp4). */
   sources: string[];
-  /** Ancho de cada celda en px de CSS. */
+  /** Lado de cada celda en px de CSS. */
   cell?: number;
-  /** Ancho de celda en pantallas chicas. */
+  /** Lado de la celda en pantallas chicas. */
   cellMobile?: number;
   /** Centro x, centro y y alto del video, en fracciones de la pantalla. */
   box?: [number, number, number];
   /** Lo mismo en pantallas chicas. */
   boxMobile?: [number, number, number];
+  /** Voltear el video en horizontal. */
+  mirror?: boolean;
+  /** Brillo mínimo y máximo del video que se toma (contraste). */
+  levels?: [number, number];
   className?: string;
-  /** Opacidad general de los caracteres. */
+  /** Opacidad general de los puntos. */
   intensity?: number;
-  /** Seguir el puntero con una lupa que aviva los caracteres. */
+  /** Seguir el puntero con una lupa que agranda los puntos. */
   interactive?: boolean;
 };
 
@@ -37,98 +37,82 @@ void main() { gl_Position = vec4(p, 0.0, 1.0); }
 `;
 
 const FRAG = `
-precision mediump float;
+precision highp float;
 uniform sampler2D uVideo;
-uniform sampler2D uAtlas;
-uniform vec2 uRes;       // px del canvas
-uniform vec2 uCell;      // px de cada celda
-uniform vec2 uVid;       // tamaño del video
-uniform float uCount;    // caracteres en la rampa
-uniform float uTotal;    // rampa + bordes
+uniform vec2 uRes;      // px del canvas
+uniform float uCell;    // px de cada celda
+uniform vec2 uVid;      // tamaño del video
 uniform vec3 uBox;
-uniform vec3 uMouse;     // x, y en px, fuerza
+uniform float uMirror;
+uniform vec2 uLevels;
+uniform vec3 uMouse;    // x, y en px, fuerza
 uniform float uTime;
-uniform float uReveal;   // 0..1 al cargar
+uniform float uReveal;
 uniform float uIntensity;
+uniform float uDpr;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
-// Dónde cae el video en pantalla: centro (x, y) y alto, en fracciones.
 vec2 videoUV(vec2 px) {
   float h = uRes.y * uBox.z;
   vec2 size = vec2(h * uVid.x / uVid.y, h);
   vec2 uv = (px - (uBox.xy * uRes - size * 0.5)) / size;
-  return vec2(1.0 - uv.x, uv.y); // espejo
+  return uMirror > 0.5 ? vec2(1.0 - uv.x, uv.y) : uv;
 }
 
 float edgeFade(vec2 uv) {
-  return smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x)
+  return smoothstep(0.0, 0.12, uv.x) * smoothstep(1.0, 0.88, uv.x)
        * smoothstep(0.0, 0.10, uv.y) * smoothstep(1.0, 0.90, uv.y);
-}
-
-float tone(vec3 c) {
-  // La flor (roja) se lleva el brillo, con su propio sombreado;
-  // hojas y fondo quedan tenues.
-  float lum = dot(c, vec3(0.3, 0.59, 0.11));
-  float f = smoothstep(0.22, 0.95, c.r * 1.3 - c.g * 0.9 - c.b * 0.2);
-  float flower = f * (0.42 + 0.85 * lum);
-  return clamp(max(flower, lum * 0.34), 0.0, 1.0);
-}
-
-float toneAt(vec2 cell) {
-  vec2 uv = videoUV((cell + 0.5) * uCell);
-  return tone(texture2D(uVideo, uv).rgb) * edgeFade(uv);
 }
 
 void main() {
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 cell = floor(frag / uCell);
-  vec2 inCell = fract(frag / uCell);
-  vec2 uv = videoUV((cell + 0.5) * uCell);
-  vec2 d = uCell / (uRes.y * uBox.z * vec2(uVid.x / uVid.y, 1.0)) * 0.25;
-  vec3 c = texture2D(uVideo, uv + vec2(-d.x, -d.y)).rgb
-         + texture2D(uVideo, uv + vec2( d.x, -d.y)).rgb
-         + texture2D(uVideo, uv + vec2(-d.x,  d.y)).rgb
-         + texture2D(uVideo, uv + vec2( d.x,  d.y)).rgb;
-  float v = tone(c * 0.25) * edgeFade(uv);
+  vec2 c = (cell + 0.5) * uCell;
 
-  // Lupa del puntero
-  float md = distance((cell + 0.5) * uCell, uMouse.xy);
-  float lens = smoothstep(220.0, 0.0, md) * uMouse.z;
-  v = clamp(v + lens * 0.22 * (0.4 + v), 0.0, 1.0);
+  vec2 uv = videoUV(c);
+  vec2 d = vec2(uCell) / (uRes.y * uBox.z * vec2(uVid.x / uVid.y, 1.0)) * 0.3;
+  vec3 col = texture2D(uVideo, uv).rgb * 0.4
+           + texture2D(uVideo, uv + vec2(-d.x, -d.y)).rgb * 0.15
+           + texture2D(uVideo, uv + vec2( d.x, -d.y)).rgb * 0.15
+           + texture2D(uVideo, uv + vec2(-d.x,  d.y)).rgb * 0.15
+           + texture2D(uVideo, uv + vec2( d.x,  d.y)).rgb * 0.15;
+  float lum = dot(col, vec3(0.3, 0.59, 0.11));
+  float v = smoothstep(uLevels.x, uLevels.y, lum) * edgeFade(uv);
 
-  // Aparición: cada celda entra en un momento distinto
+  // Lupa del puntero: los puntos cerca crecen
+  float md = distance(c, uMouse.xy);
+  float lens = smoothstep(200.0 * uDpr, 0.0, md) * uMouse.z;
+  v = clamp(v + lens * 0.25 * (0.3 + v), 0.0, 1.0);
+
+  // Aparición por celdas
   float h = hash(cell);
-  float on = step(h, uReveal * 1.15);
-  // Algunas celdas parpadean como datos que se escriben
-  float flick = step(0.996, hash(cell + floor(uTime * 9.0)));
-  v = max(v, flick * 0.35 * step(0.05, v));
+  if (h > uReveal * 1.15) { gl_FragColor = vec4(0.0); return; }
 
-  if (v < 0.07 || on < 0.5) { gl_FragColor = vec4(0.0); return; }
+  // Unas pocas celdas titilan, como datos que se escriben
+  v = max(v, step(0.997, hash(cell + floor(uTime * 8.0))) * 0.4 * step(0.04, v));
 
-  float idx = min(uCount - 1.0, floor(v * uCount));
-
-  // Contornos: donde el brillo cambia fuerte, se dibuja la línea del borde
-  float gx = toneAt(cell + vec2(1.0, 0.0)) - toneAt(cell - vec2(1.0, 0.0));
-  float gy = toneAt(cell + vec2(0.0, 1.0)) - toneAt(cell - vec2(0.0, 1.0));
-  float mag = length(vec2(gx, gy));
-  if (mag > 0.22 && v > 0.12) {
-    float th = atan(gy, gx);
-    if (th < 0.0) th += 3.14159265;
-    // 0 vertical, 1 diagonal que sube, 2 horizontal, 3 diagonal que baja
-    float e = mod(floor(th / 0.7853982 + 0.5), 4.0);
-    idx = uCount + e;
-    v = max(v, 0.6);
+  // Seis densidades fijas, como una rampa de caracteres
+  float lvl = floor(v * 6.0 + 0.15);
+  if (lvl < 1.0) {
+    // Polvo muy tenue en el fondo
+    float dust = step(0.985, hash(cell * 1.37));
+    if (dust < 0.5) { gl_FragColor = vec4(0.0); return; }
+    lvl = 0.6;
   }
-  vec2 auv = vec2((idx + inCell.x) / uTotal, inCell.y);
-  float a = texture2D(uAtlas, auv).a;
+  float r = uCell * mix(0.07, 0.5, min(lvl, 6.0) / 6.0);
+  float dist = distance(frag, c);
+  float a = smoothstep(r + 0.6, r - 0.6, dist);
+  if (a <= 0.0) { gl_FragColor = vec4(0.0); return; }
 
   vec3 slate = vec3(0.325, 0.408, 0.471);
   vec3 slateHi = vec3(0.49, 0.576, 0.639);
   vec3 alab = vec3(0.898, 0.894, 0.886);
-  vec3 col = v < 0.3 ? mix(slate, slateHi, v / 0.3) : mix(slateHi, alab, clamp((v - 0.3) / 0.35, 0.0, 1.0));
-  col = mix(col, vec3(1.0), lens * 0.35);
-  gl_FragColor = vec4(col * a * uIntensity, a * uIntensity);
+  float t = lvl / 6.0;
+  vec3 tint = t < 0.4 ? mix(slate, slateHi, t / 0.4) : mix(slateHi, alab, clamp((t - 0.4) / 0.45, 0.0, 1.0));
+  tint = mix(tint, vec3(1.0), lens * 0.3);
+  float alpha = a * uIntensity * mix(0.55, 1.0, t);
+  gl_FragColor = vec4(tint * alpha, alpha);
 }
 `;
 
@@ -143,25 +127,14 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   return s;
 }
 
-function buildAtlas(cw: number, ch: number, font: string) {
-  const c = document.createElement("canvas");
-  c.width = cw * GLYPHS.length;
-  c.height = ch;
-  const x = c.getContext("2d")!;
-  x.fillStyle = "#fff";
-  x.textAlign = "center";
-  x.textBaseline = "middle";
-  x.font = `${Math.round(ch * 0.78)}px ${font}`;
-  for (let i = 0; i < GLYPHS.length; i++) x.fillText(GLYPHS[i], i * cw + cw / 2, ch / 2 + ch * 0.04);
-  return c;
-}
-
 export default function AsciiVideo({
   sources,
-  cell = 7,
-  cellMobile = 5,
+  cell = 5,
+  cellMobile = 4,
   box = [0.5, 0.5, 1.1],
   boxMobile,
+  mirror = false,
+  levels = [0.05, 0.6],
   className,
   intensity = 1,
   interactive = true,
@@ -194,60 +167,46 @@ export default function AsciiVideo({
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U("uRes"), uCell = U("uCell"), uVid = U("uVid"), uCount = U("uCount"), uTotal = U("uTotal"),
-      uBox = U("uBox"), uMouse = U("uMouse"), uTime = U("uTime"), uReveal = U("uReveal"),
-      uIntensity = U("uIntensity");
+    const uRes = U("uRes"), uCell = U("uCell"), uVid = U("uVid"), uBox = U("uBox"),
+      uMouse = U("uMouse"), uTime = U("uTime"), uReveal = U("uReveal"), uDpr = U("uDpr");
 
-    const mkTex = (unit: number) => {
-      const t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      return t;
-    };
-    const vTex = mkTex(0);
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-    const aTex = mkTex(1);
     gl.uniform1i(U("uVideo"), 0);
-    gl.uniform1i(U("uAtlas"), 1);
-    gl.uniform1f(uCount, RAMP.length);
-    gl.uniform1f(uTotal, GLYPHS.length);
-    gl.uniform1f(uIntensity, intensity);
+    gl.uniform1f(U("uMirror"), mirror ? 1 : 0);
+    gl.uniform2f(U("uLevels"), levels[0], levels[1]);
+    gl.uniform1f(U("uIntensity"), intensity);
+    gl.uniform2f(uVid, 16, 9);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    const mono = getComputedStyle(host).getPropertyValue("--mono") || "monospace";
-    let cw = 0, ch = 0;
+    let dpr = 1;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       const r = host.getBoundingClientRect();
       cv.width = Math.max(1, Math.round(r.width * dpr));
       cv.height = Math.max(1, Math.round(r.height * dpr));
       const small = r.width < 700;
-      const css = small ? cellMobile : cell;
       const b = small && boxMobile ? boxMobile : box;
-      gl.uniform3f(uBox, b[0], b[1], b[2]);
-      cw = Math.round(css * dpr);
-      ch = Math.round(css * 1.7 * dpr);
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform2f(uRes, cv.width, cv.height);
-      gl.uniform2f(uCell, cw, ch);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, aTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildAtlas(cw, ch, mono));
+      gl.uniform1f(uCell, Math.round((small ? cellMobile : cell) * dpr));
+      gl.uniform3f(uBox, b[0], b[1], b[2]);
+      gl.uniform1f(uDpr, dpr);
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
-    document.fonts?.ready.then(resize).catch(() => {});
 
     const mouse = { x: -9999, y: -9999, z: 0, tz: 0 };
     const onMove = (e: PointerEvent) => {
       const r = host.getBoundingClientRect();
-      const dpr = cv.width / r.width;
       mouse.x = (e.clientX - r.left) * dpr;
       mouse.y = (e.clientY - r.top) * dpr;
       mouse.tz = e.clientY >= r.top && e.clientY <= r.bottom ? 1 : 0;
@@ -261,9 +220,8 @@ export default function AsciiVideo({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     vid.muted = true;
     const play = () => vid.play().catch(() => {});
-    if (reduce) {
-      vid.addEventListener("loadeddata", () => { vid.currentTime = 6.5; }, { once: true });
-    } else play();
+    if (reduce) vid.addEventListener("loadeddata", () => { vid.currentTime = 2.5; }, { once: true });
+    else play();
 
     let visible = true;
     const io = new IntersectionObserver(([e]) => {
@@ -279,12 +237,9 @@ export default function AsciiVideo({
       if (!visible) return;
       const t = (performance.now() - t0) / 1000;
       if (vid.readyState >= 2) {
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, vTex);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
         gl.uniform2f(uVid, vid.videoWidth, vid.videoHeight);
-      } else {
-        gl.uniform2f(uVid, 16, 9);
       }
       mouse.z += (mouse.tz - mouse.z) * 0.08;
       gl.uniform3f(uMouse, mouse.x, mouse.y, mouse.z);
@@ -303,8 +258,9 @@ export default function AsciiVideo({
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
+    // Las cajas y niveles son constantes por instancia.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cell, cellMobile, intensity, interactive]);
+  }, [cell, cellMobile, intensity, interactive, mirror]);
 
   return (
     <div ref={wrap} className={className} aria-hidden="true">
