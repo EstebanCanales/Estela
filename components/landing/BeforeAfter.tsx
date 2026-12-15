@@ -6,7 +6,7 @@ export default function BeforeAfter() {
       <h2 className="gx-h2 gx-reveal max-w-[14ch]">
         La misma pregunta.
         <br />
-        <span className="gx-quiet">Otra respuesta.</span>
+        <span className="gx-accent">Otra respuesta.</span>
       </h2>
       <div className="mt-16 md:mt-24">
         <Placeholder />

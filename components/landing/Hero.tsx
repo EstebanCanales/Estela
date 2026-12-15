@@ -28,7 +28,7 @@ export default function Hero() {
           <h1 className="gx-h1 max-w-[11ch]">
             Tu IA ya no
             <br />
-            <span className="text-[var(--slate-hi)]">empieza de cero.</span>
+            <span className="gx-accent">empieza de cero.</span>
           </h1>
           <p className="gx-lead mt-7 max-w-[34ch]">
             Una memoria para todas tus IAs.
@@ -37,7 +37,7 @@ export default function Hero() {
             <Link href="/login" className="gx-chrome">
               Empezar gratis
             </Link>
-            <a href="#como-funciona" className="gx-ghost">
+            <a href="#como-funciona" className="gx-glassbtn">
               Cómo funciona
               <Arrow />
             </a>

@@ -279,3 +279,94 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 .gx-ph--tall { aspect-ratio: 16 / 9; }
 .gx-ph span { font-size: clamp(22px, 2.4vw, 34px); font-weight: 500; letter-spacing: -0.03em; color: var(--dim); }
 @media (max-width: 760px) { .gx-ph, .gx-ph--tall { aspect-ratio: 4 / 5; } }
+
+/* ---------- v7: letra con carácter y liquid glass ---------- */
+.gx {
+  --display: var(--font-display), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
+}
+.gx-h1, .gx-h2, .gx-display, .gx-marquee span, .gx-card__n, .gx-step__t, .gx-verb__t, .gx-ph span, .gx-wordmark {
+  font-family: var(--display);
+  font-variation-settings: "opsz" 96;
+}
+.gx-h1 { font-weight: 500; letter-spacing: -0.05em; line-height: .92; }
+.gx-h2 { font-weight: 500; letter-spacing: -0.045em; line-height: .96; }
+.gx-display { letter-spacing: -0.055em; line-height: .9; }
+.gx-wordmark { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+.gx-verb__t { font-size: clamp(28px, 2.4vw, 36px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+
+/* Acento: la segunda línea en serif cursiva, más suave y redonda */
+.gx-accent {
+  font-family: var(--serif); font-style: italic; font-weight: 400;
+  letter-spacing: -0.02em; color: var(--slate-hi);
+  padding-right: .06em;
+}
+.gx-marquee span:nth-child(even) { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: var(--slate-hi); }
+
+/* Vidrio líquido: fondo translúcido, desenfoque, borde de luz y brillo superior */
+.gx-pill, .gx-card, .gx-ph, .gx-code, .gx-chipline span, .gx-glassbtn, .gx-verbs > div {
+  position: relative; isolation: isolate;
+  background: linear-gradient(180deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.025) 42%, rgba(255,255,255,.04) 100%);
+  border: 1px solid transparent;
+  backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(255,255,255,.05),
+    inset 0 0 24px rgba(255,255,255,.025),
+    0 30px 80px -30px rgba(0,0,0,.85);
+}
+.gx-pill::before, .gx-card::before, .gx-ph::before, .gx-code::before, .gx-chipline span::before, .gx-glassbtn::before, .gx-verbs > div::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
+  background: linear-gradient(140deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 28%, rgba(255,255,255,.03) 55%, rgba(125,147,163,.35) 80%, rgba(255,255,255,.18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* Reflejo curvo arriba, como una lente */
+.gx-card::after, .gx-ph::after, .gx-code::after, .gx-verbs > div::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: radial-gradient(120% 60% at 18% -10%, rgba(255,255,255,.10), transparent 55%);
+}
+.gx-pill { border-radius: 999px; }
+.gx-pill a:hover { background: rgba(255,255,255,.09); }
+
+.gx-card { border-radius: 30px; background-color: rgba(17,18,20,.35); }
+.gx-card__media { margin: 8px 8px 0; border-radius: 23px; overflow: hidden; }
+.gx-card__body { position: relative; z-index: 4; }
+
+.gx-code { border-radius: 26px; background-color: rgba(12,13,15,.45); }
+.gx-code__bar { border-bottom-color: rgba(255,255,255,.07) !important; }
+.gx-code pre { position: relative; z-index: 4; }
+
+.gx-chipline span { border-radius: 999px; }
+
+.gx-glassbtn {
+  display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 999px;
+  color: var(--alabaster); font-size: 14px; font-weight: 500; transition: transform .2s, background .3s;
+}
+.gx-glassbtn:hover { transform: translateY(-1px); background-color: rgba(255,255,255,.06); }
+.gx-glassbtn svg { transition: transform .25s; }
+.gx-glassbtn:hover svg { transform: translateX(3px); }
+
+/* Cuadros App: vidrio sobre una luz pizarra, para que se note la refracción */
+.gx-phwrap { position: relative; }
+.gx-phwrap::before {
+  content: ""; position: absolute; inset: 10% 8%; z-index: -1; filter: blur(70px); opacity: .55;
+  background: radial-gradient(40% 50% at 30% 40%, rgba(125,147,163,.55), transparent 70%), radial-gradient(35% 45% at 75% 65%, rgba(229,228,226,.18), transparent 70%);
+}
+.gx-ph { border-radius: 32px; background-color: rgba(26,27,30,.25); }
+.gx-ph span { position: relative; z-index: 4; font-size: clamp(26px, 2.8vw, 40px); color: rgba(229,228,226,.55); }
+
+/* Privacidad: tres paneles de vidrio en vez de líneas */
+.gx-verbs > div { border-radius: 26px; padding: 26px 26px 30px; border-top: 0 !important; }
+.gx-verbs > div > * { position: relative; z-index: 4; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gx-pill, .gx-card, .gx-ph, .gx-code, .gx-chipline span, .gx-glassbtn, .gx-verbs > div { background-color: rgba(24,25,28,.92); }
+}
+.gx-verbs { gap: 14px; border: 0 !important; }
+.gx-verbs > div, .gx-verbs > div + div { padding: 28px 28px 32px; border-left: 0; }
+@media (max-width: 760px) { .gx-verbs > div, .gx-verbs > div + div { padding: 24px 22px 26px; border-top: 0; } }
+.gx-phwrap::before { inset: 4% 2%; opacity: 1; filter: blur(60px);
+  background: radial-gradient(38% 55% at 28% 38%, rgba(125,147,163,.75), transparent 70%), radial-gradient(30% 45% at 78% 70%, rgba(229,228,226,.28), transparent 70%), radial-gradient(25% 35% at 60% 20%, rgba(83,104,120,.6), transparent 70%); }
+.gx-ph { background-color: rgba(14,15,17,.30); }
+.gx-phwrap { isolation: isolate; }

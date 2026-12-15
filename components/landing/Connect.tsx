@@ -8,7 +8,7 @@ export default function Connect() {
           <h2 className="gx-h2">
             Cualquier IA.
             <br />
-            <span className="gx-quiet">Una memoria.</span>
+            <span className="gx-accent">Una memoria.</span>
           </h2>
           <p className="mt-6 max-w-[36ch] text-[17px] leading-snug text-[var(--mute)]">
             Se lo dices a una. Lo saben todas.

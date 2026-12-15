@@ -16,14 +16,14 @@ export default function Privacy() {
         <h2 className="gx-h2">
           Tu memoria
           <br />
-          <span className="gx-quiet">es tuya.</span>
+          <span className="gx-accent">es tuya.</span>
         </h2>
       </div>
       <div className="gx-verbs gx-reveal mt-16 md:mt-20">
         {VERBS.map((v) => (
           <div key={v.n}>
             <span className="gx-step__n">{v.n}</span>
-            <h3 className="mt-10 text-[28px] font-medium tracking-[-0.03em]">{v.t}</h3>
+            <h3 className="gx-verb__t mt-10">{v.t}</h3>
             <p className="mt-3 text-[15px] text-[var(--mute)]">{v.d}</p>
           </div>
         ))}

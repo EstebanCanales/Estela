@@ -15,7 +15,7 @@ export default function Manifesto() {
         <h2 className="gx-display gx-reveal">
           Cada conversación
           <br />
-          <span className="gx-quiet">deja algo.</span>
+          <span className="gx-accent">deja algo.</span>
         </h2>
         <p className="gx-reveal gx-lead mt-9 max-w-[30ch]">Estela no deja que se pierda.</p>
       </div>

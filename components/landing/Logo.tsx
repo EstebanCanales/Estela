@@ -12,7 +12,7 @@ export function Wordmark() {
   return (
     <span className="inline-flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-[15px] font-medium tracking-[-0.02em]">Estela</span>
+      <span className="gx-wordmark">Estela</span>
     </span>
   );
 }

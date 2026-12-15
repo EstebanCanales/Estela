@@ -7,7 +7,7 @@ export default function Product() {
         <h2 className="gx-h2 max-w-[13ch]">
           Todo lo que sabe,
           <br />
-          <span className="gx-quiet">a la vista.</span>
+          <span className="gx-accent">a la vista.</span>
         </h2>
         <p className="gx-lead max-w-[30ch]">Cada recuerdo con su origen y su fecha.</p>
       </div>

@@ -13,7 +13,7 @@ export default function Steps() {
       <h2 className="gx-h2 gx-reveal max-w-[12ch]">
         Guarda. Ordena.
         <br />
-        <span className="gx-quiet">Recuerda.</span>
+        <span className="gx-accent">Recuerda.</span>
       </h2>
 
       <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3">
