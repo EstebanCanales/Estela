@@ -200,7 +200,10 @@
   .ea-shell { height: 100vh; overflow: hidden; }
   .ea-main { overflow: hidden; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 20px; min-height: 0; }
   .ea-main > :not(.ea-drawer):not(.ea-pal) { width: 100%; flex: none; }
-  .ea-main > .ea-fill { flex: 1 1 0; min-height: 0; }
+  .ea-main > .ea-fill:not(.ea-drawer):not(.ea-pal) { flex: 1 1 0; min-height: 0; }
   .ea-ph { margin-bottom: 0; }
   .ea-scroll { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
 }
+
+/* diálogos opacos en toda la app */
+.ea .ui-dlg { --ui-dlg-scrim: rgba(0,0,0,.6); --ui-dlg-tray: var(--bg1); --ui-dlg-surface: var(--bg2); --ui-dlg-line: var(--bd); }
