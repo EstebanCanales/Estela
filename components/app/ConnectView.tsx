@@ -1,4 +1,6 @@
 "use client";
+
+import Illo from "@/components/landing/Illo";
 import { useEffect, useState } from "react";
 import { api, ago } from "./api";
 
@@ -51,11 +53,16 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
 
   return (
     <>
-      <div className="ea-kick">Conectar</div>
-      <h1 className="ea-h1 mt-3">
-        Una memoria, <em>todas tus IAs.</em>
-      </h1>
-      <p className="ea-sub">Crea una llave y conecta Claude, Cursor o tu propio agente. Desde ahí guardan y recuerdan solos.</p>
+      <div className="ea-hero">
+        <div>
+        <div className="ea-kick">Conectar</div>
+        <h1 className="ea-h1 mt-3">
+          Una memoria, <em>todas tus IAs.</em>
+        </h1>
+        <p className="ea-sub">Crea una llave y conecta Claude, Cursor o tu propio agente. Desde ahí guardan y recuerdan solos.</p>
+        </div>
+        <Illo name="api-gateway" base="/illos/" label="Cada IA pasa por la llave y llega a tu memoria" className="ea-hero__illo" />
+      </div>
 
       <section className="ea-glass mt-10 p-5 sm:p-7">
         <h2 className="ea-h3">1. Tu llave</h2>

@@ -1,4 +1,6 @@
 "use client";
+
+import Illo from "@/components/landing/Illo";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -52,13 +54,18 @@ function Inner() {
 
   return (
     <>
-      <div className="ea-kick">Sesiones</div>
-      <h1 className="ea-h1 mt-3">
-        Cada conversación <em>deja algo.</em>
-      </h1>
-      <p className="ea-sub">
-        {welcome ? "Bienvenido. Empieza pegando una conversación, o prueba con un ejemplo." : "Pega una conversación con cualquier IA. Estela guarda lo que importa de ti y deja pasar el resto."}
-      </p>
+      <div className="ea-hero">
+        <div>
+        <div className="ea-kick">Sesiones</div>
+        <h1 className="ea-h1 mt-3">
+          Cada conversación <em>deja algo.</em>
+        </h1>
+        <p className="ea-sub">
+          {welcome ? "Bienvenido. Empieza pegando una conversación, o prueba con un ejemplo." : "Pega una conversación con cualquier IA. Estela guarda lo que importa de ti y deja pasar el resto."}
+        </p>
+        </div>
+        <Illo name="uploads" base="/illos/" label="La sesión entra en partes y se guarda completa" className="ea-hero__illo" />
+      </div>
 
       <form onSubmit={submit} className="ea-glass mt-10 flex flex-col gap-3 p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row">

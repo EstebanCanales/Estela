@@ -1,4 +1,4 @@
-import Placeholder from "./Placeholder";
+import Showcase from "./Showcase";
 
 export default function Product() {
   return (
@@ -12,7 +12,7 @@ export default function Product() {
         <p className="gx-lead max-w-[30ch]">Cada recuerdo con su origen y su fecha.</p>
       </div>
       <div className="mt-16 md:mt-24">
-        <Placeholder tall />
+        <Showcase />
       </div>
     </section>
   );

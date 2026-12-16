@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * El SVG se carga cuando se acerca a la pantalla y se pega en línea, para que tome
  * los colores de la página. Se repite mientras se ve y se pausa fuera de pantalla.
  */
-export default function Illo({ name, label, className = "" }: { name: string; label: string; className?: string }) {
+export default function Illo({ name, label, className = "", base = "illos/" }: { name: string; label: string; className?: string; base?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function Illo({ name, label, className = "" }: { name: string; la
           return;
         }
         if (svg) return play();
-        fetch(`illos/${name}.svg`)
+        fetch(`${base}${name}.svg`)
           .then((r) => (r.ok ? r.text() : ""))
           .then((t) => {
             if (!t) return;
@@ -54,7 +54,7 @@ export default function Illo({ name, label, className = "" }: { name: string; la
       io.disconnect();
       clearTimeout(timer);
     };
-  }, [name]);
+  }, [name, base]);
 
   return <div ref={ref} role="img" aria-label={label} className={`gx-illo ${className}`} />;
 }

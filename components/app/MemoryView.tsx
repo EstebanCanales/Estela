@@ -1,4 +1,5 @@
 "use client";
+import Illo from "@/components/landing/Illo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Trail from "./Trail";
@@ -66,6 +67,7 @@ export default function MemoryView() {
 
       {memories && memories.length === 0 && (
         <div className="ea-glass ea-empty mt-10">
+          <Illo name="memory-grid" base="/illos/" label="Una cuadrícula esperando sus primeros recuerdos" className="ea-illo-empty" />
           <p>Pega una conversación con cualquier IA y Estela saca lo que vale la pena recordar.</p>
           <Link href="/app/sesiones" className="gx-chrome mt-6 inline-flex">Guardar una sesión</Link>
         </div>

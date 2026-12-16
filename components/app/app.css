@@ -96,3 +96,13 @@
   .ea-code { padding-top: 46px; }
 }
 .ea .gx-chrome { justify-content: center; }
+
+/* Ilustraciones de Illos dentro de la app */
+.ea { --illos-dark: 1; --illos-ground: #0a0a0a; --illos-ink: #e5e4e2; --illos-accent: #9bb6cb; }
+.ea-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr); gap: 32px; align-items: center; }
+.ea-hero__illo { max-width: 460px; justify-self: end; margin: -24px -8px -28px 0; }
+.ea-illo-empty { max-width: 420px; margin: -12px auto 8px; }
+@media (max-width: 900px) {
+  .ea-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ea-hero__illo { justify-self: start; max-width: 340px; margin: 16px 0 -20px -12px; }
+}
