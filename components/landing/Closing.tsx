@@ -11,7 +11,7 @@ export default function Closing() {
         <div className="gx-wrap relative z-10 flex h-full flex-col items-center justify-center text-center">
           <h2 className="gx-h1 max-w-[12ch]">Empieza a <span className="gx-accent">recordar.</span></h2>
           <div className="mt-10">
-            <Link href="/login" className="gx-chrome">
+            <Link href="/empezar" className="gx-chrome">
               Empezar gratis
             </Link>
           </div>

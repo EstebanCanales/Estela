@@ -1,16 +1,7 @@
-import { NextResponse } from "next/server";
-export const runtime = "nodejs";
-
+import { endSession } from "@/lib/auth";
+import { json } from "@/lib/http";
 
 export async function POST() {
-  const res = NextResponse.json({ ok: true });
-  // borra la cookie httpOnly "token"
-  res.cookies.set("token", "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    expires: new Date(0),
-  });
-  return res;
+  await endSession();
+  return json({ ok: true });
 }

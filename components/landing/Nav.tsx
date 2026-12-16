@@ -24,10 +24,10 @@ export default function Nav() {
           </div>
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="hidden px-3 text-[13px] text-[var(--mute)] transition-colors hover:text-[var(--alabaster)] sm:block">
+          <Link href="/entrar" className="hidden px-3 text-[13px] text-[var(--mute)] transition-colors hover:text-[var(--alabaster)] sm:block">
             Entrar
           </Link>
-          <Link href="/login" className="gx-chrome !h-9 !px-4 !text-[13px]">
+          <Link href="/empezar" className="gx-chrome !h-9 !px-4 !text-[13px]">
             Empezar
           </Link>
         </div>

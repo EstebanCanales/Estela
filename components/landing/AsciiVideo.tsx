@@ -246,7 +246,10 @@ export default function AsciiVideo({
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && t0 < 0) t0 = performance.now();
-      if (vid && !reduce) (visible ? play() : vid.pause());
+      if (vid && !reduce) {
+        if (visible) play();
+        else vid.pause();
+      }
     }, { rootMargin: "120px" });
     io.observe(host);
 

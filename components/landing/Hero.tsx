@@ -37,7 +37,7 @@ export default function Hero() {
             Una memoria para todas tus IAs.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Link href="/login" className="gx-chrome">
+            <Link href="/empezar" className="gx-chrome">
               Empezar gratis
             </Link>
             <a href="#como-funciona" className="gx-glassbtn">

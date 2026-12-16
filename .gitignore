@@ -35,3 +35,7 @@ yarn-error.log*
 
 /lib/generated/prisma
 tsconfig.tsbuildinfo
+
+# Estela
+/data/
+.env

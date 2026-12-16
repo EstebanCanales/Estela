@@ -1,0 +1,13 @@
+import { redirect } from "next/navigation";
+import "@/components/landing/landing.css";
+import "@/components/app/app.css";
+import { currentUser } from "@/lib/auth";
+import AuthForm from "@/components/app/AuthForm";
+
+export const metadata = { title: "Entrar · Estela" };
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  if (await currentUser()) redirect("/app");
+  return <AuthForm mode="entrar" />;
+}

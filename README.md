@@ -1,165 +1,81 @@
-<p align="center">
-  <img src="public/banner-genio.svg" alt="GENIO Banner" width="100%" />
-</p>
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js" />
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white" />
-  <img src="https://img.shields.io/badge/TailwindCSS-0EA5E9?style=for-the-badge&logo=tailwindcss&logoColor=white" />
-  <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" />
-  <img src="https://img.shields.io/badge/ExpoTec-2025-purple?style=for-the-badge" />
-</p>
+# Estela
 
-# 🧠 GENIO -- Creador de Sitios Web Inteligente
+Memoria persistente para IA. Estela guarda tus conversaciones con cualquier IA, saca de ellas lo que vale la pena recordar de ti y se lo devuelve a Claude, Cursor o tu propio agente cuando lo necesitan.
 
-**GENIO** es una plataforma **no-code / low-code** desarrollada por
-**Carlos Sánchez Hernández**, creada para ayudar a **emprendedores,
-tiendas y pymes** a construir su presencia digital fácilmente mediante
-un sistema **drag & drop** intuitivo, moderno y totalmente funcional.
+Es un proyecto de portafolio: simple a propósito, pero funciona de verdad en tu compu.
 
-![Genio Preview](https://your-image-url-here.png)
+## Correrlo
 
-------------------------------------------------------------------------
+Necesitas Node 20 o más nuevo.
 
-## 🚀 Descripción General
-
-GENIO permite a los usuarios crear sitios web completos sin necesidad de
-programar, combinando **simplicidad visual** con una **arquitectura
-sólida en React y Next.js**.\
-A través de una interfaz intuitiva basada en **Puck**, los usuarios
-pueden agregar secciones, personalizar colores, ajustar diseños y
-publicar su sitio directamente, con todo guardado en base de datos.
-
-> 💡 *El propósito de GENIO es empoderar a los pequeños negocios de
-> Costa Rica y Latinoamérica, dándoles acceso a tecnología profesional
-> de forma sencilla y accesible.*
-
-------------------------------------------------------------------------
-
-## 🧩 Características Principales
-
--   🖱️ **Editor visual drag & drop** (basado en Puck)
--   🎨 **Componentes personalizables**
--   🧠 **Secciones inteligentes:** encabezados, héroes, carruseles,
-    grids, cartas de producto, secciones "Misión y Visión", perfiles,
-    etc.
--   📱 **Diseño responsive** con Tailwind CSS
--   🔒 **Sistema de autenticación seguro**
--   🗄️ **Base de datos PostgreSQL (Prisma)**
--   ⚙️ **API en Node.js / Express / Prisma**
--   💾 **Persistencia en tiempo real**
--   🌐 **Modo tienda y landing page**
-
-------------------------------------------------------------------------
-
-## 🧱 Stack Tecnológico
-
-  Tecnología               Uso
-  ------------------------ ---------------------------------------
-  **Next.js 14**           Framework principal del frontend
-  **React 18**             Base del sistema visual
-  **Tailwind CSS**         Estilización rápida y responsive
-  **shadcn/ui**            Componentes modernos
-  **Puck (Measured)**      Motor del editor visual drag & drop
-  **Node.js + Express**    Backend del sistema de autenticación
-  **Prisma ORM**           Gestión de base de datos (PostgreSQL)
-  **Prisma**               Base de datos PostgreSQL escalable
-  **TypeScript**           Tipado seguro
-  **Lucide React Icons**   Iconografía moderna
-
-------------------------------------------------------------------------
-
-## 🧩 Componentes Personalizados
-
-GENIO incluye una librería de elementos diseñados para sitios
-empresariales y tiendas:
-
--   **Encabezado**
--   **Hero Section**
--   **Grid / Flex / Galería**
--   **Carta de Producto**
--   **Sección de Texto**
--   **Misión / Visión / Valores**
--   **Carrusel**
--   **Carta de Perfil**
--   **Espacio**
--   **Video (en desarrollo)**
-
-------------------------------------------------------------------------
-
-## 🔐 Seguridad
-
--   Contraseña mínima de 8 caracteres\
--   Al menos 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial\
--   Contraseñas encriptadas con **bcrypt**
--   Protección de rutas con **JWT**
--   Validación de datos tanto en frontend como backend
-
-------------------------------------------------------------------------
-
-## 🧰 Scripts Principales
-
-``` bash
+```bash
 npm install
 npm run dev
-npm run build
-npm start
-npx prisma db push
 ```
 
-------------------------------------------------------------------------
+Abre http://localhost:3000. Para tener datos de ejemplo, deja la app corriendo y en otra terminal:
 
-## 🧠 Estructura del Proyecto
+```bash
+npm run seed
+```
 
-    app/
-     ├── api/
-     │   └── auth/
-     │       ├── register/route.ts
-     │       └── login/route.ts
-     ├── puck/
-     │   ├── config.tsx
-     │   └── page.tsx
-     ├── components/
-     │   ├── FloatingInput.tsx
-     │   ├── Modal.tsx
-     │   ├── LogoGenio.tsx
-     │   └── ...
-     ├── (auth)/
-     │   ├── Register.tsx
-     │   ├── Login.tsx
-     │   └── ...
-     └── lib/
-         ├── prisma.ts
-         ├── validations.ts
-         └── utils.ts
+Entra en http://localhost:3000/entrar con `demo@estela.dev` y `estela123`.
 
-------------------------------------------------------------------------
+No hace falta instalar ninguna base de datos. Todo se guarda en `data/estela.json`, que git ignora.
 
-## 💡 Filosofía del Proyecto
+## Cómo piensa
 
-> "GENIO no es solo una herramienta.\
-> Es el puente entre la creatividad de las personas y la tecnología que
-> las hace visibles."
+Una sesión es una conversación pegada tal cual, con líneas `Usuario:` y `Claude:` (o el nombre de cualquier IA).
 
-Cada decisión en su desarrollo está pensada para: - Simplificar el
-diseño web sin perder personalización.\
-- Reducir las barreras técnicas para emprendedores.\
-- Fomentar el uso de tecnologías modernas en Costa Rica.
+1. **Extrae.** Toma solo lo que dijo la persona y se queda con datos, preferencias, decisiones, proyectos y personas. Sin llave de IA usa reglas locales. Con `ANTHROPIC_API_KEY` en `.env.local`, Claude escribe cada recuerdo como una frase limpia.
+2. **Ordena.** Si un recuerdo nuevo es casi igual a uno viejo, no lo duplica. Si lo corrige ("ya no usamos MongoDB, ahora Postgres"), reemplaza al viejo y guarda la versión anterior en su historial. Algo que ya se corrigió no vuelve a entrar.
+3. **Recuerda.** La búsqueda combina BM25, palabras relacionadas (así "¿qué base de datos usa?" encuentra "Postgres") y un empujón a lo reciente.
 
-------------------------------------------------------------------------
+Todo eso vive en `lib/memory.ts`.
 
-## 👤 Autor
+## Conectar una IA
 
-<p align="left">
-  <img src="public/logo-genio.svg" alt="GENIO Logo" width="70" align="left" style="margin-right:10px;" />
-  <strong>Carlos Eduardo Sánchez Hernández</strong><br/>
-  Colegio Técnico Profesional CEDES Don Bosco<br/>
-  🇨🇷 San José, Costa Rica<br/>
-  💻 Especialidad en Desarrollo Web
-</p>
+En la app, entra a **Conectar** y crea una llave.
 
-------------------------------------------------------------------------
+**Claude Desktop o Cursor (MCP).** Copia el bloque que te da la página en `claude_desktop_config.json` o `.cursor/mcp.json`. El servidor es `scripts/mcp.mjs`, no tiene dependencias y expone cuatro herramientas: `recall`, `remember`, `save_session` y `forget`. La app tiene que estar corriendo.
 
-## 📄 Licencia
+**API.**
 
-MIT License © 2025 --- Carlos Sánchez Hernández\
-Libre para uso educativo y de innovación tecnológica.
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `POST` | `/api/v1/sessions` | Guarda una sesión (`text`, `title`, `source`) y devuelve lo que aprendió |
+| `GET` | `/api/v1/sessions` | Lista tus sesiones |
+| `GET` | `/api/v1/recall?q=…&limit=6` | Los recuerdos que mejor responden a la pregunta |
+| `GET` | `/api/v1/memories` | Todos tus recuerdos |
+| `POST` | `/api/v1/memories` | Guarda un recuerdo suelto (`text`, `kind`) |
+| `PATCH` | `/api/v1/memories/:id` | Corrige un recuerdo |
+| `DELETE` | `/api/v1/memories/:id` | Lo olvida |
+
+Todas aceptan `Authorization: Bearer est_…`.
+
+```bash
+curl "http://localhost:3000/api/v1/recall?q=que+base+de+datos+usa" \
+  -H "Authorization: Bearer est_tu_llave"
+```
+
+## Estructura
+
+```
+app/               landing, /entrar, /empezar, /app (memoria, sesiones, conectar) y la API
+components/landing la landing: video con filtro de puntos, escenas isométricas, vidrio
+components/app     el producto por dentro
+lib/               store (archivo JSON), auth (scrypt + cookie firmada), memory (el núcleo)
+scripts/           mcp.mjs y seed.mjs
+```
+
+## Variables
+
+Todas opcionales; mira `.env.example`.
+
+## Límites conocidos
+
+Es un archivo JSON con una escritura a la vez, pensado para una sola compu. Para producción el siguiente paso es Postgres con pgvector y búsqueda por significado con embeddings, en lugar de la lista de palabras relacionadas.
+
+---
+
+Hecho por Esteban Canales. Empezó como Genio en ExpoTec 2025.

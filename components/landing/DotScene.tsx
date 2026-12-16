@@ -30,9 +30,11 @@ export default function DotScene({ paint, aspect, aspectTall, cell = 7, cellTall
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const paintRef = useRef(paint);
-  paintRef.current = paint;
   const tallRef = useRef(onTall);
-  tallRef.current = onTall;
+  useEffect(() => {
+    paintRef.current = paint;
+    tallRef.current = onTall;
+  });
 
   useEffect(() => {
     const el = wrap.current!, c = cv.current!;
