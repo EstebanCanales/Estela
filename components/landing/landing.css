@@ -497,3 +497,94 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
 }
 /* Números más leíbles */
 .gx-flow__n, .gx-verbs .gx-step__n { font-family: var(--display); font-size: 17px; letter-spacing: 0; color: var(--slate-hi); }
+
+/* ===== v9: letra redonda (Nunito) ===== */
+.gx { --serif: var(--display); }
+.gx-h1, .gx-h2, .gx-display, .gx-marquee span, .gx-card__n, .gx-step__t, .gx-verb__t, .gx-ph span,
+.gx-flow__t, .gx-flow__n, .gx-hub__ai {
+  font-family: var(--display); font-variation-settings: normal;
+}
+.gx-h1 { font-weight: 700; letter-spacing: -0.035em; line-height: .95; }
+.gx-h2 { font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.gx-step__t, .gx-verb__t, .gx-flow__t { font-weight: 700; letter-spacing: -0.025em; }
+.gx-accent, .gx-marquee span:nth-child(even) {
+  font-family: var(--display); font-style: italic; font-weight: 600;
+  font-variation-settings: normal; letter-spacing: -0.03em; color: var(--slate-hi);
+}
+.gx-wordmark { font-family: var(--display); font-style: normal; font-weight: 700; font-variation-settings: normal; font-size: 20px; letter-spacing: -0.04em; }
+
+/* ===== v9: cartas suaves, sin parpadeo ===== */
+.gx-acc { --accw: 520px; }
+.gx-acc__card { overflow: hidden; transition: flex-grow 1s cubic-bezier(.22, 1, .36, 1); }
+.gx-acc__card:hover, .gx-acc__card:focus-visible { flex-grow: 1; }
+.gx-acc__card.is-open, .gx-acc:hover .gx-acc__card.is-open:not(:hover) { flex-grow: 3.4; }
+/* el lienzo tiene siempre el ancho de la carta abierta y se recorta al centro */
+.gx-acc__card .gx-ascii { inset: 6px auto 6px 50%; width: calc(var(--accw) - 12px); transform: translateX(-50%); }
+.gx-acc__body { width: calc(var(--accw) - 48px); right: auto; }
+.gx-acc__body .gx-step__t,
+.gx-acc__card.is-open .gx-step__t, .gx-acc__card:hover .gx-step__t,
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__t { font-size: clamp(22px, 1.9vw, 30px); transition: none; }
+.gx-acc__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .8s cubic-bezier(.22, 1, .36, 1); }
+.gx-acc__more > .gx-step__d,
+.gx-acc__card .gx-step__d, .gx-acc__card:hover .gx-step__d,
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__d {
+  min-height: 0; max-height: none; overflow: hidden; margin: 0; padding-top: 10px; max-width: 26ch;
+  opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: 0s;
+}
+.gx-acc__card.is-open .gx-acc__more { grid-template-rows: 1fr; }
+.gx-acc__card.is-open .gx-step__d,
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__d { opacity: 1; transform: none; transition-delay: .3s; }
+@media (max-width: 760px) {
+  .gx-acc__card .gx-ascii { inset: 6px; width: auto; transform: none; }
+  .gx-acc__body { width: auto; right: 20px; }
+  .gx-acc__more { grid-template-rows: 1fr; }
+  .gx-acc__card .gx-step__d { opacity: 1; transform: none; }
+}
+
+/* ===== v9: vidrio más literal ===== */
+.gx-pill, .gx-card, .gx-ph, .gx-code, .gx-glassbtn {
+  background: linear-gradient(150deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.035) 38%, rgba(255,255,255,.015) 62%, rgba(255,255,255,.07) 100%);
+  backdrop-filter: blur(12px) saturate(200%) brightness(1.12) contrast(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(200%) brightness(1.12) contrast(1.06);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255,255,255,.34),
+    inset -1px -1px 0 rgba(255,255,255,.10),
+    inset 0 0 0 1px rgba(255,255,255,.04),
+    inset 0 18px 30px -18px rgba(255,255,255,.18),
+    inset 0 -16px 28px -16px rgba(125,147,163,.28),
+    0 24px 60px -24px rgba(0,0,0,.9);
+}
+.gx-pill::before, .gx-card::before, .gx-ph::before, .gx-code::before, .gx-glassbtn::before {
+  background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.12) 22%, rgba(255,255,255,.02) 50%, rgba(160,190,215,.45) 78%, rgba(255,255,255,.5));
+}
+.gx-card::after, .gx-ph::after, .gx-code::after {
+  background:
+    radial-gradient(90% 40% at 22% -6%, rgba(255,255,255,.16), transparent 60%),
+    radial-gradient(60% 30% at 90% 108%, rgba(125,147,163,.16), transparent 70%);
+}
+.gx-card { background-color: rgba(17,18,20,.18); }
+.gx-liquid .gx-pill, .gx-liquid .gx-glassbtn, .gx-liquid .gx-ph, .gx-liquid .gx-code {
+  backdrop-filter: url(#gx-lens) blur(5px) saturate(200%) brightness(1.12);
+}
+
+/* ===== v9: escenas isométricas en puntos ===== */
+.gx-dots { position: relative; width: 100%; }
+.gx-isolabels { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 28px; container-type: inline-size; }
+.gx-isolabels--4 { grid-template-columns: repeat(4, 1fr); }
+.gx-isolabels--3 { grid-template-columns: repeat(3, 1fr); }
+.gx-isolabels li { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.gx-isolabels .gx-flow__t { margin-top: 10px; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.05; }
+.gx-isolabels .gx-flow__d { margin-top: 8px; max-width: 24ch; }
+@media (max-width: 800px) {
+  .gx-isolabels--4 { grid-template-columns: repeat(2, 1fr); gap: 34px 16px; }
+  .gx-isolabels--3 { gap: 12px; }
+  .gx-isolabels--3 .gx-flow__t { font-size: 20px; }
+  .gx-isolabels--3 .gx-flow__d { font-size: 14px; }
+}
+/* En el celular, el flujo pone las etiquetas junto a sus plataformas (2 filas) */
+.gx-hub2__name {
+  position: absolute; transform: translate(-50%, 0); margin-top: clamp(40px, 5vw, 64px);
+  font-family: var(--display); font-weight: 600; font-size: clamp(13px, 1.05vw, 16px); color: var(--mute); white-space: nowrap; letter-spacing: -0.01em;
+}
+@media (max-width: 760px) { .gx-hub2__name { margin-top: 30px; font-size: 12px; } }
