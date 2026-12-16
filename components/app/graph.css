@@ -56,3 +56,23 @@
   .ea .eg-stage { height: 62vh; }
   .ea .eg-side { overflow: visible; }
 }
+
+/* Línea de tiempo */
+.ea .eg-time { position: absolute; right: 14px; bottom: 10px; width: min(360px, 50%); display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 999px; background: rgba(17,18,20,.72); border: 1px solid var(--bd); backdrop-filter: blur(8px); }
+.ea .eg-time__play { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.06); }
+.ea .eg-time__play:hover { background: rgba(255,255,255,.1); }
+.ea .eg-time__tri { width: 0; height: 0; margin-left: 2px; border-left: 7px solid var(--t1); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+.ea .eg-time__stop { width: 7px; height: 7px; border-radius: 1px; background: var(--t1); }
+.ea .eg-time input { flex: 1; min-width: 0; height: 2px; appearance: none; background: var(--bd2); border-radius: 2px; accent-color: var(--acc); }
+.ea .eg-time input::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--t1); box-shadow: 0 0 10px rgba(155,182,203,.6); }
+.ea .eg-time input::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--t1); }
+.ea .eg-time__day { flex: none; min-width: 44px; text-align: right; font: 11px/1 var(--font-mono, ui-monospace, monospace); color: var(--t2); }
+
+/* Grafo chico en Memoria */
+.ea .eg-canvas--mini { position: absolute; inset: 0; }
+.ea .ea-mtrail .eg-mini { position: relative; flex: 1; min-height: 0; }
+@media (max-width: 860px) { .ea .eg-time { width: calc(100% - 28px); left: 14px; bottom: 34px; } }
+.ea .ea-mhd__go { color: var(--t3); }
+.ea .ea-mhd__go:hover { color: var(--t1); }
+.ea .ea-mtrail .eg-mini { border-radius: 0 0 10px 10px; overflow: hidden; }
+@media (max-width: 860px) { .ea .ea-mtrail .eg-mini { flex: none; height: 240px; } }

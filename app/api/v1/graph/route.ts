@@ -4,7 +4,7 @@ import { json, withUser } from "@/lib/http";
 
 // El grafo de tu memoria: tú en el centro, tus IAs, tus sesiones y cada recuerdo,
 // unidos por de dónde vino y por las palabras que comparten.
-export type GraphNode = { id: string; type: "yo" | "ia" | "sesion" | "recuerdo"; label: string; kind?: string; recalls?: number; at?: string; source?: string };
+export type GraphNode = { id: string; type: "yo" | "ia" | "sesion" | "recuerdo"; label: string; kind?: string; recalls?: number; at?: string; born?: string; source?: string };
 export type GraphLink = { source: string; target: string; type: "ia" | "sesion" | "tema" };
 
 export async function GET() {
@@ -23,13 +23,13 @@ export async function GET() {
       links.push({ source: "yo", target: `ia:${name}`, type: "ia" });
     }
     for (const s of sessions) {
-      nodes.push({ id: s.id, type: "sesion", label: s.title, at: s.createdAt, source: s.source });
+      nodes.push({ id: s.id, type: "sesion", label: s.title, at: s.createdAt, born: s.createdAt, source: s.source });
       links.push({ source: `ia:${s.source}`, target: s.id, type: "sesion" });
     }
     const sess = new Set(sessions.map((s) => s.id));
     const toks = new Map<string, Set<string>>();
     for (const m of memories) {
-      nodes.push({ id: m.id, type: "recuerdo", label: m.text, kind: m.kind, recalls: m.recalls, at: m.updatedAt, source: m.source });
+      nodes.push({ id: m.id, type: "recuerdo", label: m.text, kind: m.kind, recalls: m.recalls, at: m.updatedAt, born: m.createdAt, source: m.source });
       if (m.sessionId && sess.has(m.sessionId)) links.push({ source: m.sessionId, target: m.id, type: "sesion" });
       else links.push({ source: `ia:${m.source}`, target: m.id, type: "ia" });
       toks.set(m.id, new Set(tokens(m.text)));

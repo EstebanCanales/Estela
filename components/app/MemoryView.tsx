@@ -3,7 +3,8 @@ import "./v16-shell.css";
 import Illo from "@/components/landing/Illo";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import Trail from "./Trail";
+import MiniGraph from "./MiniGraph";
+import Link from "next/link";
 import MemoryDrawer from "./MemoryDrawer";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
 import { Count, KindBadge, PageHead, Panel, Source, changed, useStats } from "./bits";
@@ -135,12 +136,12 @@ function Inner() {
       {memories && memories.length > 0 && (
         <>
           <div className="ea-mrow">
-            <section className="ea-panel ea-mtrail" aria-label="Tu estela">
+            <section className="ea-panel ea-mtrail" aria-label="Tu grafo">
               <header className="ea-mhd">
-                <h2>Tu estela</h2>
-                <p>{hits?.length ? `${hits.length} ${hits.length === 1 ? "punto encendido" : "puntos encendidos"}` : "cada punto es un recuerdo"}</p>
+                <h2>Tu grafo</h2>
+                <p>{hits?.length ? `${hits.length} ${hits.length === 1 ? "punto encendido" : "puntos encendidos"}` : <Link href="/app/grafo" className="ea-mhd__go">Abrir en grande</Link>}</p>
               </header>
-              <Trail memories={memories} hits={hitSet} onPick={pick} />
+              <MiniGraph version={memories.length} hits={hitSet} onPick={pick} />
             </section>
 
             <section className="ea-panel ea-mask" aria-label="Pregúntale">

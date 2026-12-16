@@ -22,6 +22,8 @@ export default function GraphView() {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Set<string>>(new Set());
   const [pick, setPick] = useState<Node | null>(null);
+  const [until, setUntil] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     api<{ nodes: Node[]; links: GLink[] }>("/api/v1/graph").then(setData).catch(() => setData({ nodes: [], links: [] }));
@@ -51,6 +53,29 @@ export default function GraphView() {
     return data.nodes.filter((n) => ids.has(n.id));
   }, [pick, data]);
 
+  // Línea de tiempo: del primer recuerdo a hoy.
+  const span = useMemo(() => {
+    const t = (data?.nodes || []).filter((n) => n.born).map((n) => Date.parse(n.born!));
+    return t.length ? { from: Math.min(...t), to: Math.max(...t) } : null;
+  }, [data]);
+
+  useEffect(() => {
+    if (!playing || !span) return;
+    let raf = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / 7000);
+      setUntil(span.from + (span.to - span.from) * k);
+      if (k < 1) raf = requestAnimationFrame(step);
+      else {
+        setPlaying(false);
+        setUntil(null);
+      }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, span]);
+
   const memCount = data?.nodes.filter((n) => n.type === "recuerdo").length ?? 0;
   const linkCount = data?.links.filter((l) => l.type === "tema").length ?? 0;
 
@@ -60,7 +85,7 @@ export default function GraphView() {
       <div className="eg ea-fill">
         <div className="eg-stage">
           {data && data.nodes.length > 1 ? (
-            <GraphCanvas data={data} lit={lit} off={off} pick={pick?.id ?? null} onPick={setPick} />
+            <GraphCanvas data={data} lit={lit} off={off} pick={pick?.id ?? null} onPick={setPick} until={until} />
           ) : data ? (
             <div className="eg-wait">Guarda una sesión y aquí aparece tu grafo.</div>
           ) : null}
@@ -68,6 +93,27 @@ export default function GraphView() {
             <span>{memCount} recuerdos</span>
             <span>{linkCount} conexiones entre temas</span>
           </div>
+          {span && span.to > span.from && (
+            <div className="eg-time">
+              <button type="button" className="eg-time__play" onClick={() => (playing ? (setPlaying(false), setUntil(null)) : setPlaying(true))} aria-label={playing ? "Parar" : "Ver cómo creció tu memoria"}>
+                {playing ? <span className="eg-time__stop" /> : <span className="eg-time__tri" />}
+              </button>
+              <input
+                type="range"
+                min={span.from}
+                max={span.to}
+                step={(span.to - span.from) / 200}
+                value={until ?? span.to}
+                onChange={(e) => {
+                  setPlaying(false);
+                  const v = +e.target.value;
+                  setUntil(v >= span.to ? null : v);
+                }}
+                aria-label="Línea de tiempo"
+              />
+              <span className="eg-time__day">{until == null ? "Hoy" : new Date(until).toLocaleDateString("es", { day: "numeric", month: "short" })}</span>
+            </div>
+          )}
         </div>
 
         <aside className="eg-side">
