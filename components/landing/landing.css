@@ -370,3 +370,130 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
   background: radial-gradient(38% 55% at 28% 38%, rgba(125,147,163,.75), transparent 70%), radial-gradient(30% 45% at 78% 70%, rgba(229,228,226,.28), transparent 70%), radial-gradient(25% 35% at 60% 20%, rgba(83,104,120,.6), transparent 70%); }
 .gx-ph { background-color: rgba(14,15,17,.30); }
 .gx-phwrap { isolation: isolate; }
+
+/* ---------- v8: legibilidad, letra de pincel, cartas, flujo, hub y vidrio líquido ---------- */
+.gx { --mute: #a7abaf; --dim: #7a7e82; }
+.gx-lead { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; color: var(--mute); }
+.gx-pill a { font-size: 14px; padding: 9px 16px; }
+.gx-accent {
+  font-family: var(--serif); font-style: italic; font-weight: 420;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.035em; color: var(--slate-hi);
+}
+.gx-marquee span:nth-child(even) { font-family: var(--serif); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; font-weight: 420; }
+.gx-wordmark { font-family: var(--serif); font-style: italic; font-weight: 520; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 48; font-size: 21px; letter-spacing: -0.03em; }
+
+/* Cartas en acordeón: delgadas, la que señalas crece */
+.gx-acc { display: flex; gap: 10px; height: clamp(460px, 40vw, 620px); }
+.gx-acc__card {
+  position: relative; flex: 1 1 0; min-width: 0; cursor: default; outline: none;
+  transition: flex-grow .75s cubic-bezier(.2,.75,.2,1);
+}
+.gx-acc__card.is-open, .gx-acc__card:hover, .gx-acc__card:focus-visible { flex-grow: 3.4; }
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) { flex-grow: 1; }
+.gx-acc__card .gx-ascii { position: absolute; inset: 6px; border-radius: 24px; overflow: hidden; }
+.gx-acc__card .gx-ascii--card::after { background: linear-gradient(180deg, rgba(10,10,10,.55) 0%, transparent 26%, transparent 50%, rgba(10,10,10,.92) 100%); }
+.gx-acc__card .gx-card__n { left: 24px; top: 22px; z-index: 4; font-size: clamp(40px, 3.6vw, 60px); }
+.gx-acc__body { position: absolute; left: 24px; right: 20px; bottom: 26px; z-index: 4; }
+.gx-acc__body .gx-step__t { margin: 0; font-size: clamp(24px, 2.1vw, 34px); white-space: nowrap; }
+.gx-acc__body .gx-step__d {
+  margin-top: 10px; font-size: clamp(16px, 1.15vw, 18px); color: #c4c7ca; max-width: 24ch;
+  opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .5s;
+}
+.gx-acc__card.is-open .gx-step__d, .gx-acc__card:hover .gx-step__d, .gx-acc__card:focus-visible .gx-step__d { opacity: 1; transform: none; transition-delay: .25s; }
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__d { opacity: 0; transition-delay: 0s; }
+@media (max-width: 760px) {
+  .gx-acc { height: auto; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -24px; padding-inline: 24px; scrollbar-width: none; }
+  .gx-acc::-webkit-scrollbar { display: none; }
+  .gx-acc__card, .gx-acc__card.is-open, .gx-acc__card:hover { flex: 0 0 74vw; height: 440px; scroll-snap-align: center; }
+  .gx-acc__card .gx-step__d, .gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__d { opacity: 1; transform: none; }
+}
+
+/* Flujo */
+.gx-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.gx-flow__item { position: relative; display: flex; align-items: stretch; }
+.gx-flow__node { position: relative; flex: 1; border-radius: 28px; padding: 28px 26px 32px; min-height: 280px; display: flex; flex-direction: column; }
+.gx-flow__n { font-family: var(--display); font-size: 15px; color: var(--slate-hi); font-weight: 500; }
+.gx-flow__t { margin-top: auto; font-family: var(--display); font-size: clamp(24px, 2vw, 32px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; }
+.gx-flow__d { margin-top: 12px; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.4; color: var(--mute); max-width: 22ch; }
+.gx-flow__link {
+  flex: 0 0 44px; align-self: center; height: 6px;
+  background: radial-gradient(circle, var(--slate-hi) 2px, transparent 2.6px) 0 50% / 11px 6px repeat-x;
+  animation: gx-flowdots 1s linear infinite;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+@keyframes gx-flowdots { to { background-position: 11px 50%; } }
+@media (max-width: 1000px) {
+  .gx-flow { grid-template-columns: 1fr; }
+  .gx-flow__item { flex-direction: column; }
+  .gx-flow__node { min-height: 0; }
+  .gx-flow__t { margin-top: 36px; }
+  .gx-flow__link { flex: 0 0 40px; width: 6px; height: 40px; align-self: flex-start; margin-left: 36px;
+    background: radial-gradient(circle, var(--slate-hi) 2px, transparent 2.6px) 50% 0 / 6px 11px repeat-y; animation-name: gx-flowdots-v;
+    -webkit-mask: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
+}
+@keyframes gx-flowdots-v { to { background-position: 50% 11px; } }
+
+/* Hub de IAs */
+.gx-hub { position: relative; aspect-ratio: 2.15 / 1; }
+@media (max-width: 760px) { .gx-hub { aspect-ratio: 0.78 / 1; } }
+.gx-hub__core {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  display: grid; place-items: center; width: clamp(92px, 10vw, 132px); aspect-ratio: 1; border-radius: 999px; color: var(--alabaster);
+}
+.gx-hub__ai {
+  position: absolute; z-index: 2; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 12px 20px; border-radius: 999px; font-family: var(--display); font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.02em;
+}
+@media (max-width: 760px) { .gx-hub__ai { padding: 9px 14px; font-size: 14px; } }
+
+/* Vidrio líquido: más grueso, con brillo especular y bordes de luz */
+.gx-pill, .gx-card, .gx-ph, .gx-code, .gx-chipline span, .gx-glassbtn, .gx-verbs > div, .gx-flow__node, .gx-hub__core, .gx-hub__ai {
+  position: relative; isolation: isolate;
+  background: linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,.05) 100%);
+  border: 1px solid transparent;
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.08); -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(255,255,255,.10),
+    inset 14px 0 22px -18px rgba(255,255,255,.30),
+    inset -14px 0 22px -18px rgba(255,255,255,.14),
+    inset 0 -18px 28px -24px rgba(255,255,255,.18),
+    0 24px 60px -24px rgba(0,0,0,.9);
+}
+.gx-flow__node::before, .gx-hub__core::before, .gx-hub__ai::before,
+.gx-pill::before, .gx-card::before, .gx-ph::before, .gx-code::before, .gx-chipline span::before, .gx-glassbtn::before, .gx-verbs > div::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.2px; pointer-events: none; z-index: 5;
+  background: conic-gradient(from 210deg, rgba(255,255,255,.75), rgba(255,255,255,.06) 18%, rgba(125,147,163,.45) 38%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.6) 72%, rgba(255,255,255,.08) 88%, rgba(255,255,255,.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.gx-flow__node::after, .gx-hub__core::after, .gx-hub__ai::after, .gx-glassbtn::after, .gx-pill::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: radial-gradient(90% 55% at 30% -8%, rgba(255,255,255,.22), transparent 58%), radial-gradient(60% 40% at 85% 115%, rgba(125,147,163,.18), transparent 60%);
+}
+.gx-flow__node > *, .gx-hub__core > *, .gx-glassbtn > *, .gx-pill > * { position: relative; z-index: 2; }
+.gx-hub__ai { color: var(--alabaster); }
+
+/* En Chromium, el vidrio además dobla lo que tiene detrás */
+.gx-liquid .gx-pill, .gx-liquid .gx-glassbtn, .gx-liquid .gx-hub__core, .gx-liquid .gx-hub__ai {
+  backdrop-filter: url(#gx-refract) blur(7px) saturate(190%) brightness(1.1);
+}
+.gx-hub__ai, .gx-hub__core { position: absolute; }
+.gx-hub__core { width: clamp(104px, 11.5vw, 150px); }
+.gx-hub__core svg { filter: drop-shadow(0 0 18px rgba(229,228,226,.35)); }
+
+/* Cartas: el texto no empuja al título cuando la carta está cerrada */
+.gx-acc__body .gx-step__d { max-height: 0; margin-top: 0; overflow: hidden; transition: opacity .4s, transform .5s, max-height .5s, margin .5s; }
+.gx-acc__card.is-open .gx-step__d, .gx-acc__card:hover .gx-step__d, .gx-acc__card:focus-visible .gx-step__d { max-height: 4em; margin-top: 10px; }
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__d { max-height: 0; margin-top: 0; }
+.gx-acc__body .gx-step__t { font-size: clamp(20px, 1.6vw, 26px); transition: font-size .5s; }
+.gx-acc__card.is-open .gx-step__t, .gx-acc__card:hover .gx-step__t { font-size: clamp(26px, 2.2vw, 36px); }
+.gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__t { font-size: clamp(20px, 1.6vw, 26px); }
+.gx-acc__card .gx-card__n { font-size: clamp(34px, 3vw, 52px); }
+@media (max-width: 760px) {
+  .gx-acc__card .gx-step__d, .gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__d { max-height: 4em; margin-top: 10px; }
+  .gx-acc__body .gx-step__t, .gx-acc:hover .gx-acc__card.is-open:not(:hover) .gx-step__t { font-size: 28px; }
+}
+/* Números más leíbles */
+.gx-flow__n, .gx-verbs .gx-step__n { font-family: var(--display); font-size: 17px; letter-spacing: 0; color: var(--slate-hi); }

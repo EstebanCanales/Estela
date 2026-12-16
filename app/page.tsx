@@ -6,7 +6,8 @@ import Marquee from "@/components/landing/Marquee";
 import Manifesto from "@/components/landing/Manifesto";
 import Steps from "@/components/landing/Steps";
 import Product from "@/components/landing/Product";
-import BeforeAfter from "@/components/landing/BeforeAfter";
+import Flow from "@/components/landing/Flow";
+import Liquid from "@/components/landing/Liquid";
 import Connect from "@/components/landing/Connect";
 import Privacy from "@/components/landing/Privacy";
 import Closing from "@/components/landing/Closing";
@@ -27,12 +28,13 @@ export default function Home() {
       <Manifesto />
       <Steps />
       <Product />
-      <BeforeAfter />
+      <Flow />
       <div className="gx-wrap gx-rule" />
       <Connect />
       <Privacy />
       <Closing />
       <Reveal />
+      <Liquid />
     </main>
   );
 }

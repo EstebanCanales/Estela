@@ -1,38 +1,43 @@
 import AsciiVideo from "./AsciiVideo";
-import { FUEGO, OLAS, GAVIOTA } from "./Hero";
+import { FUEGO, OLAS, GAVIOTA, RAICES_FOTO, ESTRELLAS_FOTO, AURORA_FOTO } from "./Hero";
 
-const STEPS = [
-  { n: "01", t: "Guarda", d: "Cada sesión y cada archivo, sin que hagas nada.", src: FUEGO, img: undefined, box: [0.5, 0.55, 1.15], lv: [0.1, 0.8] },
-  { n: "02", t: "Ordena", d: "Se queda con los hechos. Descarta el ruido.", src: OLAS, img: undefined, box: [0.5, 0.36, 1.45], lv: [0.12, 0.7] },
-  { n: "03", t: "Recuerda", d: "Le da a tu IA lo justo, cuando hace falta.", src: undefined, img: GAVIOTA, box: [0.36, 0.45, 1.6], lv: [0.1, 0.75] },
-] as const;
+type Step = { n: string; t: string; d: string; src?: readonly string[]; img?: string; f: [number, number]; z: number; lv: [number, number] };
+
+const STEPS: Step[] = [
+  { n: "01", t: "Captura", d: "Cada sesión se guarda sola.", src: FUEGO, f: [0.5, 0.52], z: 1.15, lv: [0.1, 0.8] },
+  { n: "02", t: "Extrae", d: "Saca hechos, gustos y decisiones.", src: OLAS, f: [0.5, 0.6], z: 1.3, lv: [0.12, 0.7] },
+  { n: "03", t: "Ordena", d: "Cada recuerdo con fecha y origen.", img: RAICES_FOTO, f: [0.64, 0.42], z: 1.15, lv: [0.08, 0.6] },
+  { n: "04", t: "Conecta", d: "Une lo que se parece.", img: ESTRELLAS_FOTO, f: [0.62, 0.45], z: 1.1, lv: [0.2, 0.6] },
+  { n: "05", t: "Recuerda", d: "Le da a tu IA lo justo.", img: AURORA_FOTO, f: [0.36, 0.45], z: 1.05, lv: [0.25, 0.85] },
+  { n: "06", t: "Olvida", d: "Lo que borras, se va.", img: GAVIOTA, f: [0.64, 0.62], z: 2.2, lv: [0.1, 0.7] },
+];
 
 export default function Steps() {
   return (
     <section id="como-funciona" className="gx-wrap gx-sec">
-      <h2 className="gx-h2 gx-reveal max-w-[12ch]">
+      <h2 className="gx-h2 gx-reveal max-w-[14ch]">
         Guarda. Ordena.
         <br />
         <span className="gx-accent">Recuerda.</span>
       </h2>
 
-      <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3">
+      <div className="gx-acc gx-reveal mt-16 md:mt-24">
         {STEPS.map((s, i) => (
-          <article key={s.n} className="gx-card gx-reveal" style={{ transitionDelay: `${i * 90}ms` }}>
-            <div className="gx-card__media">
-              <AsciiVideo
-                sources={s.src ? [...s.src] : undefined}
-                image={s.img}
-                cell={4}
-                cellMobile={4}
-                box={[s.box[0], s.box[1], s.box[2]]}
-                levels={[s.lv[0], s.lv[1]]}
-                className="gx-ascii gx-ascii--card"
-              />
-              <span className="gx-card__n">{s.n}</span>
-            </div>
-            <div className="gx-card__body">
-              <h3 className="gx-step__t !mt-0">{s.t}</h3>
+          <article key={s.n} className={`gx-card gx-acc__card${i === 0 ? " is-open" : ""}`} tabIndex={0}>
+            <AsciiVideo
+              sources={s.src ? [...s.src] : undefined}
+              image={s.img}
+              cell={4}
+              cellMobile={4}
+              box={[0.5, 0.5, s.z]}
+              focus={s.f}
+              levels={s.lv}
+              interactive={false}
+              className="gx-ascii gx-ascii--card"
+            />
+            <span className="gx-card__n">{s.n}</span>
+            <div className="gx-acc__body">
+              <h3 className="gx-step__t">{s.t}</h3>
               <p className="gx-step__d">{s.d}</p>
             </div>
           </article>

@@ -22,6 +22,8 @@ type Props = {
   box?: [number, number, number];
   /** Lo mismo en pantallas chicas. */
   boxMobile?: [number, number, number];
+  /** Punto del video (0 a 1) que queda en el centro del cuadro; ignora el centro de box. */
+  focus?: [number, number];
   /** Voltear el video en horizontal. */
   mirror?: boolean;
   /** Brillo mínimo y máximo del video que se toma (contraste). */
@@ -45,6 +47,7 @@ uniform vec2 uRes;      // px del canvas
 uniform float uCell;    // px de cada celda
 uniform vec2 uVid;      // tamaño del video
 uniform vec3 uBox;
+uniform vec2 uFocus;     // punto del video que va al centro (si x >= 0)
 uniform float uMirror;
 uniform vec2 uLevels;
 uniform vec3 uMouse;    // x, y en px, fuerza
@@ -58,7 +61,7 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 vec2 videoUV(vec2 px) {
   float h = uRes.y * uBox.z;
   vec2 size = vec2(h * uVid.x / uVid.y, h);
-  vec2 uv = (px - (uBox.xy * uRes - size * 0.5)) / size;
+  vec2 uv = uFocus.x >= 0.0 ? (px - uRes * 0.5) / size + uFocus : (px - (uBox.xy * uRes - size * 0.5)) / size;
   return uMirror > 0.5 ? vec2(1.0 - uv.x, uv.y) : uv;
 }
 
@@ -137,6 +140,7 @@ export default function AsciiVideo({
   box = [0.5, 0.5, 1.1],
   boxMobile,
   mirror = false,
+  focus,
   levels = [0.05, 0.6],
   className,
   intensity = 1,
@@ -192,6 +196,7 @@ export default function AsciiVideo({
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
     gl.uniform1i(U("uVideo"), 0);
     gl.uniform1f(U("uMirror"), mirror ? 1 : 0);
+    gl.uniform2f(U("uFocus"), focus ? focus[0] : -1, focus ? focus[1] : -1);
     gl.uniform2f(U("uLevels"), levels[0], levels[1]);
     gl.uniform1f(U("uIntensity"), intensity);
     gl.uniform2f(uVid, 16, 9);

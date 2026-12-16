@@ -17,6 +17,9 @@ export const AURORA = v("aurora");
 export const FUEGO = v("fuego");
 export const OLAS = v("olas");
 export const GAVIOTA = "video/gaviota.jpg";
+export const RAICES_FOTO = "video/raices-still.jpg";
+export const ESTRELLAS_FOTO = "video/estrellas-still.jpg";
+export const AURORA_FOTO = "video/aurora-still.jpg";
 
 export default function Hero() {
   return (

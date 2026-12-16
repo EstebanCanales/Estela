@@ -1,44 +1,18 @@
-const AIS = ["Claude", "ChatGPT", "Cursor", "Gemini", "Tu agente"];
+import AiHub from "./AiHub";
 
 export default function Connect() {
   return (
     <section id="conectar" className="gx-wrap gx-sec">
-      <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.1fr]">
-        <div className="gx-reveal">
-          <h2 className="gx-h2">
-            Cualquier IA.
-            <br />
-            <span className="gx-accent">Una memoria.</span>
-          </h2>
-          <p className="mt-6 max-w-[36ch] text-[17px] leading-snug text-[var(--mute)]">
-            Se lo dices a una. Lo saben todas.
-          </p>
-          <div className="gx-chipline mt-10">
-            {AIS.map((a) => (
-              <span key={a}>{a}</span>
-            ))}
-          </div>
-        </div>
-
-        <div className="gx-code gx-reveal">
-          <div className="gx-code__bar">
-            <span className="flex gap-2"><i className="gx-dot3" /><i className="gx-dot3" /><i className="gx-dot3" /></span>
-          </div>
-          <pre>
-            <i>POST</i> <b>/v1/memorias</b>
-            {"\n"}
-            {"{ "}
-            <b>&quot;texto&quot;</b>: &quot;Prefiero respuestas cortas.&quot;{" }"}
-            {"\n\n"}
-            <i>GET</i> <b>/v1/recordar</b>?q=preferencias
-            {"\n"}
-            <span className="text-[var(--slate-hi)]">→</span> <b>&quot;Prefiere respuestas cortas.&quot;</b>
-            {"\n\n"}
-            <span className="gx-quiet">$</span> <b>estela</b> recordar &quot;¿qué stack usamos?&quot;
-            {"\n"}
-            <span className="text-[var(--slate-hi)]">→</span> Next.js, Postgres, pgvector <span className="gx-caret" />
-          </pre>
-        </div>
+      <div className="gx-reveal flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <h2 className="gx-h2">
+          Cualquier IA.
+          <br />
+          <span className="gx-accent">Una memoria.</span>
+        </h2>
+        <p className="gx-lead max-w-[30ch]">Se lo dices a una. Lo saben todas.</p>
+      </div>
+      <div className="mt-14 md:mt-20">
+        <AiHub />
       </div>
     </section>
   );
