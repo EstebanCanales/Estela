@@ -76,7 +76,7 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
 
             {m.history.length > 0 && (
               <section className="mt-8">
-                <div className="ea-kick mb-4">Cómo cambió</div>
+                <h3 className="mb-3 text-[12px] font-medium text-[var(--t3)]">Cómo cambió</h3>
                 <ol className="ea-versions">
                   <li className="is-now"><p>{m.text}</p><small>Ahora · {m.source}</small></li>
                   {m.history.map((h, i) => (

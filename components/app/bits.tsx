@@ -65,3 +65,32 @@ export function Count({ to }: { to: number }) {
 export function KindBadge({ kind }: { kind: Memory["kind"] }) {
   return <Badge dot>{KIND_LABEL[kind]}</Badge>;
 }
+
+export function PageHead({ title, desc, actions }: { title: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className="ea-ph">
+      <div className="min-w-0">
+        <h1>{title}</h1>
+        {desc && <p>{desc}</p>}
+      </div>
+      {actions && <div className="ea-ph__acts">{actions}</div>}
+    </div>
+  );
+}
+
+export function Panel({ title, desc, actions, children, className = "", flush }: { title?: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean }) {
+  return (
+    <section className={`ea-panel ${className}`}>
+      {(title || actions) && (
+        <div className="ea-panel__head">
+          <div className="min-w-0">
+            {title && <h2>{title}</h2>}
+            {desc && <p>{desc}</p>}
+          </div>
+          {actions && <div className="ea-panel__acts">{actions}</div>}
+        </div>
+      )}
+      <div className={flush ? "" : "ea-panel__body"}>{children}</div>
+    </section>
+  );
+}

@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
-import { KindBadge, Source, changed } from "./bits";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { KindBadge, PageHead, Panel, Source, changed } from "./bits";
 import { Button } from "@/components/ui/button";
-import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
 
 type Data = { session: { id: string; title: string; source: string; text: string; createdAt: string; memoryIds: string[] }; memories: Memory[] };
@@ -71,23 +69,14 @@ export default function SessionDetail({ id }: { id: string }) {
 
   return (
     <>
-      <Breadcrumb
-        items={[
-          { label: "Sesiones", href: "/app/sesiones", onClick: (e) => { e.preventDefault(); router.push("/app/sesiones"); } },
-          { label: s.title },
-        ]}
+      <PageHead
+        title={s.title}
+        desc={<span className="inline-flex flex-wrap items-center gap-2"><Source name={s.source} size={18} />{s.source} · {new Date(s.createdAt).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })} · {d.memories.length ? `dejó ${d.memories.length} ${d.memories.length === 1 ? "recuerdo" : "recuerdos"}` : "no dejó recuerdos"}</span>}
+        actions={<><Button variant="ghost" size="sm" onClick={() => router.push("/app/sesiones")}>Volver</Button><Button variant="destructive" size="sm" onClick={() => setSure(true)}>Borrar…</Button></>}
       />
-      <div className="mt-6 flex items-center gap-3 text-[14px] text-[var(--mute)]">
-        <Source name={s.source} size={30} />
-        <span>{s.source} · {new Date(s.createdAt).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}</span>
-      </div>
-      <h1 className="ea-h1 mt-4 !text-[clamp(34px,4vw,54px)]">{s.title}</h1>
-      <p className="ea-sub">
-        {d.memories.length ? `Dejó ${d.memories.length} ${d.memories.length === 1 ? "recuerdo" : "recuerdos"}. Las líneas que Estela guardó están marcadas.` : "Esta conversación no dejó recuerdos."}
-      </p>
 
       <div className="ea-split">
-        <section className="ea-chat ea-glass">
+        <Panel title="Conversación" desc="Las líneas que Estela guardó están marcadas." flush><div className="ea-chat">
           {lines.map((l, i) => (
             <div key={i} className={`ea-msg ${l.mine ? "is-mine" : ""} ${l.mem ? "is-kept" : ""}`}>
               {l.who && <small>{l.who}</small>}
@@ -99,30 +88,25 @@ export default function SessionDetail({ id }: { id: string }) {
               )}
             </div>
           ))}
-        </section>
+        </div></Panel>
 
         <aside>
-          <div className="ea-kick mb-4">Lo que dejó</div>
-          <ul className="ea-left-list">
+          <Panel title="Lo que dejó" desc={`${d.memories.length} ${d.memories.length === 1 ? "recuerdo" : "recuerdos"}`} flush>
+          <ul className="ea-list">
             {d.memories.map((m) => (
-              <Card key={m.id} as="li" interactive className={used.has(m.id) ? "" : "is-quiet"}>
-                <CardHeader
-                  titleAs="p"
-                  title={<Link href={`/app?m=${m.id}`}>{m.text}</Link>}
-                  description={`${m.history.length ? `Corregido ${ago(m.updatedAt)}` : `Guardado ${ago(m.createdAt)}`}${m.recalls ? ` · usado ${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : ""}`}
-                >
-                  <div className="mt-2"><KindBadge kind={m.kind} /></div>
-                </CardHeader>
-              </Card>
+              <li key={m.id} className={used.has(m.id) ? "" : "is-quiet"}>
+                <Link href={`/app?m=${m.id}`} className="ea-list__row">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13.5px] text-[var(--t1)]">{m.text}</span>
+                    <span className="block text-[12px] text-[var(--t3)] mt-0.5">{m.history.length ? `Corregido ${ago(m.updatedAt)}` : `Guardado ${ago(m.createdAt)}`}{m.recalls ? ` · usado ${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : ""}</span>
+                  </span>
+                  <KindBadge kind={m.kind} />
+                </Link>
+              </li>
             ))}
+            {d.memories.length === 0 && <li className="p-4 text-[13px] text-[var(--t3)]">Esta conversación no dejó recuerdos.</li>}
           </ul>
-
-          <Card className="mt-6">
-            <CardHeader title="Borrar esta sesión" description="Puedes borrar solo la conversación, o también lo que Estela aprendió de ella." />
-            <CardFooter>
-              <Button variant="destructive" size="sm" style={{ marginInlineStart: "auto" }} onClick={() => setSure(true)}>Borrar…</Button>
-            </CardFooter>
-          </Card>
+          </Panel>
             <Dialog
               open={sure}
               onOpenChange={setSure}

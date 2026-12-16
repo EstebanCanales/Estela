@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api } from "./api";
-import { Source, who } from "./bits";
+import { PageHead, Panel, Source, who } from "./bits";
 import { ToolCallCard } from "@/components/ui/tool-call-card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -71,21 +71,17 @@ export default function ActivityView() {
 
   return (
     <>
-      <div className="ea-kick">Actividad</div>
-      <h1 className="ea-h1 mt-3">Quién te <em>recordó.</em></h1>
-      <p className="ea-sub">Cada vez que una IA pregunta, guarda o corrige algo, queda aquí. Con su llave, para que sepas quién fue.</p>
+      <PageHead title="Actividad" desc="Cada vez que una IA pregunta, guarda o corrige algo, queda aquí con su llave, para que sepas quién fue." />
 
-      <div className="ea-act-top">
-        <div className="ea-glass ea-heat" style={{ visibility: data ? undefined : "hidden" }}>
-          <div className="ea-kick">Últimos 35 días</div>
+      <div className="ea-grid ea-grid--2 mb-4" style={{ visibility: data ? undefined : "hidden" }}>
+        <Panel title="Últimos 35 días" desc="Más claro el cuadro, más pasó ese día.">
           <div className="ea-heat__grid" role="img" aria-label="Actividad por día">
             {cells.map((c) => (
               <i key={c.k} title={`${c.d.toLocaleDateString("es", { day: "numeric", month: "short" })}: ${c.n}`} style={{ ["--k" as string]: c.n ? 0.35 + (0.65 * c.n) / max : 0 }} className={c.n ? "is-on" : ""} />
             ))}
           </div>
-        </div>
-        <div className="ea-glass ea-who">
-          <div className="ea-kick">Quién pregunta más</div>
+        </Panel>
+        <Panel title="Quién pregunta más" desc="Toca una IA para ver solo lo suyo.">
           {vias.filter((v) => v !== "Web").map((v) => {
             const n = asks.filter((e) => e.via === v).length;
             return (
@@ -97,10 +93,11 @@ export default function ActivityView() {
             );
           })}
           {vias.filter((v) => v !== "Web").length === 0 && <p className="mt-3 text-[14px] text-[var(--dim)]">Ninguna IA ha preguntado todavía. <Link href="/app/conectar" className="ea-link">Conecta una</Link>.</p>}
-        </div>
+        </Panel>
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center gap-3">
+      <section className="ea-panel">
+      <div className="ea-toolbar flex-wrap">
         <SegmentedControl
           aria-label="Qué ver"
           value={f}
@@ -109,13 +106,14 @@ export default function ActivityView() {
         />
         {via && <Button variant="secondary" size="sm" aria-pressed onClick={() => setVia(null)}>{who(via)} ×</Button>}
       </div>
+      <div className="px-4 pb-4">
 
       {data && shown.length === 0 && (
-        <div className="mt-8">
+        <div className="py-8">
           <EmptyState title="Nada por aquí todavía" text="Cuando una IA pregunte o guarde algo con su llave, aparece aquí." action={<Button onClick={() => router.push("/app/conectar")}>Conectar una IA</Button>} />
         </div>
       )}
-      <div className="mt-6">
+      <div>
         {groups.map((g) => (
           <section key={g.label} className="ea-day">
             <h2>{g.label}</h2>
@@ -150,6 +148,8 @@ export default function ActivityView() {
           </section>
         ))}
       </div>
+      </div>
+      </section>
     </>
   );
 }
