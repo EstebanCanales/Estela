@@ -63,6 +63,41 @@ await day(6, async () => {
   await call("/api/v1/memories", { json: { text: "Le gusta que el código tenga comentarios en español", kind: "preferencia", source: "Escrito a mano" } });
   await ask(keys.claude, "quien hace el diseño");
 });
+// Más recuerdos sueltos, de varias IAs, para que el grafo tenga temas que se cruzan.
+const MORE = [
+  ["ChatGPT", "proyecto", "La app de reservas se llama Turno y es para barberías"],
+  ["ChatGPT", "dato", "Turno manda recordatorios por WhatsApp un día antes de la cita"],
+  ["ChatGPT", "decision", "Los recordatorios de WhatsApp salen con la API de Meta, no con Twilio"],
+  ["ChatGPT", "preferencia", "Prefiero respuestas cortas, con el código primero y la explicación después"],
+  ["ChatGPT", "persona", "Ana es la dueña de la primera barbería que va a probar Turno"],
+  ["ChatGPT", "dato", "La barbería de Ana tiene cuatro barberos y abre de martes a sábado"],
+  ["Claude", "decision", "El frontend de Turno va en Next.js con Tailwind"],
+  ["Claude", "dato", "Desplegamos Turno en Vercel y la base de datos Postgres en Neon"],
+  ["Claude", "preferencia", "Me gusta revisar los cambios grandes en un PR antes de hacer merge"],
+  ["Claude", "proyecto", "Estoy armando un panel para que cada barbero vea sus citas del día"],
+  ["Claude", "persona", "Diego hace el diseño de Turno en Figma"],
+  ["Claude", "decision", "El panel de barberos se ve primero en el celular, no en la compu"],
+  ["Cursor", "dato", "Las citas guardan barbero, cliente, servicio, hora y estado"],
+  ["Cursor", "decision", "Las reservas se cancelan hasta dos horas antes sin cobro"],
+  ["Cursor", "preferencia", "Prefiero nombres de variables en inglés aunque los comentarios vayan en español"],
+  ["Cursor", "dato", "Uso Prisma para las migraciones de Postgres"],
+  ["Cursor", "proyecto", "Falta la pantalla para que el cliente cambie la hora de su cita"],
+  ["Gemini", "dato", "Trabajo como desarrollador backend en Boss Tech de día"],
+  ["Gemini", "preferencia", "Trabajo en Turno de noche, después de las ocho"],
+  ["Gemini", "persona", "Sofía me ayuda con el marketing de Turno en Instagram"],
+  ["Gemini", "proyecto", "Queremos llegar a diez barberías antes de cobrar"],
+  ["Gemini", "decision", "Turno va a cobrar una suscripción mensual por barbería, no por cita"],
+  ["Gemini", "dato", "Vivo en San José, Costa Rica"],
+  ["Escrito a mano", "preferencia", "Nada de emojis en los mensajes de WhatsApp a clientes"],
+  ["Escrito a mano", "decision", "Stripe cobra la suscripción mensual de cada barbería"],
+  ["Escrito a mano", "persona", "Diego y Sofía revisan Turno conmigo los viernes"],
+];
+await day(11, async () => {
+  for (const [source, kind, text] of MORE.slice(0, 13)) await call("/api/v1/memories", { json: { text, kind, source } });
+});
+await day(5, async () => {
+  for (const [source, kind, text] of MORE.slice(13)) await call("/api/v1/memories", { json: { text, kind, source } });
+});
 await day(4, async () => {
   keys.agent = (await call("/api/v1/keys", { json: { name: "Agente de reservas" } })).data.token;
   await ask(keys.agent, "cuando sale la beta");

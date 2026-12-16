@@ -27,6 +27,8 @@ export const IcSessions = (p: P) => <I {...p}><path d="M4.5 3h7A1.5 1.5 0 0 1 13
 export const IcActivity = (p: P) => <I {...p}><path d="M2 8.5h2.5L6 4.5l3.5 7L11 8.5h3" /></I>;
 /** Conectar: dos eslabones. */
 export const IcConnect = (p: P) => <I {...p}><path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.5.5" /><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.5-.5" /></I>;
+/** Grafo: tres puntos unidos. */
+export const IcGraph = (p: P) => <I {...p}><circle cx="4" cy="11.5" r="1.75" /><circle cx="12" cy="11" r="1.75" /><circle cx="8.5" cy="4" r="1.75" /><path d="M5.3 10.3 7.6 5.5M9.4 5.6l1.8 3.9M5.75 11.4h4.5" /></I>;
 /** Tu memoria: un escudo. */
 export const IcShield = (p: P) => <I {...p}><path d="M8 2.25 12.75 4v3.75c0 2.9-2 4.9-4.75 6-2.75-1.1-4.75-3.1-4.75-6V4Z" /></I>;
 export const IcSearch = (p: P) => <I {...p}><circle cx="7.25" cy="7.25" r="4.25" /><path d="m10.5 10.5 3 3" /></I>;

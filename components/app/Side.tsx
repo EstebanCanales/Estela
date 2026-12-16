@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Wordmark } from "@/components/landing/Logo";
 import { useStats } from "./bits";
-import { IcActivity, IcConnect, IcLogout, IcMemory, IcSessions, IcShield } from "./icons";
+import { IcActivity, IcConnect, IcGraph, IcLogout, IcMemory, IcSessions, IcShield } from "./icons";
 
 const NAV = [
   { href: "/app", label: "Memoria", count: "memories", icon: IcMemory },
+  { href: "/app/grafo", label: "Grafo", icon: IcGraph },
   { href: "/app/sesiones", label: "Sesiones", count: "sessions", icon: IcSessions },
   { href: "/app/actividad", label: "Actividad", count: "recalls", icon: IcActivity },
   { href: "/app/conectar", label: "Conectar", count: "keys", icon: IcConnect },

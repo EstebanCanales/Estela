@@ -1,0 +1,58 @@
+/* Grafo: la memoria entera como una nube de puntos de luz. */
+.ea .eg { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; min-height: 0; }
+.ea .eg-stage { position: relative; min-height: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: #0b0b0c; }
+.ea .eg-canvas { position: absolute; inset: 0; cursor: grab; }
+.ea .eg-canvas:active { cursor: grabbing; }
+.ea .eg-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--t3); font-size: 13px; }
+.ea .eg-hud { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 14px; font: 11px/1 var(--font-mono, ui-monospace, monospace); color: var(--t3); letter-spacing: .02em; pointer-events: none; }
+
+.ea .eg-side { display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.ea .eg-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--bd); border-radius: 8px; background: var(--bg1); color: var(--t3); }
+.ea .eg-search:focus-within { border-color: var(--bd2); color: var(--t2); }
+.ea .eg-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--t1); font-size: 13px; }
+.ea .eg-search input::placeholder { color: var(--t3); }
+.ea .eg-search button { color: var(--t3); display: grid; place-items: center; }
+.ea .eg-search button:hover { color: var(--t1); }
+.ea .eg-note { margin: -10px 0 0; font-size: 12px; color: var(--acc); }
+
+.ea .eg-sec h3 { margin: 0 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--t3); }
+.ea .eg-sec h4 { margin: 16px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--t3); }
+.ea .eg-kinds { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ea .eg-kinds button { width: 100%; display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; color: var(--t2); text-align: left; }
+.ea .eg-kinds button:hover { background: rgba(255,255,255,.03); color: var(--t1); }
+.ea .eg-kinds button[aria-pressed="false"] { color: var(--t3); }
+.ea .eg-kinds button[aria-pressed="false"] .eg-dot { background: transparent !important; box-shadow: inset 0 0 0 1px var(--t3); }
+.ea .eg-kinds span { flex: 1; }
+.ea .eg-kinds b { font-weight: 400; font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+
+.ea .eg-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.ea .eg-dot--yo { background: #f2f1ef; }
+.ea .eg-dot--ia { background: #9bb6cb; }
+.ea .eg-dot--sesion { background: #8f949b; }
+.ea .eg-dot--dato { background: #d3dde5; }
+.ea .eg-dot--preferencia { background: #a9bfcf; }
+.ea .eg-dot--decision { background: #cbbfa9; }
+.ea .eg-dot--proyecto { background: #b3aa9d; }
+.ea .eg-dot--persona { background: #c2b4c6; }
+
+.ea .eg-pick { border-top: 1px solid var(--bd); padding-top: 16px; }
+.ea .eg-pick__text { margin: 0; font-size: 14px; line-height: 1.45; color: var(--t1); }
+.ea .eg-pick__meta { margin: 8px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--t3); }
+.ea .eg-pick__go { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--acc); }
+.ea .eg-pick__go:hover { text-decoration: underline; }
+.ea .eg-near { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ea .eg-near button { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 5px 6px; border-radius: 6px; text-align: left; font-size: 12.5px; line-height: 1.4; color: var(--t2); }
+.ea .eg-near button:hover { background: rgba(255,255,255,.03); color: var(--t1); }
+.ea .eg-near .eg-dot { transform: translateY(-1px); }
+.ea .eg-hint { margin: 0; font-size: 12.5px; color: var(--t3); line-height: 1.5; }
+
+/* Etiqueta al pasar por un punto */
+.scene-tooltip { padding: 0 !important; background: none !important; }
+.eg-tip { max-width: 280px; display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; border-radius: 8px; background: rgba(17,18,20,.92); border: 1px solid rgba(229,228,226,.13); font: 12.5px/1.4 var(--font-sans, system-ui); color: #ecebe9; white-space: normal; }
+.eg-tip i { flex: none; width: 6px; height: 6px; border-radius: 50%; transform: translateY(-1px); }
+
+@media (max-width: 860px) {
+  .ea .eg { grid-template-columns: 1fr; }
+  .ea .eg-stage { height: 62vh; }
+  .ea .eg-side { overflow: visible; }
+}

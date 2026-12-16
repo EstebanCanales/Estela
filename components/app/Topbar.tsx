@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Kbd } from "@/components/ui/kbd";
 import { IcSearch } from "./icons";
 
-const NAMES: Record<string, string> = { "": "Memoria", sesiones: "Sesiones", actividad: "Actividad", conectar: "Conectar", "tu-memoria": "Tu memoria" };
+const NAMES: Record<string, string> = { "": "Memoria", grafo: "Grafo", sesiones: "Sesiones", actividad: "Actividad", conectar: "Conectar", "tu-memoria": "Tu memoria" };
 
 export default function Topbar() {
   const parts = usePathname().replace(/^\/app\/?/, "").split("/").filter(Boolean);
