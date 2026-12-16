@@ -588,3 +588,30 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
   font-family: var(--display); font-weight: 600; font-size: clamp(13px, 1.05vw, 16px); color: var(--mute); white-space: nowrap; letter-spacing: -0.01em;
 }
 @media (max-width: 760px) { .gx-hub2__name { margin-top: 30px; font-size: 12px; } }
+
+/* Ilustraciones isométricas de Illos (public/illos). Toman los colores de la página. */
+.gx {
+  --illos-dark: 1;
+  --illos-ground: var(--onyx);
+  --illos-ink: var(--alabaster);
+  --illos-accent: #9bb6cb;
+}
+.gx-illo { width: 100%; aspect-ratio: 720 / 460; }
+.gx-illo svg { display: block; width: 100%; height: 100%; }
+.gx-illogrid { list-style: none; margin-left: 0; margin-right: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px 56px; }
+.gx-illocap { display: flex; gap: 18px; align-items: baseline; margin-top: 8px; padding-left: 4%; }
+.gx-illocap .gx-flow__t { margin-top: 0; font-size: clamp(24px, 2vw, 32px); line-height: 1.05; }
+.gx-illocap .gx-flow__d { margin-top: 8px; max-width: 30ch; }
+.gx-illorows { list-style: none; margin-left: 0; margin-right: 0; padding: 0; display: grid; gap: 40px; }
+.gx-illorows li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.gx-illorows li:nth-child(even) .gx-illo { order: 2; }
+.gx-illocap--big { padding-left: 0; }
+.gx-illocap--big .gx-flow__t { font-size: clamp(30px, 3vw, 46px); letter-spacing: -0.035em; }
+.gx-illocap--big .gx-flow__d { font-size: clamp(17px, 1.3vw, 20px); max-width: 26ch; }
+@media (max-width: 760px) {
+  .gx-illogrid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .gx-illorows { gap: 44px; }
+  .gx-illorows li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .gx-illorows li:nth-child(even) .gx-illo { order: 0; }
+  .gx-illocap { padding-left: 0; }
+}
