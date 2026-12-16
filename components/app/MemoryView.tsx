@@ -1,12 +1,16 @@
 "use client";
 import Illo from "@/components/landing/Illo";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Trail from "./Trail";
 import MemoryDrawer from "./MemoryDrawer";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
-import { Count, Source, changed, useStats } from "./bits";
+import { Count, KindBadge, Source, changed, useStats } from "./bits";
+import { Button } from "@/components/ui/button";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Select } from "@/components/ui/select";
+import { TextField } from "@/components/ui/text-field";
 import { ToolCallCard } from "@/components/ui/tool-call-card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LogoMark } from "@/components/landing/Logo";
@@ -14,6 +18,13 @@ import { LogoMark } from "@/components/landing/Logo";
 type Hit = { id: string; text: string; kind: Memory["kind"]; source: string; score: number };
 const KINDS = Object.keys(KIND_LABEL) as Memory["kind"][];
 const ASKS = ["¿Qué base de datos usa?", "¿Cómo le gustan las respuestas?", "¿Quién hace el diseño?"];
+
+const SearchIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <circle cx="7" cy="7" r="4.5" />
+    <path d="m10.5 10.5 3 3" strokeLinecap="round" />
+  </svg>
+);
 
 function Inner() {
   const params = useSearchParams();
@@ -75,20 +86,29 @@ function Inner() {
 
       {stats && stats.memories > 0 && (
         <div className="ea-stats">
-          <div className="ea-stat ea-glass"><b><Count to={stats.memories} /></b><span>recuerdos</span></div>
-          <div className="ea-stat ea-glass"><b><Count to={stats.sessions} /></b><span>sesiones guardadas</span></div>
-          <div className="ea-stat ea-glass"><b><Count to={stats.recalls} /></b><span>veces que te consultaron</span></div>
-          <div className="ea-stat ea-glass"><b><Count to={stats.connected} /></b><span>IAs conectadas</span></div>
+          {([
+            [stats.memories, "recuerdos"],
+            [stats.sessions, "sesiones guardadas"],
+            [stats.recalls, "veces que te consultaron"],
+            [stats.connected, "IAs conectadas"],
+          ] as const).map(([n, label]) => (
+            <Card key={label} className="ea-stat">
+              <CardHeader titleAs="p" title={<span className="ea-num"><Count to={n} /></span>} description={label} />
+            </Card>
+          ))}
         </div>
       )}
 
       {memories && memories.length > 0 && <Trail memories={memories} hits={hitSet} onPick={pick} />}
 
       {memories && memories.length === 0 && (
-        <div className="ea-glass ea-empty mt-10">
+        <div className="mt-10">
           <Illo name="memory-grid" base="/illos/" label="Una cuadrícula esperando sus primeros recuerdos" className="ea-illo-empty" />
-          <p>Pega una conversación con cualquier IA y Estela saca lo que vale la pena recordar.</p>
-          <Link href="/app/sesiones" className="gx-chrome mt-6 inline-flex">Guardar una sesión</Link>
+          <EmptyState
+            title="Tu estela empieza con una conversación"
+            text="Pega una conversación con cualquier IA y Estela saca lo que vale la pena recordar."
+            action={<Button onClick={() => router.push("/app/sesiones")}>Guardar una sesión</Button>}
+          />
         </div>
       )}
 
@@ -96,16 +116,23 @@ function Inner() {
         <>
           <section className="ea-ask">
             <div className="ea-h3">Pregúntale como lo haría tu IA</div>
-            <form onSubmit={ask} className="ea-glass mt-4 flex items-center gap-3 p-2 pl-5">
-              <input className="ea-input !bg-transparent !p-0 !shadow-none" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Por ejemplo: ¿qué base de datos usa?" aria-label="Pregúntale a tu memoria" />
-              {hits && (
-                <button type="button" className="ea-btn ea-btn--quiet" onClick={() => { setQ(""); setHits(null); }}>Limpiar</button>
-              )}
-              <button className="gx-chrome">Recordar</button>
+            <form onSubmit={ask} className="ea-askform">
+              <TextField
+                size="lg"
+                className="min-w-0 flex-1"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Por ejemplo: ¿qué base de datos usa?"
+                aria-label="Pregúntale a tu memoria"
+                prefix={<SearchIcon />}
+                clearable
+                onClear={() => setHits(null)}
+              />
+              <Button type="submit" size="lg" disabled={q.trim().length < 2}>Recordar</Button>
             </form>
             {!hits && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {ASKS.map((a) => <button key={a} className="ea-chip" onClick={() => ask(undefined, a)}>{a}</button>)}
+                {ASKS.map((a) => <Button key={a} variant="secondary" size="sm" onClick={() => ask(undefined, a)}>{a}</Button>)}
               </div>
             )}
 
@@ -119,7 +146,7 @@ function Inner() {
                       <span className="min-w-0">
                         <p>{h.text}</p>
                         <span className="mt-2 flex items-center gap-3">
-                          <span className={`ea-tag ea-tag--${h.kind}`}><b />{KIND_LABEL[h.kind]}</span>
+                          <KindBadge kind={h.kind} />
                           <span className="ea-score w-24"><i style={{ width: `${Math.max(12, (h.score / top) * 100)}%` }} /></span>
                         </span>
                       </span>
@@ -163,13 +190,23 @@ function Inner() {
               />
             </div>
 
-            <div className="ea-glass ea-list mt-6">
+            <Card className="ea-list mt-6">
               <form onSubmit={add} className="ea-list__add">
-                <input className="ea-input !bg-transparent !shadow-none" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="Escribe algo para que lo recuerde, por ejemplo: prefiere respuestas cortas" />
-                <select className="ea-select !w-auto !bg-transparent !shadow-none" value={addKind} onChange={(e) => setAddKind(e.target.value as Memory["kind"])} aria-label="Tipo">
-                  {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-                </select>
-                <button className="ea-btn" disabled={adding.trim().length < 3}>Agregar</button>
+                <TextField
+                  className="min-w-0 flex-1"
+                  value={adding}
+                  onChange={(e) => setAdding(e.target.value)}
+                  placeholder="Escribe algo para que lo recuerde, por ejemplo: prefiere respuestas cortas"
+                  aria-label="Nuevo recuerdo"
+                />
+                <Select
+                  className="ea-list__kind"
+                  aria-label="Tipo"
+                  value={addKind}
+                  onChange={(v) => setAddKind(v as Memory["kind"])}
+                  options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
+                />
+                <Button type="submit" variant="secondary" disabled={adding.trim().length < 3}>Agregar</Button>
               </form>
               {shown.map((m) => (
                 <button key={m.id} className="ea-row" onClick={() => pick(m.id)} aria-current={m.id === openId || undefined}>
@@ -182,10 +219,14 @@ function Inner() {
                       {m.history.length ? ` · corregido ${m.history.length} ${m.history.length === 1 ? "vez" : "veces"}` : ""}
                     </small>
                   </span>
-                  <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
+                  <KindBadge kind={m.kind} />
                 </button>
               ))}
-            </div>
+              <CardFooter>
+                {shown.length === memories.length ? `${memories.length} recuerdos` : `${shown.length} de ${memories.length} recuerdos`}
+                {stats?.corrected ? ` · ${stats.corrected} corregidos` : ""}
+              </CardFooter>
+            </Card>
           </section>
         </>
       )}

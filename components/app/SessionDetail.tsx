@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
-import { Source, changed } from "./bits";
+import { KindBadge, Source, changed } from "./bits";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import { Loading, Skeleton } from "@/components/ui/skeleton";
 
 type Data = { session: { id: string; title: string; source: string; text: string; createdAt: string; memoryIds: string[] }; memories: Memory[] };
 const MINE = /^\s*(usuario|user|yo|human|humano|cliente)\s*:/i;
@@ -53,13 +57,26 @@ export default function SessionDetail({ id }: { id: string }) {
   }
 
   if (err) return <p className="ea-err">{err} <Link href="/app/sesiones" className="ea-link">Volver</Link></p>;
-  if (!d) return <p className="text-[var(--dim)]">Cargando…</p>;
+  if (!d)
+    return (
+      <Loading label="Cargando la sesión">
+        <Skeleton width={180} height={14} />
+        <Skeleton width="60%" height={44} style={{ marginTop: 28 }} />
+        <Skeleton width="40%" height={14} style={{ marginTop: 18 }} />
+        <Skeleton height={320} radius={22} style={{ marginTop: 40 }} />
+      </Loading>
+    );
   const s = d.session;
   const used = new Set(lines.map((l) => l.mem?.id).filter(Boolean));
 
   return (
     <>
-      <Link href="/app/sesiones" className="ea-link">← Sesiones</Link>
+      <Breadcrumb
+        items={[
+          { label: "Sesiones", href: "/app/sesiones", onClick: (e) => { e.preventDefault(); router.push("/app/sesiones"); } },
+          { label: s.title },
+        ]}
+      />
       <div className="mt-6 flex items-center gap-3 text-[14px] text-[var(--mute)]">
         <Source name={s.source} size={30} />
         <span>{s.source} · {new Date(s.createdAt).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}</span>
@@ -86,20 +103,26 @@ export default function SessionDetail({ id }: { id: string }) {
 
         <aside>
           <div className="ea-kick mb-4">Lo que dejó</div>
-          <div className="flex flex-col gap-2">
+          <ul className="ea-left-list">
             {d.memories.map((m) => (
-              <Link key={m.id} href={`/app?m=${m.id}`} className={`ea-left ea-glass ${used.has(m.id) ? "" : "is-quiet"}`}>
-                <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
-                <p>{m.text}</p>
-                <small>{m.history.length ? `Corregido ${ago(m.updatedAt)}` : `Guardado ${ago(m.createdAt)}`}{m.recalls ? ` · usado ${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : ""}</small>
-              </Link>
+              <Card key={m.id} as="li" interactive className={used.has(m.id) ? "" : "is-quiet"}>
+                <CardHeader
+                  titleAs="p"
+                  title={<Link href={`/app?m=${m.id}`}>{m.text}</Link>}
+                  description={`${m.history.length ? `Corregido ${ago(m.updatedAt)}` : `Guardado ${ago(m.createdAt)}`}${m.recalls ? ` · usado ${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : ""}`}
+                >
+                  <div className="mt-2"><KindBadge kind={m.kind} /></div>
+                </CardHeader>
+              </Card>
             ))}
-          </div>
+          </ul>
 
-          <div className="ea-glass mt-6 p-5">
-            <div className="ea-h3 !text-[17px]">Borrar esta sesión</div>
-            <p className="mt-2 text-[14px] text-[var(--mute)]">Puedes borrar solo la conversación, o también lo que Estela aprendió de ella.</p>
-            <button className="ea-btn ea-btn--quiet ea-btn--danger mt-3 !px-0" onClick={() => setSure(true)}>Borrar…</button>
+          <Card className="mt-6">
+            <CardHeader title="Borrar esta sesión" description="Puedes borrar solo la conversación, o también lo que Estela aprendió de ella." />
+            <CardFooter>
+              <Button variant="destructive" size="sm" style={{ marginInlineStart: "auto" }} onClick={() => setSure(true)}>Borrar…</Button>
+            </CardFooter>
+          </Card>
             <Dialog
               open={sure}
               onOpenChange={setSure}
@@ -109,12 +132,11 @@ export default function SessionDetail({ id }: { id: string }) {
               closeButton
               footer={
                 <>
-                  <button className="ea-btn" onClick={() => del(false)}>Solo la conversación</button>
-                  <button className="ea-btn ea-btn--danger-on" onClick={() => del(true)}>Todo, con sus recuerdos</button>
+                  <Button variant="secondary" onClick={() => del(false)}>Solo la conversación</Button>
+                  <Button variant="destructive" onClick={() => del(true)}>Todo, con sus recuerdos</Button>
                 </>
               }
             />
-          </div>
         </aside>
       </div>
     </>

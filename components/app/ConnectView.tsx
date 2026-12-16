@@ -5,11 +5,16 @@ import { useEffect, useState } from "react";
 import { api, ago } from "./api";
 import { Source, changed } from "./bits";
 import { CodeBlock } from "@/components/ui/code-block";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { AlertDialog } from "@/components/ui/dialog";
+import { TextField } from "@/components/ui/text-field";
 
 type Key = { id: string; name: string; prefix: string; createdAt: string; lastUsedAt?: string };
 
 function Code({ children, language, filename }: { children: string; language: string; filename?: string }) {
-  return <CodeBlock className="mt-4" code={children} language={language} filename={filename} wrap />;
+  return <CodeBlock className="ea-code" code={children} language={language} filename={filename} wrap />;
 }
 
 export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: string }) {
@@ -53,54 +58,74 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
         <Illo name="api-gateway" base="/illos/" label="Cada IA pasa por la llave y llega a tu memoria" className="ea-hero__illo" />
       </div>
 
-      <section className="ea-glass mt-10 p-5 sm:p-7">
-        <h2 className="ea-h3">1. Tu llave</h2>
-        <form onSubmit={create} className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <input className="ea-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Para qué es, por ejemplo: Claude Desktop" />
-          <button className="gx-chrome">Crear llave</button>
-        </form>
-        {fresh && (
-          <div className="mt-5">
-            <p className="mb-2 text-[14px] text-[var(--mute)]">Cópiala ahora. No se vuelve a mostrar.</p>
-            <div className="ea-key">{fresh}</div>
-          </div>
-        )}
-        <div className="mt-5">
-          {keys.map((k) => (
-            <div key={k.id} className="ea-mem ea-keyrow !px-2 !py-3">
-              <div className="flex items-center gap-3">
-                <Source name={k.name} size={30} />
-                <div>
-                <p className="!text-[15px]">{k.name}</p>
-                <small>{k.prefix}… · creada {ago(k.createdAt)}{k.lastUsedAt ? ` · usada ${ago(k.lastUsedAt)}` : " · sin usar"}</small>
-                </div>
-              </div>
-              <div className="ea-mem__acts">
-                <button className="ea-btn ea-btn--quiet ea-btn--danger" onClick={() => revoke(k.id)}>Revocar</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Card as="section" className="mt-10">
+        <CardHeader titleAs="h2" title="1. Tu llave" description="Una por cada IA, así sabes quién preguntó qué y puedes cortar a una sola." />
+        <CardContent>
+          <form onSubmit={create} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <TextField className="min-w-0 flex-1" label="Para qué es" value={name} onChange={(e) => setName(e.target.value)} placeholder="Por ejemplo: Claude Desktop" />
+            <Button type="submit" disabled={!name.trim()}>Crear llave</Button>
+          </form>
+          {fresh && (
+            <TextField
+              className="mt-5"
+              label="Tu llave nueva"
+              hint="Cópiala ahora. No se vuelve a mostrar."
+              value={fresh}
+              readOnly
+              copyable
+              inputClassName="ea-mono"
+            />
+          )}
+          {keys.length > 0 && (
+            <ul className="ea-keys">
+              {keys.map((k) => (
+                <li key={k.id} className="ea-keyrow">
+                  <Source name={k.name} size={30} />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 text-[15px] text-[var(--alabaster)]">
+                      {k.name}
+                      <Badge tone={k.lastUsedAt ? "success" : "neutral"} dot>{k.lastUsedAt ? "En uso" : "Sin usar"}</Badge>
+                    </p>
+                    <small className="text-[12.5px] text-[var(--dim)]">{k.prefix}… · creada {ago(k.createdAt)}{k.lastUsedAt ? ` · usada ${ago(k.lastUsedAt)}` : ""}</small>
+                  </div>
+                  <AlertDialog
+                    trigger={<Button variant="ghost" size="sm">Revocar</Button>}
+                    title={`¿Revocar la llave de ${k.name}?`}
+                    description="Esa IA deja de poder leer y guardar en tu memoria desde ya. Tus recuerdos se quedan."
+                    confirmLabel="Revocar llave"
+                    cancelLabel="Dejarla"
+                    danger
+                    onConfirm={() => revoke(k.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
-      <section className="ea-glass mt-6 p-5 sm:p-7">
-        <h2 className="ea-h3">2. Claude Desktop o Cursor (MCP)</h2>
-        <p className="mt-2 text-[15px] text-[var(--mute)]">
-          Pega esto en <span className="text-[var(--alabaster)]">claude_desktop_config.json</span> o en <span className="text-[var(--alabaster)]">.cursor/mcp.json</span> y reinicia la app. Tu IA tendrá cuatro herramientas: recordar, guardar, guardar sesión y olvidar.
-        </p>
-        <Code language="json" filename="claude_desktop_config.json">{mcp}</Code>
-      </section>
+      <Card as="section" className="mt-6">
+        <CardHeader
+          titleAs="h2"
+          title="2. Claude Desktop o Cursor (MCP)"
+          description="Pega esto en claude_desktop_config.json o en .cursor/mcp.json y reinicia la app. Tu IA tendrá cuatro herramientas: recordar, guardar, guardar sesión y olvidar."
+        />
+        <CardContent>
+          <Code language="json" filename="claude_desktop_config.json">{mcp}</Code>
+        </CardContent>
+      </Card>
 
-      <section className="ea-glass mt-6 p-5 sm:p-7">
-        <h2 className="ea-h3">3. Tu propio agente (API)</h2>
-        <p className="mt-2 text-[15px] text-[var(--mute)]">Guarda una sesión al terminar y pregunta antes de responder.</p>
-        <Code language="bash" filename="Guardar una sesión">{`curl -X POST ${base}/api/v1/sessions \\
+      <Card as="section" className="mt-6">
+        <CardHeader titleAs="h2" title="3. Tu propio agente (API)" description="Guarda una sesión al terminar y pregunta antes de responder." />
+        <CardContent>
+          <Code language="bash" filename="Guardar una sesión">{`curl -X POST ${base}/api/v1/sessions \\
   -H "Authorization: Bearer ${key}" \\
   -H "Content-Type: application/json" \\
   -d '{"source":"Mi agente","text":"Usuario: Prefiero respuestas cortas"}'`}</Code>
-        <Code language="bash" filename="Preguntarle a tu memoria">{`curl "${base}/api/v1/recall?q=como+le+gustan+las+respuestas" \\
+          <Code language="bash" filename="Preguntarle a tu memoria">{`curl "${base}/api/v1/recall?q=como+le+gustan+las+respuestas" \\
   -H "Authorization: Bearer ${key}"`}</Code>
-      </section>
+        </CardContent>
+      </Card>
     </>
   );
 }

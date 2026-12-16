@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -34,7 +36,7 @@ export default function AuthForm({ mode }: { mode: "entrar" | "empezar" }) {
   }
 
   return (
-    <main className="gx ea-auth">
+    <main className="gx ea-auth" data-theme="dark">
       <div className="ea-auth__bg" aria-hidden="true">
         <AsciiVideo sources={STARS} box={[0.5, 0.5, 1]} levels={[0.2, 0.85]} intensity={0.9} interactive={false} className="absolute inset-0" />
       </div>
@@ -45,13 +47,21 @@ export default function AuthForm({ mode }: { mode: "entrar" | "empezar" }) {
         <h1 className="ea-h1 mt-10 !text-[40px]">{isNew ? <>Empieza tu <em>estela.</em></> : <>Hola de <em>nuevo.</em></>}</h1>
         <p className="ea-sub !text-[15px]">{isNew ? "Una cuenta, una memoria para todas tus IAs." : "Tu memoria te está esperando."}</p>
         <form onSubmit={submit} className="mt-8 flex flex-col gap-3">
-          {isNew && <input className="ea-input" name="name" placeholder="Tu nombre" autoComplete="name" />}
-          <input className="ea-input" name="email" type="email" placeholder="Correo" autoComplete="email" required />
-          <input className="ea-input" name="password" type="password" placeholder="Contraseña" autoComplete={isNew ? "new-password" : "current-password"} minLength={isNew ? 8 : undefined} required />
-          {error && <p className="ea-err" role="alert">{error}</p>}
-          <button className="gx-chrome mt-3 w-full justify-center" disabled={busy}>
-            {busy ? "Un momento…" : isNew ? "Crear cuenta" : "Entrar"}
-          </button>
+          {isNew && <TextField label="Tu nombre" name="name" autoComplete="name" />}
+          <TextField label="Correo" name="email" type="email" autoComplete="email" required />
+          <TextField
+            label="Contraseña"
+            name="password"
+            type="password"
+            autoComplete={isNew ? "new-password" : "current-password"}
+            minLength={isNew ? 8 : undefined}
+            hint={isNew ? "Al menos 8 caracteres." : undefined}
+            error={error || undefined}
+            required
+          />
+          <Button type="submit" size="lg" loading={busy} className="mt-3 w-full">
+            {isNew ? "Crear cuenta" : "Entrar"}
+          </Button>
         </form>
         <p className="mt-6 text-center text-[14px] text-[var(--dim)]">
           {isNew ? "¿Ya tienes cuenta? " : "¿Primera vez? "}

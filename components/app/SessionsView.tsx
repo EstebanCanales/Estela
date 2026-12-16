@@ -2,10 +2,15 @@
 
 import Illo from "@/components/landing/Illo";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { api, ago, KIND_LABEL, type Memory } from "./api";
-import { Source, changed } from "./bits";
+import { api, ago, type Memory } from "./api";
+import { KindBadge, Source, changed } from "./bits";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+import { TextField } from "@/components/ui/text-field";
 import { EXAMPLES } from "./examples";
 import { TextArea } from "@/components/ui/text-area";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
@@ -19,10 +24,12 @@ type Result = {
   memories: { id: string; text: string; kind: Memory["kind"]; action: "nuevo" | "corregido" | "repetido"; previous?: string }[];
 };
 const SOURCES = ["Claude", "ChatGPT", "Cursor", "Gemini", "Copilot", "Manual"];
+const TONE = { nuevo: "success", corregido: "info", repetido: "neutral" } as const;
 const ACTION: Record<Result["memories"][number]["action"], string> = { nuevo: "Nuevo", corregido: "Corregido", repetido: "Ya lo sabía" };
 
 function Inner() {
   const welcome = useSearchParams().get("bienvenida");
+  const router = useRouter();
   const [sessions, setSessions] = useState<Sess[] | null>(null);
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
@@ -77,12 +84,17 @@ function Inner() {
         <Illo name="uploads" base="/illos/" label="La sesión entra en partes y se guarda completa" className="ea-hero__illo" />
       </div>
 
-      <form onSubmit={submit} className="ea-glass mt-10 flex flex-col gap-3 p-5 sm:p-6">
+      <Card as="section" className="mt-10">
+      <form id="nueva-sesion" onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row">
-          <input className="ea-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título (opcional)" />
-          <select className="ea-select sm:!w-44" value={source} onChange={(e) => setSource(e.target.value)} aria-label="De qué IA viene">
-            {SOURCES.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          <TextField className="min-w-0 flex-1" label="Título" hint="Opcional." value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Por ejemplo: Planeando la beta" />
+          <Select
+            className="sm:w-48"
+            label="De qué IA viene"
+            value={source}
+            onChange={(v) => setSource(v)}
+            options={SOURCES.map((s) => ({ value: s, label: s, icon: <Source name={s === "Manual" ? "Escrito a mano" : s} size={18} /> }))}
+          />
         </div>
         <TextArea
           label="La conversación"
@@ -98,15 +110,16 @@ function Inner() {
           required
         />
         {err && <p className="ea-err">{err}</p>}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" className="ea-btn ea-btn--quiet" onClick={example}>
-            {ex === 0 ? "Probar con un ejemplo" : ex === 1 ? "Ver el segundo ejemplo" : "Otro ejemplo"}
-          </button>
-          <button className="gx-chrome" disabled={busy || text.trim().length < 10}>
-            {busy ? "Leyendo…" : "Guardar sesión"}
-          </button>
-        </div>
       </form>
+      <CardFooter>
+        <Button type="button" variant="ghost" size="sm" onClick={example}>
+          {ex === 0 ? "Probar con un ejemplo" : ex === 1 ? "Ver el segundo ejemplo" : "Otro ejemplo"}
+        </Button>
+        <Button type="submit" form="nueva-sesion" style={{ marginInlineStart: "auto" }} loading={busy} disabled={text.trim().length < 10}>
+          Guardar sesión
+        </Button>
+      </CardFooter>
+      </Card>
 
       {run > 0 && (
         <div className="mt-6">
@@ -156,14 +169,14 @@ function Inner() {
                   <p>{m.text}</p>
                   {m.previous && <p className="!mt-1 !text-[14px] !text-[var(--dim)]">Antes: <s>{m.previous}</s></p>}
                   <div className="mt-3 flex gap-2">
-                    <span className={`ea-tag ea-tag--${m.action}`}><b />{ACTION[m.action]}</span>
-                    <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
+                    <Badge tone={TONE[m.action]} dot>{ACTION[m.action]}</Badge>
+                    <KindBadge kind={m.kind} />
                   </div>
                 </div>
               </Link>
             ))}
           </div>
-          <Link href="/app" className="ea-btn mt-4">Ver tu estela</Link>
+          <Button variant="secondary" className="mt-4" onClick={() => router.push("/app")}>Ver tu estela</Button>
         </section>
       )}
 
@@ -173,22 +186,24 @@ function Inner() {
           {sessions && sessions.length > 0 && <span className="ea-kick">{sessions.length} {sessions.length === 1 ? "conversación" : "conversaciones"}</span>}
         </div>
         {sessions?.length === 0 && <EmptyState className="mt-5" title="Aún no hay sesiones" text="Pega una conversación arriba, o prueba con un ejemplo." />}
-        <div className="ea-cards mt-5">
+        <ul className="ea-cards mt-5">
           {sessions?.map((s) => (
-            <Link key={s.id} href={`/app/sesiones/${s.id}`} className="ea-card ea-glass">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2.5 text-[13px] text-[var(--mute)]"><Source name={s.source} size={26} />{s.source}</span>
-                <small className="text-[12.5px] text-[var(--dim)]">{ago(s.createdAt)}</small>
-              </div>
-              <h3>{s.title}</h3>
-              <p>{s.preview.replace(/^\s*[^:\n]{1,20}:\s*/gm, "").split("\n").slice(0, 2).join(" ")}</p>
-              <div className="ea-card__foot">
+            <Card key={s.id} as="li" interactive>
+              <CardHeader
+                icon={<Source name={s.source} size={28} />}
+                title={<Link href={`/app/sesiones/${s.id}`}>{s.title}</Link>}
+                description={`${s.source} · ${ago(s.createdAt)}`}
+              />
+              <CardContent>
+                <p className="ea-card__text">{s.preview.replace(/^\s*[^:\n]{1,20}:\s*/gm, "").split("\n").slice(0, 2).join(" ")}</p>
+              </CardContent>
+              <CardFooter>
                 <span className="ea-dots" aria-hidden="true">{Array.from({ length: Math.min(s.memoryIds.length, 12) }, (_, i) => <i key={i} />)}</span>
-                <span>{s.memoryIds.length} {s.memoryIds.length === 1 ? "recuerdo" : "recuerdos"}</span>
-              </div>
-            </Link>
+                <span style={{ marginInlineStart: "auto" }}>{s.memoryIds.length} {s.memoryIds.length === 1 ? "recuerdo" : "recuerdos"}</span>
+              </CardFooter>
+            </Card>
           ))}
-        </div>
+        </ul>
       </section>
     </>
   );

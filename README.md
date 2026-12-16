@@ -82,7 +82,7 @@ lib/               store (archivo JSON), auth (scrypt + cookie firmada), memory 
 scripts/           mcp.mjs y seed.mjs
 ```
 
-La app usa componentes de [affectUI](https://github.com/flohoeller/affectui): cada consulta de una IA se ve como una llamada a herramienta con lo que pidió y lo que recibió, guardar una sesión muestra en qué paso va y cerrar con un resumen de lo que cambió, y los borrados piden confirmación en un diálogo. No se editan; el tema oscuro y los colores de Estela se ponen con las variables `--aui-*` en `components/app/app.css`.
+La interfaz de la app está hecha entera con [affectUI](https://github.com/flohoeller/affectui), solo con sus piezas gratis: botones, campos, selectores, cartas, etiquetas, menús, diálogos y avisos. Cada consulta de una IA se ve como una llamada a herramienta con lo que pidió y lo que recibió, guardar una sesión muestra en qué paso va y cerrar con un resumen de lo que cambió, y los borrados piden confirmación en un diálogo. No se editan; el tema oscuro y los colores de Estela se ponen con las variables `--aui-*` en `components/app/app.css`. Algunos usan los íconos de `@hugeicons/core-free-icons`, que se instala con `npm install`.
 
 ## Variables
 

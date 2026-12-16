@@ -2,8 +2,12 @@
 import { AlertDialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, ago, KIND_LABEL, type Memory } from "./api";
-import { Source, changed } from "./bits";
+import { api, ago, type Memory } from "./api";
+import { KindBadge, Source, changed } from "./bits";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { TextArea } from "@/components/ui/text-area";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
@@ -47,14 +51,16 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
   return (
           <>
             <div className="flex items-center justify-between">
-              <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
-              <button className="ea-btn ea-btn--quiet" onClick={onClose} aria-label="Cerrar">Cerrar</button>
+              <KindBadge kind={m.kind} />
+              <IconButton icon={Cancel01Icon} label="Cerrar" onClick={onClose} />
             </div>
 
             {edit === null ? (
               <p className="ea-drawer__text">{m.text}</p>
             ) : (
-              <textarea className="ea-area !mt-6 !min-h-[120px] !font-sans !text-[17px]" value={edit} onChange={(e) => setEdit(e.target.value)} autoFocus />
+              <div className="mt-6">
+                <TextArea label="Corregir el recuerdo" value={edit} onChange={(e) => setEdit(e.target.value)} minRows={3} maxRows={8} onSubmitShortcut={save} autoFocus />
+              </div>
             )}
 
             <dl className="ea-facts">
@@ -82,15 +88,15 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
 
             <div className="ea-drawer__acts">
               {edit === null ? (
-                <button className="ea-btn" onClick={() => setEdit(m.text)}>Corregir</button>
+                <Button variant="secondary" onClick={() => setEdit(m.text)}>Corregir</Button>
               ) : (
                 <>
-                  <button className="gx-chrome" onClick={save}>Guardar</button>
-                  <button className="ea-btn ea-btn--quiet" onClick={() => setEdit(null)}>Cancelar</button>
+                  <Button onClick={save} disabled={!edit.trim()}>Guardar</Button>
+                  <Button variant="ghost" onClick={() => setEdit(null)}>Cancelar</Button>
                 </>
               )}
               <AlertDialog
-                trigger={<button className="ea-btn ea-btn--quiet ea-btn--danger">Olvidar</button>}
+                trigger={<Button variant="ghost" className="ea-push-end">Olvidar</Button>}
                 title="¿Olvidar este recuerdo?"
                 description="Tus IAs dejan de recibirlo desde ya. Su historial se borra con él y no se puede deshacer."
                 confirmLabel="Olvidar recuerdo"

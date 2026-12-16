@@ -2,7 +2,8 @@
 import { LOGOS } from "@/components/landing/logos";
 import { LogoMark } from "@/components/landing/Logo";
 import { useEffect, useState } from "react";
-import { api } from "./api";
+import { api, KIND_LABEL, type Memory } from "./api";
+import { Badge } from "@/components/ui/badge";
 
 /** De qué IA viene algo, con su logo cuando lo tenemos. */
 export function Source({ name, size = 28 }: { name: string; size?: number }) {
@@ -58,4 +59,9 @@ export function Count({ to }: { to: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to]);
   return <>{n}</>;
+}
+
+/** El tipo de un recuerdo, como etiqueta gris (el color queda para los estados). */
+export function KindBadge({ kind }: { kind: Memory["kind"] }) {
+  return <Badge dot>{KIND_LABEL[kind]}</Badge>;
 }

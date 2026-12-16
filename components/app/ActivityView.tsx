@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { api } from "./api";
 import { Source, who } from "./bits";
 import { ToolCallCard } from "@/components/ui/tool-call-card";
@@ -42,6 +44,7 @@ function dayLabel(iso: string) {
 }
 
 export default function ActivityView() {
+  const router = useRouter();
   const [data, setData] = useState<{ events: Ev[]; days: Record<string, number>; now: number } | null>(null);
   const [f, setF] = useState<(typeof FILTERS)[number]["id"]>("todo");
   const [via, setVia] = useState<string | null>(null);
@@ -104,12 +107,12 @@ export default function ActivityView() {
           onChange={(v) => setF(v)}
           options={FILTERS.map((x) => ({ value: x.id, label: x.label, count: (data?.events || []).filter((e) => (!x.types || (x.types as readonly string[]).includes(e.type)) && (!via || e.via === via)).length }))}
         />
-        {via && <button className="ea-chip" aria-pressed onClick={() => setVia(null)}>{who(via)} ×</button>}
+        {via && <Button variant="secondary" size="sm" aria-pressed onClick={() => setVia(null)}>{who(via)} ×</Button>}
       </div>
 
       {data && shown.length === 0 && (
         <div className="mt-8">
-          <EmptyState title="Nada por aquí todavía" text="Cuando una IA pregunte o guarde algo con su llave, aparece aquí." action={<Link href="/app/conectar" className="ea-btn">Conectar una IA</Link>} />
+          <EmptyState title="Nada por aquí todavía" text="Cuando una IA pregunte o guarde algo con su llave, aparece aquí." action={<Button onClick={() => router.push("/app/conectar")}>Conectar una IA</Button>} />
         </div>
       )}
       <div className="mt-6">

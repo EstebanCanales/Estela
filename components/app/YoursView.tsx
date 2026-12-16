@@ -4,6 +4,10 @@ import { useState } from "react";
 import { api } from "./api";
 import { changed, useStats } from "./bits";
 import { AlertDialog } from "@/components/ui/dialog";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { TextField } from "@/components/ui/text-field";
 
 export default function YoursView({ name, email }: { name: string; email: string }) {
   const stats = useStats();
@@ -36,38 +40,49 @@ export default function YoursView({ name, email }: { name: string; email: string
       </div>
 
       <div className="ea-yours">
-        <section className="ea-glass p-6 sm:p-7">
-          <h2 className="ea-h3">Llévatela</h2>
-          <p className="mt-2 text-[15px] text-[var(--mute)]">
-            {stats ? `${stats.memories} recuerdos y ${stats.sessions} sesiones.` : "Todo lo que Estela sabe de ti."} En Markdown para leerla o pegarla en otra IA, o en JSON con todo el detalle.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <a className="gx-chrome" href="/api/v1/export?formato=md" download>Descargar Markdown</a>
-            <a className="ea-btn" href="/api/v1/export" download>Descargar JSON</a>
-          </div>
-        </section>
+        <Card as="section">
+          <CardHeader
+            titleAs="h2"
+            title="Llévatela"
+            description={`${stats ? `${stats.memories} recuerdos y ${stats.sessions} sesiones. ` : ""}En Markdown para leerla o pegarla en otra IA, o en JSON con todo el detalle.`}
+          />
+          <CardFooter>
+            <Button variant="secondary" size="sm" style={{ marginInlineStart: "auto" }} onClick={() => (location.href = "/api/v1/export")}>Descargar JSON</Button>
+            <Button size="sm" onClick={() => (location.href = "/api/v1/export?formato=md")}>Descargar Markdown</Button>
+          </CardFooter>
+        </Card>
 
-        <section className="ea-glass p-6 sm:p-7">
-          <h2 className="ea-h3">Tu cuenta</h2>
-          <dl className="ea-facts !mt-5">
-            <div><dt>Nombre</dt><dd>{name}</dd></div>
-            <div><dt>Correo</dt><dd className="truncate">{email}</dd></div>
-            <div><dt>Llaves activas</dt><dd>{stats?.keys ?? "…"}</dd></div>
-            <div><dt>Corregidos</dt><dd>{stats ? `${stats.corrected} ${stats.corrected === 1 ? "recuerdo" : "recuerdos"}` : "…"}</dd></div>
-          </dl>
-        </section>
+        <Card as="section">
+          <CardHeader
+            titleAs="h2"
+            title="Tu cuenta"
+            icon={<Avatar name={name} size={40} />}
+            description={email}
+          />
+          <CardContent>
+            <dl className="ea-facts !mt-0">
+              <div><dt>Llaves activas</dt><dd>{stats?.keys ?? "…"}</dd></div>
+              <div><dt>Corregidos</dt><dd>{stats ? `${stats.corrected} ${stats.corrected === 1 ? "recuerdo" : "recuerdos"}` : "…"}</dd></div>
+            </dl>
+          </CardContent>
+        </Card>
 
-        <section className="ea-glass ea-danger p-6 sm:p-7 md:col-span-2">
-          <h2 className="ea-h3">Borrar todo</h2>
-          <p className="mt-2 max-w-[60ch] text-[15px] text-[var(--mute)]">
-            Borra todos tus recuerdos, sesiones y actividad. Tu cuenta y tus llaves se quedan, así que tus IAs pueden empezar de cero. No se puede deshacer.
-          </p>
-          {done !== null ? (
-            <p className="mt-5 text-[15px]">Listo. Borraste {done} recuerdos. Tu memoria está vacía.</p>
-          ) : (
-            <div className="mt-5">
+        <Card as="section" className="md:col-span-2">
+          <CardHeader
+            titleAs="h2"
+            title="Borrar todo"
+            description="Borra todos tus recuerdos, sesiones y actividad. Tu cuenta y tus llaves se quedan, así que tus IAs pueden empezar de cero. No se puede deshacer."
+          />
+          {(done !== null || err) && (
+            <CardContent>
+              {done !== null && <p className="text-[15px]">Listo. Borraste {done} recuerdos. Tu memoria está vacía.</p>}
+              {err && <p className="ea-err">{err}</p>}
+            </CardContent>
+          )}
+          {done === null && (
+            <CardFooter>
               <AlertDialog
-                trigger={<button className="ea-btn ea-btn--danger-on">Borrar toda mi memoria</button>}
+                trigger={<Button variant="destructive" size="sm" style={{ marginInlineStart: "auto" }}>Borrar toda mi memoria</Button>}
                 title="¿Borrar toda tu memoria?"
                 description={`Se van ${stats?.memories ?? 0} recuerdos, ${stats?.sessions ?? 0} sesiones y toda la actividad. No se puede deshacer.`}
                 confirmLabel="Borrar todo"
@@ -76,15 +91,17 @@ export default function YoursView({ name, email }: { name: string; email: string
                 onConfirm={wipe}
                 onCancel={() => setTyped("")}
               >
-                <label className="mt-1 block text-[13px] text-[var(--mute)]">
-                  Escribe BORRAR para confirmar
-                  <input className="ea-input mt-2" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" aria-label="Escribe BORRAR para confirmar" />
-                </label>
+                <TextField
+                  label="Escribe BORRAR para confirmar"
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  autoComplete="off"
+                  error={typed && !"BORRAR".startsWith(typed) ? "Tiene que decir BORRAR, en mayúsculas." : undefined}
+                />
               </AlertDialog>
-            </div>
+            </CardFooter>
           )}
-          {err && <p className="ea-err mt-3">{err}</p>}
-        </section>
+        </Card>
       </div>
     </>
   );
