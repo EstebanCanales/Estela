@@ -3,6 +3,7 @@
 import Illo from "@/components/landing/Illo";
 import { useEffect, useState } from "react";
 import { api, ago } from "./api";
+import { Source, changed } from "./bits";
 
 type Key = { id: string; name: string; prefix: string; createdAt: string; lastUsedAt?: string };
 
@@ -38,10 +39,12 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
     setFresh(r.token);
     setName("");
     load();
+    changed();
   }
   async function revoke(id: string) {
     await api(`/api/v1/keys/${id}`, { method: "DELETE" });
     load();
+    changed();
   }
 
   const key = fresh || "est_tu_llave";
@@ -78,10 +81,13 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
         )}
         <div className="mt-5">
           {keys.map((k) => (
-            <div key={k.id} className="ea-mem !px-2 !py-3">
-              <div>
+            <div key={k.id} className="ea-mem ea-keyrow !px-2 !py-3">
+              <div className="flex items-center gap-3">
+                <Source name={k.name} size={30} />
+                <div>
                 <p className="!text-[15px]">{k.name}</p>
                 <small>{k.prefix}… · creada {ago(k.createdAt)}{k.lastUsedAt ? ` · usada ${ago(k.lastUsedAt)}` : " · sin usar"}</small>
+                </div>
               </div>
               <div className="ea-mem__acts">
                 <button className="ea-btn ea-btn--quiet ea-btn--danger" onClick={() => revoke(k.id)}>Revocar</button>

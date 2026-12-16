@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   return withUser(async (u) => {
     const { text = "", title, source } = await body(req);
     if (String(text).trim().length < 10) return fail("La sesión está vacía.");
-    const r = await ingestSession(u.id, { text: String(text), title, source });
+    const r = await ingestSession(u.id, { text: String(text), title, source }, u.via);
     return json(
       {
         session: { id: r.session.id, title: r.session.title, source: r.session.source, createdAt: r.session.createdAt },

@@ -1,4 +1,4 @@
-// Dos conversaciones de ejemplo. La segunda corrige algo de la primera,
+// Conversaciones de ejemplo. La de Cursor corrige algo de la primera,
 // para ver cómo Estela actualiza en vez de duplicar.
 export const EXAMPLES = [
   {
@@ -14,7 +14,17 @@ Usuario: Mi socia Laura lleva el diseño y los clientes.
 Usuario: Nunca subo cambios directo a main, siempre por pull request.`,
   },
   {
-    title: "Tres semanas después",
+    title: "Planeando la beta",
+    source: "Gemini",
+    text: `Usuario: Queremos lanzar la beta de la app de reservas en enero.
+Gemini: ¿Con cuántas barberías piensan probar?
+Usuario: Vamos a empezar con tres barberías de San José.
+Gemini: Buen tamaño para una beta. ¿Cómo prefieres organizar el trabajo?
+Usuario: Prefiero las reuniones por la mañana, antes de las diez.
+Usuario: Diego, mi hermano, nos ayuda con el frontend los fines de semana.`,
+  },
+  {
+    title: "Cambio de base de datos",
     source: "Cursor",
     text: `Usuario: Ya no usamos MongoDB, ahora usamos Postgres con Prisma para las reservas.
 Cursor: Perfecto, ajusto los modelos. ¿Mantengo los nombres de las tablas?

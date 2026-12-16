@@ -1,6 +1,6 @@
 // El núcleo de Estela: de una sesión saca recuerdos, los ordena sin duplicar
 // y los devuelve cuando otra IA pregunta.
-import { read, write, id, now, type Memory, type Session } from "./store";
+import { read, write, id, now, log, type Memory, type Session } from "./store";
 
 export type Kind = Memory["kind"];
 export type Fact = { text: string; kind: Kind; corrects?: boolean };
@@ -38,7 +38,7 @@ export function tokens(s: string): string[] {
 const RULES: [Kind, RegExp][] = [
   ["decision", /\b(decidi|decidimos|usamos|ya no usamos|ahora usamos|we use|we now use|vamos a usar|usaremos|elegimos|nos quedamos con|vamos con|we decided|we('| wi)ll use|let'?s use|going with)\b/],
   ["preferencia", /\b(prefiero|me gustan?|no me gustan?|me encantan?|odio|siempre|nunca|i prefer|i like|i love|i hate|i always|i never|i don'?t like)\b/],
-  ["proyecto", /\b(estoy trabajando en|trabajo en|mi proyecto|estamos (haciendo|construyendo|armando)|estoy (haciendo|construyendo|armando)|i'?m working on|i'?m building|we'?re building|our project|my project)\b/],
+  ["proyecto", /\b(queremos lanzar|vamos a lanzar|lanzamos|vamos a empezar con|empezamos con|la beta|el lanzamiento|we'?re launching|we want to launch|estoy trabajando en|trabajo en|mi proyecto|estamos (haciendo|construyendo|armando)|estoy (haciendo|construyendo|armando)|i'?m working on|i'?m building|we'?re building|our project|my project)\b/],
   ["persona", /\b(mi (jef[ae]|soci[oa]|novi[oa]|espos[oa]|herman[oa]|mama|papa|amig[oa]|equipo|cliente)|my (boss|partner|wife|husband|brother|sister|friend|team|client))\b/],
   ["dato", /\b(soy|vivo en|me llamo|trabajo como|uso|tengo|mi |i am|i'?m a|i live|my name|i work as|i use|my )\b/],
 ];
@@ -184,11 +184,24 @@ export function upsert(memories: Memory[], userId: string, f: Fact, source: stri
   return { memory: m, action: "nuevo" };
 }
 
-export async function remember(userId: string, facts: Fact[], source: string, sessionId?: string) {
-  return write((db) => facts.map((f) => upsert(db.memories, userId, f, source, sessionId)));
+const cut = (t: string, n = 90) => (t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t);
+
+function logOutcomes(db: Parameters<Parameters<typeof write>[0]>[0], userId: string, outs: Outcome[], via: string) {
+  for (const o of outs) {
+    if (o.action === "repetido") continue;
+    log(db, { userId, type: o.action, via, text: cut(o.memory.text), ref: o.memory.id });
+  }
 }
 
-export async function ingestSession(userId: string, input: { title?: string; source?: string; text: string }) {
+export async function remember(userId: string, facts: Fact[], source: string, sessionId?: string, via = "Web") {
+  return write((db) => {
+    const outs = facts.map((f) => upsert(db.memories, userId, f, source, sessionId));
+    logOutcomes(db, userId, outs, via);
+    return outs;
+  });
+}
+
+export async function ingestSession(userId: string, input: { title?: string; source?: string; text: string }, via = "Web") {
   const text = input.text.trim().slice(0, 60000);
   const source = (input.source || "Manual").slice(0, 40);
   const { facts, by } = await extract(text);
@@ -205,6 +218,9 @@ export async function ingestSession(userId: string, input: { title?: string; sou
     const outcomes = facts.map((f) => upsert(db.memories, userId, f, source, s.id));
     s.memoryIds = [...new Set(outcomes.map((o) => o.memory.id))];
     db.sessions.push(s);
+    const fresh = outcomes.filter((o) => o.action !== "repetido").length;
+    log(db, { userId, type: "sesion", via, text: s.title, ref: s.id, n: fresh });
+    logOutcomes(db, userId, outcomes, via);
     return { session: s, by, outcomes };
   });
 }
@@ -222,7 +238,11 @@ const RELATED: [string[], string[]][] = [
   [["respuesta", "responder", "tono", "escribir", "answer", "reply"], ["respuesta", "corta", "larga", "relleno", "directo"]],
   [["equipo", "socio", "socia", "quien", "trabaja", "team", "who"], ["socia", "socio", "jefe", "jefa", "equipo", "cliente"]],
   [["framework", "stack", "tecnologia", "herramienta", "tool"], ["next.j", "react", "vue", "prisma", "pnpm", "npm", "stripe", "typescript"]],
-  [["vive", "pais", "donde", "ciudad", "live", "where"], ["vivo", "costa", "rica", "ciudad"]],
+  [["vive", "pais", "donde", "ciudad", "live", "where"], ["vivo", "costa", "rica", "ciudad", "jose"]],
+  [["gestor", "paquete", "package", "manager", "instala", "dependencia"], ["pnpm", "npm", "yarn", "bun"]],
+  [["sale", "lanza", "lanzamiento", "cuando", "fecha", "launch", "release"], ["lanzar", "beta", "enero", "febrero", "lanzamiento"]],
+  [["cuanto", "cuantas", "cuantos", "barberia", "cliente"], ["barberia", "tres", "beta"]],
+  [["reunion", "llamada", "horario", "hora", "meeting"], ["reunion", "manana", "tarde", "diez"]],
   [["git", "main", "deploy", "rama", "branch", "subir"], ["main", "pull", "request", "rama"]],
   [["trabajo", "proyecto", "haciendo", "building", "working"], ["proyecto", "trabajando", "app", "construyendo"]],
   [["quien", "nombre", "llama", "who", "name"], ["llamo", "nombre", "desarrollador", "trabajo"]],
@@ -266,10 +286,13 @@ export function rank(memories: Memory[], query: string, limit = 8): Hit[] {
   return hits.filter((h) => h.score >= top * 0.25).slice(0, limit);
 }
 
-export async function recall(userId: string, query: string, limit = 8) {
+/** Lo que recibiría tu IA. `peek` mira sin contar la consulta (para buscar desde la app). */
+export async function recall(userId: string, query: string, limit = 8, via = "Web", peek = false) {
+  if (peek) return read((db) => rank(db.memories.filter((m) => m.userId === userId), query, limit));
   return write((db) => {
     const hits = rank(db.memories.filter((m) => m.userId === userId), query, limit);
     for (const h of hits) h.memory.recalls++;
+    log(db, { userId, type: "consulta", via, text: cut(query, 120), n: hits.length });
     return hits;
   });
 }
@@ -278,17 +301,18 @@ export async function listMemories(userId: string) {
   return read((db) => db.memories.filter((m) => m.userId === userId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
 }
 
-export async function forget(userId: string, memoryId: string) {
+export async function forget(userId: string, memoryId: string, via = "Web") {
   return write((db) => {
     const i = db.memories.findIndex((m) => m.id === memoryId && m.userId === userId);
     if (i < 0) return false;
-    db.memories.splice(i, 1);
+    const [m] = db.memories.splice(i, 1);
     for (const s of db.sessions) s.memoryIds = s.memoryIds.filter((x) => x !== memoryId);
+    log(db, { userId, type: "olvidado", via, text: cut(m.text) });
     return true;
   });
 }
 
-export async function editMemory(userId: string, memoryId: string, text: string) {
+export async function editMemory(userId: string, memoryId: string, text: string, via = "Web") {
   return write((db) => {
     const m = db.memories.find((x) => x.id === memoryId && x.userId === userId);
     if (!m) return null;
@@ -296,6 +320,39 @@ export async function editMemory(userId: string, memoryId: string, text: string)
     m.text = text.trim().slice(0, 280);
     m.source = "Corregido a mano";
     m.updatedAt = now();
+    log(db, { userId, type: "editado", via, text: cut(m.text), ref: m.id });
     return m;
+  });
+}
+
+/** Cifras para el resumen de la app. */
+export async function stats(userId: string) {
+  return read((db) => {
+    const mem = db.memories.filter((m) => m.userId === userId);
+    const ev = db.events.filter((e) => e.userId === userId);
+    const byKind: Record<string, number> = {};
+    for (const m of mem) byKind[m.kind] = (byKind[m.kind] || 0) + 1;
+    const vias = [...new Set(ev.filter((e) => e.via !== "Web").map((e) => e.via))];
+    return {
+      memories: mem.length,
+      sessions: db.sessions.filter((s) => s.userId === userId).length,
+      recalls: ev.filter((e) => e.type === "consulta").length,
+      corrected: mem.filter((m) => m.history.length).length,
+      keys: db.keys.filter((k) => k.userId === userId).length,
+      connected: vias.length,
+      byKind,
+    };
+  });
+}
+
+/** Borra todo lo que Estela sabe de ti. La cuenta y las llaves se quedan. */
+export async function wipe(userId: string) {
+  return write((db) => {
+    const n = db.memories.filter((m) => m.userId === userId).length;
+    db.memories = db.memories.filter((m) => m.userId !== userId);
+    db.sessions = db.sessions.filter((s) => s.userId !== userId);
+    db.events = db.events.filter((e) => e.userId !== userId);
+    log(db, { userId, type: "borrado", via: "Web", text: `Borraste ${n} recuerdos y todas tus sesiones` });
+    return n;
   });
 }

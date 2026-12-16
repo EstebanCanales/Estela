@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { read, write, id, now, type User } from "./store";
+import { read, write, id, now, log, type User } from "./store";
 
 const COOKIE = "estela_s";
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 días
@@ -55,18 +55,24 @@ export async function currentUser(): Promise<PublicUser | null> {
   return u ? pub(u) : null;
 }
 
+/** Quien llama a la API, y por dónde: "Web" con la cookie, o el nombre de la llave. */
+export type Caller = PublicUser & { via: string };
+
 /** Para la API: acepta `Authorization: Bearer est_...` o la cookie. */
-export async function apiUser(): Promise<PublicUser | null> {
+export async function apiUser(): Promise<Caller | null> {
   const auth = (await headers()).get("authorization") || "";
   const m = auth.match(/^Bearer\s+(est_[A-Za-z0-9_-]+)$/);
-  if (!m) return currentUser();
+  if (!m) {
+    const u = await currentUser();
+    return u ? { ...u, via: "Web" } : null;
+  }
   const hash = crypto.createHash("sha256").update(m[1]).digest("hex");
   return write((db) => {
     const k = db.keys.find((x) => x.hash === hash);
     if (!k) return null;
     k.lastUsedAt = now();
     const u = db.users.find((x) => x.id === k.userId);
-    return u ? pub(u) : null;
+    return u ? { ...pub(u), via: k.name } : null;
   });
 }
 
@@ -99,6 +105,9 @@ export async function createKey(userId: string, name: string) {
     hash: crypto.createHash("sha256").update(token).digest("hex"),
     createdAt: now(),
   };
-  await write((db) => void db.keys.push(k));
+  await write((db) => {
+    db.keys.push(k);
+    log(db, { userId, type: "llave", via: "Web", text: `Creaste la llave ${k.name}` });
+  });
   return { token, key: { id: k.id, name: k.name, prefix: k.prefix, createdAt: k.createdAt } };
 }

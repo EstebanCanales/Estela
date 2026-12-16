@@ -1,33 +1,45 @@
 "use client";
 import Illo from "@/components/landing/Illo";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Trail from "./Trail";
+import MemoryDrawer from "./MemoryDrawer";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { Count, Source, changed, useStats } from "./bits";
 
 type Hit = { id: string; text: string; kind: Memory["kind"]; source: string; score: number };
 const KINDS = Object.keys(KIND_LABEL) as Memory["kind"][];
+const ASKS = ["¿Qué base de datos usa?", "¿Cómo le gustan las respuestas?", "¿Quién hace el diseño?"];
 
-export default function MemoryView() {
+function Inner() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const stats = useStats();
   const [memories, setMemories] = useState<Memory[] | null>(null);
   const [q, setQ] = useState("");
+  const [asked, setAsked] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [kind, setKind] = useState<Memory["kind"] | "todo">("todo");
   const [adding, setAdding] = useState("");
   const [addKind, setAddKind] = useState<Memory["kind"]>("dato");
-  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const openId = params.get("m");
 
-  const load = () => api<{ memories: Memory[] }>("/api/v1/memories").then((r) => setMemories(r.memories)).catch((e) => setErr(e.message));
-  useEffect(() => void load(), []);
+  const load = useCallback(() => api<{ memories: Memory[] }>("/api/v1/memories").then((r) => setMemories(r.memories)).catch((e) => setErr(e.message)), []);
+  useEffect(() => void load(), [load]);
 
-  async function ask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!q.trim()) return setHits(null);
-    const r = await api<{ memories: Hit[] }>(`/api/v1/recall?q=${encodeURIComponent(q)}&limit=5`);
+  const pick = useCallback((id: string | null) => router.replace(id ? `/app?m=${id}` : "/app", { scroll: false }), [router]);
+
+  async function ask(e?: React.FormEvent, text = q) {
+    e?.preventDefault();
+    if (!text.trim()) return setHits(null);
+    setQ(text);
+    const r = await api<{ memories: Hit[] }>(`/api/v1/recall?q=${encodeURIComponent(text)}&limit=5`);
     setHits(r.memories);
+    setAsked(text);
     load();
+    changed();
   }
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -35,22 +47,14 @@ export default function MemoryView() {
     await api("/api/v1/memories", { method: "POST", json: { text: adding, kind: addKind, source: "Escrito a mano" } });
     setAdding("");
     load();
-  }
-  async function save() {
-    if (!editing) return;
-    await api(`/api/v1/memories/${editing.id}`, { method: "PATCH", json: { text: editing.text } });
-    setEditing(null);
-    load();
-  }
-  async function del(id: string) {
-    await api(`/api/v1/memories/${id}`, { method: "DELETE" });
-    setHits((h) => h && h.filter((x) => x.id !== id));
-    load();
+    changed();
   }
 
   const hitSet = useMemo(() => new Set(hits?.map((h) => h.id) || []), [hits]);
   const shown = (memories || []).filter((m) => kind === "todo" || m.kind === kind);
   const top = hits?.[0]?.score || 1;
+  const open = memories?.find((m) => m.id === openId) || null;
+  const context = hits?.length ? hits.map((h) => `- ${h.text} (${h.kind}, id ${h.id})`).join("\n") : "No hay nada en la memoria sobre eso.";
 
   return (
     <>
@@ -59,11 +63,20 @@ export default function MemoryView() {
         Tu <em>estela.</em>
       </h1>
       <p className="ea-sub">
-        {memories === null ? "Cargando…" : memories.length ? `${memories.length} recuerdos que tus IAs pueden consultar.` : "Todavía no hay recuerdos. Guarda tu primera sesión."}
+        {memories === null ? "Cargando…" : memories.length ? "Todo lo que tus IAs saben de ti, en un solo lugar. Toca un punto para verlo." : "Todavía no hay recuerdos. Guarda tu primera sesión."}
       </p>
       {err && <p className="ea-err mt-4">{err}</p>}
 
-      {memories && memories.length > 0 && <Trail memories={memories} hits={hitSet} />}
+      {stats && stats.memories > 0 && (
+        <div className="ea-stats">
+          <div className="ea-stat ea-glass"><b><Count to={stats.memories} /></b><span>recuerdos</span></div>
+          <div className="ea-stat ea-glass"><b><Count to={stats.sessions} /></b><span>sesiones guardadas</span></div>
+          <div className="ea-stat ea-glass"><b><Count to={stats.recalls} /></b><span>veces que te consultaron</span></div>
+          <div className="ea-stat ea-glass"><b><Count to={stats.connected} /></b><span>IAs conectadas</span></div>
+        </div>
+      )}
+
+      {memories && memories.length > 0 && <Trail memories={memories} hits={hitSet} onPick={pick} />}
 
       {memories && memories.length === 0 && (
         <div className="ea-glass ea-empty mt-10">
@@ -75,93 +88,94 @@ export default function MemoryView() {
 
       {memories && memories.length > 0 && (
         <>
-          <form onSubmit={ask} className="ea-glass flex items-center gap-3 p-2 pl-5">
-            <input className="ea-input !bg-transparent !p-0 !shadow-none" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pregúntale a tu memoria, como lo haría tu IA" aria-label="Buscar en tu memoria" />
-            {hits && (
-              <button type="button" className="ea-btn ea-btn--quiet" onClick={() => { setQ(""); setHits(null); }}>
-                Limpiar
-              </button>
+          <section className="ea-ask">
+            <div className="ea-h3">Pregúntale como lo haría tu IA</div>
+            <form onSubmit={ask} className="ea-glass mt-4 flex items-center gap-3 p-2 pl-5">
+              <input className="ea-input !bg-transparent !p-0 !shadow-none" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Por ejemplo: ¿qué base de datos usa?" aria-label="Pregúntale a tu memoria" />
+              {hits && (
+                <button type="button" className="ea-btn ea-btn--quiet" onClick={() => { setQ(""); setHits(null); }}>Limpiar</button>
+              )}
+              <button className="gx-chrome">Recordar</button>
+            </form>
+            {!hits && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {ASKS.map((a) => <button key={a} className="ea-chip" onClick={() => ask(undefined, a)}>{a}</button>)}
+              </div>
             )}
-            <button className="ea-btn">Recordar</button>
-          </form>
 
-          {hits && (
-            <section className="mt-6">
-              <div className="ea-kick mb-3">Lo que tu IA recibiría</div>
-              {hits.length === 0 && <p className="text-[var(--dim)]">Nada en tu memoria responde a eso todavía.</p>}
-              {hits.map((h) => (
-                <div key={h.id} className="ea-mem">
-                  <div>
-                    <p>{h.text}</p>
-                    <div className="mt-3 flex items-center gap-3">
-                      <span className={`ea-tag ea-tag--${h.kind}`}><b />{KIND_LABEL[h.kind]}</span>
-                      <div className="ea-score w-28"><i style={{ width: `${Math.max(12, (h.score / top) * 100)}%` }} /></div>
-                      <small>{h.score}</small>
-                    </div>
-                  </div>
+            {hits && (
+              <div className="ea-answer">
+                <div>
+                  <div className="ea-kick mb-3">{hits.length ? `${hits.length} ${hits.length === 1 ? "recuerdo responde" : "recuerdos responden"}` : "Nada responde todavía"}</div>
+                  {hits.map((h, i) => (
+                    <button key={h.id} className="ea-hit" onClick={() => pick(h.id)}>
+                      <span className="ea-hit__n">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0">
+                        <p>{h.text}</p>
+                        <span className="mt-2 flex items-center gap-3">
+                          <span className={`ea-tag ea-tag--${h.kind}`}><b />{KIND_LABEL[h.kind]}</span>
+                          <span className="ea-score w-24"><i style={{ width: `${Math.max(12, (h.score / top) * 100)}%` }} /></span>
+                        </span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </section>
-          )}
+                <div>
+                  <div className="ea-kick mb-3">Así le llega a tu IA</div>
+                  <pre className="ea-term"><span className="ea-term__q">recall(&quot;{asked}&quot;)</span>{"\n"}{context}</pre>
+                </div>
+              </div>
+            )}
+          </section>
 
-          <section className="mt-14">
+          <section className="mt-16">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="ea-h3">Todo lo que sabe</h2>
               <div className="flex flex-wrap gap-2">
-                <button className="ea-chip" aria-pressed={kind === "todo"} onClick={() => setKind("todo")}>Todo</button>
-                {KINDS.map((k) => (
-                  <button key={k} className="ea-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{KIND_LABEL[k]}</button>
-                ))}
+                <button className="ea-chip" aria-pressed={kind === "todo"} onClick={() => setKind("todo")}>Todo <em>{memories.length}</em></button>
+                {KINDS.map((k) => {
+                  const n = memories.filter((m) => m.kind === k).length;
+                  return n ? <button key={k} className="ea-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{KIND_LABEL[k]} <em>{n}</em></button> : null;
+                })}
               </div>
             </div>
 
-            <form onSubmit={add} className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <input className="ea-input" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="Agrega algo a mano, por ejemplo: Prefiere respuestas cortas" />
-              <select className="ea-select sm:!w-44" value={addKind} onChange={(e) => setAddKind(e.target.value as Memory["kind"])} aria-label="Tipo">
-                {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-              </select>
-              <button className="ea-btn">Agregar</button>
-            </form>
-
-            <div className="mt-6">
+            <div className="ea-glass ea-list mt-6">
+              <form onSubmit={add} className="ea-list__add">
+                <input className="ea-input !bg-transparent !shadow-none" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="Escribe algo para que lo recuerde, por ejemplo: prefiere respuestas cortas" />
+                <select className="ea-select !w-auto !bg-transparent !shadow-none" value={addKind} onChange={(e) => setAddKind(e.target.value as Memory["kind"])} aria-label="Tipo">
+                  {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+                </select>
+                <button className="ea-btn" disabled={adding.trim().length < 3}>Agregar</button>
+              </form>
               {shown.map((m) => (
-                <article key={m.id} className="ea-mem">
-                  <div>
-                    {editing?.id === m.id ? (
-                      <div className="flex gap-2">
-                        <input className="ea-input" value={editing.text} onChange={(e) => setEditing({ id: m.id, text: e.target.value })} autoFocus onKeyDown={(e) => e.key === "Enter" && save()} />
-                        <button className="ea-btn" onClick={save}>Guardar</button>
-                      </div>
-                    ) : (
-                      <p>{m.text}</p>
-                    )}
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
-                      <small>{m.source} · {ago(m.updatedAt)}{m.recalls ? ` · consultado ${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : ""}</small>
-                      {m.history.length > 0 && (
-                        <button className="text-[12.5px] text-[var(--slate-hi)]" onClick={() => setOpen(open === m.id ? null : m.id)}>
-                          {open === m.id ? "Ocultar cambios" : `Corregido ${m.history.length} ${m.history.length === 1 ? "vez" : "veces"}`}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <div className="ea-mem__acts">
-                    <button className="ea-btn ea-btn--quiet" onClick={() => setEditing({ id: m.id, text: m.text })}>Corregir</button>
-                    <button className="ea-btn ea-btn--quiet ea-btn--danger" onClick={() => del(m.id)}>Olvidar</button>
-                  </div>
-                  {open === m.id && (
-                    <div className="ea-hist">
-                      {m.history.map((h, i) => (
-                        <div key={i} className="py-1"><s>{h.text}</s> · {h.source}, {ago(h.at)}</div>
-                      ))}
-                    </div>
-                  )}
-                </article>
+                <button key={m.id} className="ea-row" onClick={() => pick(m.id)} aria-current={m.id === openId || undefined}>
+                  <Source name={m.source} />
+                  <span className="min-w-0">
+                    <p>{m.text}</p>
+                    <small>
+                      {m.source} · {ago(m.updatedAt)}
+                      {m.recalls ? ` · usado ${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : ""}
+                      {m.history.length ? ` · corregido ${m.history.length} ${m.history.length === 1 ? "vez" : "veces"}` : ""}
+                    </small>
+                  </span>
+                  <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
+                </button>
               ))}
             </div>
           </section>
         </>
       )}
+
+      <MemoryDrawer memory={open} onClose={() => pick(null)} onChange={load} />
     </>
+  );
+}
+
+export default function MemoryView() {
+  return (
+    <Suspense>
+      <Inner />
+    </Suspense>
   );
 }

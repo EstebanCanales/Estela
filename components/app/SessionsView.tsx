@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { Source, changed } from "./bits";
 import { EXAMPLES } from "./examples";
 
 type Sess = { id: string; title: string; source: string; createdAt: string; memoryIds: string[]; preview: string };
@@ -46,6 +47,7 @@ function Inner() {
       setText("");
       setTitle("");
       load();
+      changed();
     } catch (e: any) {
       setErr(e.message);
     }
@@ -102,7 +104,7 @@ function Inner() {
           {result.memories.length === 0 && <p className="mt-4 text-[var(--dim)]">No encontró nada duradero en esa conversación.</p>}
           <div className="mt-4">
             {result.memories.map((m) => (
-              <div key={m.id + m.action} className="ea-mem">
+              <Link key={m.id + m.action} href={`/app?m=${m.id}`} className="ea-mem">
                 <div>
                   <p>{m.text}</p>
                   {m.previous && <p className="!mt-1 !text-[14px] !text-[var(--dim)]">Antes: <s>{m.previous}</s></p>}
@@ -111,7 +113,7 @@ function Inner() {
                     <span className={`ea-tag ea-tag--${m.kind}`}><b />{KIND_LABEL[m.kind]}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
           <Link href="/app" className="ea-btn mt-4">Ver tu estela</Link>
@@ -119,16 +121,25 @@ function Inner() {
       )}
 
       <section className="mt-16">
-        <h2 className="ea-h3">Guardadas</h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="ea-h3">Guardadas</h2>
+          {sessions && sessions.length > 0 && <span className="ea-kick">{sessions.length} {sessions.length === 1 ? "conversación" : "conversaciones"}</span>}
+        </div>
         {sessions?.length === 0 && <p className="mt-4 text-[var(--dim)]">Aún no hay sesiones.</p>}
-        <div className="mt-4">
+        <div className="ea-cards mt-5">
           {sessions?.map((s) => (
-            <div key={s.id} className="ea-mem">
-              <div>
-                <p>{s.title}</p>
-                <div className="mt-2"><small>{s.source} · {ago(s.createdAt)} · {s.memoryIds.length} {s.memoryIds.length === 1 ? "recuerdo" : "recuerdos"}</small></div>
+            <Link key={s.id} href={`/app/sesiones/${s.id}`} className="ea-card ea-glass">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2.5 text-[13px] text-[var(--mute)]"><Source name={s.source} size={26} />{s.source}</span>
+                <small className="text-[12.5px] text-[var(--dim)]">{ago(s.createdAt)}</small>
               </div>
-            </div>
+              <h3>{s.title}</h3>
+              <p>{s.preview.replace(/^\s*[^:\n]{1,20}:\s*/gm, "").split("\n").slice(0, 2).join(" ")}</p>
+              <div className="ea-card__foot">
+                <span className="ea-dots" aria-hidden="true">{Array.from({ length: Math.min(s.memoryIds.length, 12) }, (_, i) => <i key={i} />)}</span>
+                <span>{s.memoryIds.length} {s.memoryIds.length === 1 ? "recuerdo" : "recuerdos"}</span>
+              </div>
+            </Link>
           ))}
         </div>
       </section>

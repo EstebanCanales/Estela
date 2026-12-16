@@ -21,7 +21,19 @@ export type Memory = {
   history: { text: string; at: string; source: string }[];
   recalls: number;
 };
-type Db = { secret: string; users: User[]; keys: ApiKey[]; sessions: Session[]; memories: Memory[] };
+/** Lo que pasó en tu memoria: quién guardó, consultó, corrigió u olvidó algo, y por dónde. */
+export type Event = {
+  id: string;
+  userId: string;
+  at: string;
+  type: "sesion" | "nuevo" | "corregido" | "editado" | "olvidado" | "consulta" | "llave" | "borrado";
+  /** Por dónde llegó: "Web" o el nombre de la llave que se usó. */
+  via: string;
+  text: string;
+  ref?: string;
+  n?: number;
+};
+type Db = { secret: string; users: User[]; keys: ApiKey[]; sessions: Session[]; memories: Memory[]; events: Event[] };
 
 const FILE = process.env.ESTELA_DATA || path.join(process.cwd(), "data", "estela.json");
 let cache: Db | null = null;
@@ -31,9 +43,10 @@ async function load(): Promise<Db> {
   if (cache) return cache;
   try {
     cache = JSON.parse(await fs.readFile(FILE, "utf8")) as Db;
+    cache.events ||= [];
   } catch (e: any) {
     if (e?.code !== "ENOENT") throw e;
-    cache = { secret: crypto.randomBytes(32).toString("hex"), users: [], keys: [], sessions: [], memories: [] };
+    cache = { secret: crypto.randomBytes(32).toString("hex"), users: [], keys: [], sessions: [], memories: [], events: [] };
     await save(cache);
   }
   return cache;
@@ -66,3 +79,9 @@ export function write<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
 
 export const id = (p: string) => `${p}_${crypto.randomBytes(9).toString("base64url")}`;
 export const now = () => new Date().toISOString();
+
+/** Anota algo en la actividad. Se queda con lo último, para que el archivo no crezca sin fin. */
+export function log(db: Db, e: Omit<Event, "id" | "at"> & { at?: string }) {
+  db.events.push({ id: id("evt"), at: e.at || now(), ...e });
+  if (db.events.length > 4000) db.events.splice(0, db.events.length - 4000);
+}

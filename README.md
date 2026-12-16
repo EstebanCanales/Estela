@@ -19,7 +19,7 @@ Abre http://localhost:3000. Para tener datos de ejemplo, deja la app corriendo y
 npm run seed
 ```
 
-Entra en http://localhost:3000/entrar con `demo@estela.dev` y `estela123`.
+Entra en http://localhost:3000/entrar con `demo@estela.dev` y `estela123`. El seed arma tres semanas de historia: tres sesiones de Claude, Gemini y Cursor, tres llaves y las preguntas que cada IA le hizo a tu memoria, cada cosa en su fecha. Puedes correrlo las veces que quieras; empieza de cero cada vez.
 
 No hace falta instalar ninguna base de datos. Todo se guarda en `data/estela.json`, que git ignora.
 
@@ -32,6 +32,15 @@ Una sesión es una conversación pegada tal cual, con líneas `Usuario:` y `Clau
 3. **Recuerda.** La búsqueda combina BM25, palabras relacionadas (así "¿qué base de datos usa?" encuentra "Postgres") y un empujón a lo reciente.
 
 Todo eso vive en `lib/memory.ts`.
+
+## Qué hay adentro
+
+- **Memoria.** Tus números, la estela de puntos (toca uno para abrirlo), una caja para preguntarle como lo haría tu IA, con lo que de verdad le llega por MCP, y la lista de todo lo que sabe. Cada recuerdo abre un panel con de dónde vino, cuántas veces lo usaron tus IAs, cómo cambió con el tiempo, y botones para corregirlo u olvidarlo.
+- **Sesiones.** Pega una conversación y mira lo que aprendió. Cada sesión guardada abre la conversación con las líneas que se volvieron recuerdo marcadas, y se puede borrar sola o con sus recuerdos.
+- **Actividad.** Qué IA preguntó qué y cuándo, con su llave: un mapa de 35 días, quién pregunta más y todo agrupado por día.
+- **Conectar.** Llaves, el bloque para MCP y ejemplos de la API.
+- **Tu memoria.** Descárgala en Markdown o JSON, o bórrala entera.
+- **Buscar.** `Ctrl+K` o `⌘K` desde cualquier página.
 
 ## Conectar una IA
 
@@ -50,6 +59,10 @@ En la app, entra a **Conectar** y crea una llave.
 | `POST` | `/api/v1/memories` | Guarda un recuerdo suelto (`text`, `kind`) |
 | `PATCH` | `/api/v1/memories/:id` | Corrige un recuerdo |
 | `DELETE` | `/api/v1/memories/:id` | Lo olvida |
+| `GET` | `/api/v1/sessions/:id` | Una sesión con los recuerdos que dejó |
+| `GET` | `/api/v1/activity?limit=200` | Lo que pasó en tu memoria, lo más nuevo primero |
+| `GET` | `/api/v1/stats` | Tus números |
+| `GET` | `/api/v1/export?formato=md` | Toda tu memoria en Markdown (o JSON sin `formato`) |
 
 Todas aceptan `Authorization: Bearer est_…`.
 
@@ -70,7 +83,7 @@ scripts/           mcp.mjs y seed.mjs
 
 ## Variables
 
-Todas opcionales; mira `.env.example`.
+Todas opcionales; mira `.env.example`. `ESTELA_DEMO=1` deja que `npm run seed` funcione también con `next start`; en `npm run dev` ya funciona sin ella.
 
 ## Límites conocidos
 

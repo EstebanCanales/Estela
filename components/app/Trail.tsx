@@ -13,15 +13,16 @@ function hash(s: string) {
   return ((h >>> 0) % 10000) / 10000;
 }
 
-export default function Trail({ memories, hits }: { memories: Memory[]; hits: Set<string> }) {
+export default function Trail({ memories, hits, onPick }: { memories: Memory[]; hits: Set<string>; onPick?: (id: string) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
-  const state = useRef({ hits, memories, hover: -1, pts: [] as { x: number; y: number; r: number; m: Memory }[] });
+  const state = useRef({ hits, memories, onPick, hover: -1, pts: [] as { x: number; y: number; r: number; m: Memory }[] });
   useEffect(() => {
     state.current.hits = hits;
     state.current.memories = memories;
-  }, [hits, memories]);
+    state.current.onPick = onPick;
+  }, [hits, memories, onPick]);
 
   useEffect(() => {
     const el = canvas.current!, box = wrap.current!;
@@ -98,7 +99,12 @@ export default function Trail({ memories, hits }: { memories: Memory[]; hits: Se
       state.current.hover = best;
       const p = state.current.pts[best];
       setTip(p ? { x: p.x, y: p.y, text: p.m.text } : null);
+      el.style.cursor = p ? "pointer" : "";
       if (reduce) frame(performance.now());
+    }
+    function click() {
+      const p = state.current.pts[state.current.hover];
+      if (p) state.current.onPick?.(p.m.id);
     }
     function leave() {
       state.current.hover = -1;
@@ -116,6 +122,7 @@ export default function Trail({ memories, hits }: { memories: Memory[]; hits: Se
     io.observe(box);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
+    el.addEventListener("click", click);
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
@@ -123,6 +130,7 @@ export default function Trail({ memories, hits }: { memories: Memory[]; hits: Se
       io.disconnect();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("click", click);
     };
   }, []);
 
