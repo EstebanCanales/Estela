@@ -1,10 +1,11 @@
 "use client";
 
+import "./v16-sessions.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { api, ago, type Memory } from "./api";
-import { KindBadge, PageHead, Panel, Source, changed } from "./bits";
+import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { PageHead, Source, changed } from "./bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -24,9 +25,11 @@ type Result = {
 const SOURCES = ["Claude", "ChatGPT", "Cursor", "Gemini", "Copilot", "Manual"];
 const TONE = { nuevo: "success", corregido: "info", repetido: "neutral" } as const;
 const ACTION: Record<Result["memories"][number]["action"], string> = { nuevo: "Nuevo", corregido: "Corregido", repetido: "Ya lo sabía" };
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function Inner() {
-  const welcome = useSearchParams().get("bienvenida");
+  const params = useSearchParams();
+  const welcome = params.get("bienvenida");
   const router = useRouter();
   const [sessions, setSessions] = useState<Sess[] | null>(null);
   const [text, setText] = useState("");
@@ -37,7 +40,6 @@ function Inner() {
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState("");
   const [ex, setEx] = useState(0);
-  const params = useSearchParams();
   const [open, setOpen] = useState(() => !!(params.get("nueva") || welcome));
 
   const load = () => api<{ sessions: Sess[] }>("/api/v1/sessions").then((r) => { setSessions(r.sessions); if (!r.sessions.length) setOpen(true); });
@@ -68,23 +70,24 @@ function Inner() {
     }
     setBusy(false);
   }
+  function close() {
+    setOpen(false);
+    setResult(null);
+  }
+  // Mientras lee y después de guardar, el resultado ocupa el lugar del formulario.
+  const reading = busy || !!result;
 
-  return (
-    <>
-      <PageHead
-        title="Sesiones"
-        desc={welcome ? "Bienvenido. Empieza pegando una conversación, o prueba con un ejemplo." : "Pega una conversación con cualquier IA. Estela guarda lo que importa de ti y deja pasar el resto."}
-        actions={!open && <Button size="sm" onClick={() => setOpen(true)}>Nueva sesión</Button>}
-      />
-      <div className="ea-stack">
-      {open && (
-      <Panel title="Nueva sesión" desc="Una línea por mensaje, con quién habla al inicio." flush actions={<Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Cerrar</Button>}>
-      <div className="ea-panel__body">
-      <form id="nueva-sesion" onSubmit={submit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <TextField className="min-w-0 flex-1" label="Título" hint="Opcional." value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Por ejemplo: Planeando la beta" />
+  const composer = (
+    <section className="sv-pane sv-compose" aria-label="Nueva sesión">
+      <header className="sv-pane__head">
+        <h2>Nueva sesión</h2>
+        <button type="button" className="sv-x" onClick={close}>Cerrar</button>
+      </header>
+      <form id="nueva-sesion" onSubmit={submit} className="sv-form">
+        <div className="sv-form__row">
+          <TextField className="min-w-0 flex-1" label="Título" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Opcional, por ejemplo: Planeando la beta" />
           <Select
-            className="sm:w-48"
+            className="sv-form__src"
             label="De qué IA viene"
             value={source}
             onChange={(v) => setSource(v)}
@@ -92,6 +95,7 @@ function Inner() {
           />
         </div>
         <TextArea
+          className="sv-form__text"
           label="La conversación"
           hint="Una línea por mensaje, con quién habla al inicio. Ctrl o ⌘ + Enter para guardar."
           value={text}
@@ -106,107 +110,136 @@ function Inner() {
         />
         {err && <p className="ea-err">{err}</p>}
       </form>
-      </div>
-      <div className="ea-tfoot !h-auto !py-3">
+      <footer className="sv-pane__foot">
         <Button type="button" variant="ghost" size="sm" onClick={example}>
           {ex === 0 ? "Probar con un ejemplo" : ex === 1 ? "Ver el segundo ejemplo" : "Otro ejemplo"}
         </Button>
-        <Button type="submit" form="nueva-sesion" style={{ marginInlineStart: "auto" }} loading={busy} disabled={text.trim().length < 10}>
+        <Button type="submit" form="nueva-sesion" size="sm" style={{ marginInlineStart: "auto" }} loading={busy} disabled={text.trim().length < 10}>
           Guardar sesión
         </Button>
-      </div>
-      </Panel>
-      )}
+      </footer>
+    </section>
+  );
 
-      {run > 0 && (
-        <div>
-          <ThinkingLoader
-            key={run}
-            phases={["Leyendo la sesión", "Buscando lo que importa", "Comparando con lo que ya sabe"]}
-            interval={700}
-            done={!busy}
-            doneLabel={(t) => (err ? "No se pudo leer" : `Leída en ${t}s`)}
-          />
-        </div>
-      )}
-
+  const outcome = (
+    <section className="sv-pane sv-result" aria-label="Lo que Estela guardó" aria-live="polite">
+      <header className="sv-pane__head">
+        <ThinkingLoader
+          key={run}
+          phases={["Leyendo la sesión", "Buscando lo que importa", "Comparando con lo que ya sabe"]}
+          interval={700}
+          done={!busy}
+          doneLabel={(t) => (err ? "No se pudo leer" : `Leída en ${t}s`)}
+          size="sm"
+          variant="plain"
+        />
+        <button type="button" className="sv-x" onClick={close}>Cerrar</button>
+      </header>
       {result && (
-        <section>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[15px] font-semibold">
-              {(() => {
-                const n = result.memories.filter((m) => m.action !== "repetido").length;
-                if (!result.memories.length) return `“${result.session.title}” no tenía nada que recordar`;
-                if (!n) return `Estela ya sabía todo lo de “${result.session.title}”`;
-                return `De “${result.session.title}” Estela guardó ${n} ${n === 1 ? "recuerdo" : "recuerdos"}`;
-              })()}
-            </h2>
-          </div>
+        <div className="sv-result__body ea-scroll">
+          <h2 className="sv-result__title">
+            {(() => {
+              const n = result.memories.filter((m) => m.action !== "repetido").length;
+              if (!result.memories.length) return `“${result.session.title}” no tenía nada que recordar`;
+              if (!n) return `Estela ya sabía todo lo de “${result.session.title}”`;
+              return `De “${result.session.title}” Estela guardó ${plural(n, "recuerdo", "recuerdos")}`;
+            })()}
+          </h2>
           {result.memories.length > 0 && (() => {
             const c = (a: string) => result.memories.filter((m) => m.action === a).length;
             const n = c("nuevo"), fix = c("corregido"), old = c("repetido");
             return (
               <ChangeSummary
-                className="mt-4"
+                className="sv-cs"
                 title="Lo que cambió en tu memoria"
                 period={result.extractedBy === "claude" ? "Con Claude" : "Con reglas locales"}
                 changes={[
-                  { label: "Nuevos", change: n ? `${n} ${n === 1 ? "recuerdo" : "recuerdos"} que no tenía` : "Nada nuevo", tone: n ? "good" : "neutral" },
+                  { label: "Nuevos", change: n ? `${plural(n, "recuerdo", "recuerdos")} que no tenía` : "Nada nuevo", tone: n ? "good" : "neutral" },
                   { label: "Corregidos", change: fix ? `${fix} ${fix === 1 ? "recuerdo cambió" : "recuerdos cambiaron"}, el viejo queda en su historial` : "Nada cambió", tone: "neutral", direction: "up" },
                   { label: "Ya lo sabía", change: old ? `${old} sin duplicar` : "Nada repetido", tone: "neutral" },
                 ]}
               />
             );
           })()}
-          {result.memories.length === 0 && <EmptyState className="mt-4" title="Nada duradero en esa conversación" text="Estela solo guarda datos, preferencias, decisiones, proyectos y personas." />}
-          <div className="mt-4">
-            {result.memories.map((m) => (
-              <Link key={m.id + m.action} href={`/app?m=${m.id}`} className="ea-mem">
-                <div>
-                  <p>{m.text}</p>
-                  {m.previous && <p className="!mt-1 !text-[14px] !text-[var(--dim)]">Antes: <s>{m.previous}</s></p>}
-                  <div className="mt-3 flex gap-2">
-                    <Badge tone={TONE[m.action]} dot>{ACTION[m.action]}</Badge>
-                    <KindBadge kind={m.kind} />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <Button variant="secondary" className="mt-4" onClick={() => router.push("/app")}>Ver tu estela</Button>
-        </section>
+          {result.memories.length === 0 && <EmptyState bare className="sv-empty" title="Nada duradero en esa conversación" text="Estela solo guarda datos, preferencias, decisiones, proyectos y personas." />}
+          {result.memories.length > 0 && (
+            <ul className="sv-rows">
+              {result.memories.map((m) => (
+                <li key={m.id + m.action}>
+                  <Link href={`/app?m=${m.id}`} className="sv-row">
+                    <span className="sv-row__text">
+                      {m.text}
+                      {m.previous && <span className="sv-row__was">Antes: <s>{m.previous}</s></span>}
+                    </span>
+                    <span className="sv-row__meta">
+                      <span className="sv-kind"><i className={`ea-dot ea-dot--${m.kind}`} />{KIND_LABEL[m.kind]}</span>
+                      <Badge tone={TONE[m.action]}>{ACTION[m.action]}</Badge>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
+      {!busy && (
+        <footer className="sv-pane__foot">
+          <Button type="button" variant="ghost" size="sm" onClick={() => setResult(null)}>Pegar otra sesión</Button>
+          {result && <Button size="sm" variant="secondary" style={{ marginInlineStart: "auto" }} onClick={() => router.push("/app")}>Ver tu estela</Button>}
+        </footer>
+      )}
+    </section>
+  );
 
-      <Panel title="Guardadas" desc={sessions?.length ? `${sessions.length} ${sessions.length === 1 ? "conversación" : "conversaciones"}` : undefined} flush>
-        {sessions?.length === 0 && <EmptyState className="py-10" title="Aún no hay sesiones" text="Pega una conversación con Nueva sesión, o prueba con un ejemplo." />}
-        {!!sessions?.length && (
-          <div className="overflow-x-auto">
-            <table className="ea-table">
-              <thead>
-                <tr>
-                  <th>Sesión</th>
-                  <th className="hide-sm">IA</th>
-                  <th>Recuerdos</th>
-                  <th className="hide-sm">Guardada</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sessions.map((x) => (
-                  <tr key={x.id} onClick={() => router.push(`/app/sesiones/${x.id}`)}>
-                    <td className="is-main">
-                      <Link href={`/app/sesiones/${x.id}`} className="font-medium" onClick={(e) => e.stopPropagation()}>{x.title}</Link>
-                      <span className="ea-table__clip mt-0.5 text-[12.5px] text-[var(--t3)]">{x.preview.replace(/^\s*[^:\n]{1,20}:\s*/gm, "").split("\n").slice(0, 2).join(" ")}</span>
-                    </td>
-                    <td className="hide-sm"><span className="src"><Source name={x.source} size={20} />{x.source}</span></td>
-                    <td><span className="flex items-center gap-2"><span className="ea-dots" aria-hidden="true">{Array.from({ length: Math.min(x.memoryIds.length, 8) }, (_, i) => <i key={i} />)}</span><span className="tabular-nums">{x.memoryIds.length}</span></span></td>
-                    <td className="when hide-sm">{ago(x.createdAt)}</td>
+  return (
+    <>
+      <PageHead
+        title="Sesiones"
+        desc={welcome ? "Bienvenido. Empieza pegando una conversación, o prueba con un ejemplo." : "Pega una conversación con cualquier IA. Estela guarda lo que importa de ti y deja pasar el resto."}
+        actions={!open && <Button size="sm" onClick={() => setOpen(true)}>Nueva sesión</Button>}
+      />
+      <div className={`sv ea-fill ${open ? "is-open" : ""}`}>
+        {open && (reading ? outcome : composer)}
+
+        <section className="sv-pane sv-saved" aria-label="Sesiones guardadas">
+          <header className="sv-pane__head">
+            <h2>Guardadas</h2>
+            {!!sessions?.length && <span className="sv-count">{sessions.length}</span>}
+          </header>
+          {sessions?.length === 0 && <EmptyState bare className="sv-empty" title="Aún no hay sesiones" text="Pega una conversación o prueba con un ejemplo." />}
+          {!!sessions?.length && (
+            <div className="sv-table ea-scroll">
+              <table className="ea-table">
+                <thead>
+                  <tr>
+                    <th>Sesión</th>
+                    <th className="sv-col-ia hide-sm">IA</th>
+                    <th className="num">Recuerdos</th>
+                    <th className="sv-col-when hide-sm">Guardada</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+                </thead>
+                <tbody>
+                  {sessions.map((x) => (
+                    <tr key={x.id} onClick={() => router.push(`/app/sesiones/${x.id}`)}>
+                      <td className="is-main">
+                        <span className="sv-cell">
+                          <Source name={x.source} size={18} />
+                          <span className="min-w-0">
+                            <Link href={`/app/sesiones/${x.id}`} className="sv-cell__title" onClick={(e) => e.stopPropagation()}>{x.title}</Link>
+                            <span className="ea-table__clip sv-cell__pre">{x.preview.replace(/^\s*[^:\n]{1,20}:\s*/gm, "").split("\n").slice(0, 2).join(" ")}</span>
+                          </span>
+                        </span>
+                      </td>
+                      <td className="sv-col-ia hide-sm">{x.source}</td>
+                      <td className={`num ${x.memoryIds.length ? "sv-n" : ""}`}>{x.memoryIds.length}</td>
+                      <td className="sv-col-when when hide-sm">{ago(x.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </div>
     </>
   );

@@ -1,10 +1,11 @@
 "use client";
+import "./v16-pages.css";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api } from "./api";
-import { PageHead, Panel, Source, who } from "./bits";
+import { PageHead, Source, who } from "./bits";
 import { ToolCallCard } from "@/components/ui/tool-call-card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -69,86 +70,106 @@ export default function ActivityView() {
   const max = Math.max(1, ...cells.map((c) => c.n));
   const asks = (data?.events || []).filter((e) => e.type === "consulta");
 
+  const first = cells[0]?.d, total = cells.reduce((a, c) => a + c.n, 0);
+  const fmt = (d?: Date) => (d ? d.toLocaleDateString("es", { day: "numeric", month: "short" }) : "");
+  const asking = vias.filter((v) => v !== "Web");
+
   return (
     <>
-      <PageHead title="Actividad" desc="Cada vez que una IA pregunta, guarda o corrige algo, queda aquí con su llave, para que sepas quién fue." />
+      <PageHead title="Actividad" desc="Cada vez que una IA pregunta, guarda o corrige algo, queda aquí con su llave." />
 
-      <div className="ea-grid ea-grid--2 mb-4" style={{ visibility: data ? undefined : "hidden" }}>
-        <Panel title="Últimos 35 días" desc="Más claro el cuadro, más pasó ese día.">
-          <div className="ea-heat__grid" role="img" aria-label="Actividad por día">
+      <section className="ea-panel ea-ax" style={{ visibility: data ? undefined : "hidden" }}>
+        <div className="ea-ax__cell">
+          <header className="ea-ax__head">
+            <h2>Últimos 35 días</h2>
+            <span>{total} {total === 1 ? "movimiento" : "movimientos"}</span>
+          </header>
+          <div className="ea-ax__strip" role="img" aria-label={`Actividad por día en los últimos 35 días: ${total} en total`}>
             {cells.map((c) => (
-              <i key={c.k} title={`${c.d.toLocaleDateString("es", { day: "numeric", month: "short" })}: ${c.n}`} style={{ ["--k" as string]: c.n ? 0.35 + (0.65 * c.n) / max : 0 }} className={c.n ? "is-on" : ""} />
+              <i key={c.k} title={`${fmt(c.d)}: ${c.n}`} style={{ ["--k" as string]: c.n ? 0.3 + (0.7 * c.n) / max : 0 }} className={c.n ? "is-on" : ""} />
             ))}
           </div>
-        </Panel>
-        <Panel title="Quién pregunta más" desc="Toca una IA para ver solo lo suyo.">
-          {vias.filter((v) => v !== "Web").map((v) => {
-            const n = asks.filter((e) => e.via === v).length;
-            return (
-              <button key={v} className="ea-who__row" aria-pressed={via === v} onClick={() => setVia(via === v ? null : v)}>
-                <Source name={v} size={26} /><span>{v}</span>
-                <span className="ea-score flex-1"><i style={{ width: `${(n / Math.max(1, asks.length)) * 100}%` }} /></span>
-                <em>{n}</em>
-              </button>
-            );
-          })}
-          {vias.filter((v) => v !== "Web").length === 0 && <p className="mt-3 text-[14px] text-[var(--dim)]">Ninguna IA ha preguntado todavía. <Link href="/app/conectar" className="ea-link">Conecta una</Link>.</p>}
-        </Panel>
-      </div>
-
-      <section className="ea-panel">
-      <div className="ea-toolbar flex-wrap">
-        <SegmentedControl
-          aria-label="Qué ver"
-          value={f}
-          onChange={(v) => setF(v)}
-          options={FILTERS.map((x) => ({ value: x.id, label: x.label, count: (data?.events || []).filter((e) => (!x.types || (x.types as readonly string[]).includes(e.type)) && (!via || e.via === via)).length }))}
-        />
-        {via && <Button variant="secondary" size="sm" aria-pressed onClick={() => setVia(null)}>{who(via)} ×</Button>}
-      </div>
-      <div className="px-4 pb-4">
-
-      {data && shown.length === 0 && (
-        <div className="py-8">
-          <EmptyState title="Nada por aquí todavía" text="Cuando una IA pregunte o guarde algo con su llave, aparece aquí." action={<Button onClick={() => router.push("/app/conectar")}>Conectar una IA</Button>} />
+          <div className="ea-ax__axis"><span>{fmt(first)}</span><span>Hoy</span></div>
         </div>
-      )}
-      <div>
-        {groups.map((g) => (
-          <section key={g.label} className="ea-day">
-            <h2>{g.label}</h2>
-            <ol>
-              {g.items.map((e) => {
-                const time = new Date(e.at).toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" });
-                if (e.type === "consulta" || e.type === "sesion") {
-                  // Lo que de verdad hizo la IA: una llamada a la herramienta de Estela, con lo que mandó y lo que recibió.
-                  const tool = e.type === "consulta" ? "recall" : "save_session";
-                  const args = e.type === "consulta" ? { query: e.text } : { title: e.text };
-                  const result = e.type === "consulta"
-                    ? (e.hits?.length ? e.hits.map((h) => ({ kind: h.kind, text: h.text })) : `${e.n || 0} recuerdos`)
-                    : { nuevos: e.n || 0 };
-                  return (
-                    <li key={e.id} className="ea-evcall">
-                      <ToolCallCard name={tool} icon={<Source name={e.via} size={22} />} status="success" duration={e.ms} summary={<span className={`ea-ev ea-ev--${e.type}`}>{line(e)} <time>· {time}</time></span>} args={args} result={result} maxCodeHeight={220} />
-                      {e.type === "sesion" && e.ref && <Link href={`/app/sesiones/${e.ref}`} className="ea-evcall__link">Ver la sesión</Link>}
-                    </li>
+        <div className="ea-ax__cell">
+          <header className="ea-ax__head">
+            <h2>Quién pregunta más</h2>
+            <span>{via ? "Toca otra vez para ver todo" : "Toca una IA para ver solo lo suyo"}</span>
+          </header>
+          <div className="ea-ax__who">
+            {asking.map((v) => {
+              const n = asks.filter((e) => e.via === v).length;
+              return (
+                <button key={v} className="ea-ax__row" aria-pressed={via === v} onClick={() => setVia(via === v ? null : v)}>
+                  <Source name={v} size={20} /><span className="ea-ax__name">{v}</span>
+                  <span className="ea-ax__bar"><i style={{ width: `${(n / Math.max(1, asks.length)) * 100}%` }} /></span>
+                  <em>{n}</em>
+                </button>
+              );
+            })}
+            {asking.length === 0 && <p className="ea-ax__none">Ninguna IA ha preguntado todavía. <Link href="/app/conectar" className="ea-link">Conecta una</Link>.</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="ea-panel ea-fill ea-ax__events">
+        <div className="ea-ax__bar-top">
+          <SegmentedControl
+            aria-label="Qué ver"
+            size="sm"
+            variant="underline"
+            value={f}
+            onChange={(v) => setF(v)}
+            options={FILTERS.map((x) => ({ value: x.id, label: x.label, count: (data?.events || []).filter((e) => (!x.types || (x.types as readonly string[]).includes(e.type)) && (!via || e.via === via)).length }))}
+          />
+          {via && (
+            <button type="button" className="ea-ax__chip" aria-pressed onClick={() => setVia(null)} aria-label={`Quitar el filtro de ${who(via)}`}>
+              <Source name={via} size={16} />{who(via)}
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+            </button>
+          )}
+        </div>
+        <div className="ea-ax__list ea-scroll">
+          {data && shown.length === 0 && (
+            <div className="py-8">
+              <EmptyState title="Nada por aquí todavía" text="Cuando una IA pregunte o guarde algo con su llave, aparece aquí." action={<Button onClick={() => router.push("/app/conectar")}>Conectar una IA</Button>} />
+            </div>
+          )}
+          {groups.map((g) => (
+            <section key={g.label} className="ea-ax__day">
+              <h3>{g.label.charAt(0).toUpperCase() + g.label.slice(1)}</h3>
+              <ol>
+                {g.items.map((e) => {
+                  const time = new Date(e.at).toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" });
+                  if (e.type === "consulta" || e.type === "sesion") {
+                    // Lo que de verdad hizo la IA: una llamada a la herramienta de Estela, con lo que mandó y lo que recibió.
+                    const tool = e.type === "consulta" ? "recall" : "save_session";
+                    const args = e.type === "consulta" ? { query: e.text } : { title: e.text };
+                    const result = e.type === "consulta"
+                      ? (e.hits?.length ? e.hits.map((h) => ({ kind: h.kind, text: h.text })) : `${e.n || 0} recuerdos`)
+                      : { nuevos: e.n || 0 };
+                    return (
+                      <li key={e.id} className="ea-ax__call">
+                        <ToolCallCard name={tool} icon={<Source name={e.via} size={24} />} status="success" duration={e.ms} summary={<span className={`ea-ev ea-ev--${e.type}`}>{line(e)}</span>} args={args} result={result} maxCodeHeight={220} />
+                        <time className="ea-ax__time">{time}</time>
+                        {e.type === "sesion" && e.ref && <Link href={`/app/sesiones/${e.ref}`} className="ea-ax__link">Ver la sesión</Link>}
+                      </li>
+                    );
+                  }
+                  const href = e.ref && ["nuevo", "corregido", "editado"].includes(e.type) ? `/app?m=${e.ref}` : null;
+                  const body = (
+                    <>
+                      <Source name={e.via} size={24} />
+                      <span className={`ea-ev ea-ev--${e.type}`}>{line(e)}</span>
+                      <time>{time}</time>
+                    </>
                   );
-                }
-                const href = e.ref && ["nuevo", "corregido", "editado"].includes(e.type) ? `/app?m=${e.ref}` : null;
-                const body = (
-                  <>
-                    <Source name={e.via} size={28} />
-                    <span className={`ea-ev ea-ev--${e.type}`}>{line(e)}</span>
-                    <time>{new Date(e.at).toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" })}</time>
-                  </>
-                );
-                return <li key={e.id}>{href ? <Link href={href} className="ea-evrow">{body}</Link> : <div className="ea-evrow">{body}</div>}</li>;
-              })}
-            </ol>
-          </section>
-        ))}
-      </div>
-      </div>
+                  return <li key={e.id}>{href ? <Link href={href} className="ea-ax__row2">{body}</Link> : <div className="ea-ax__row2">{body}</div>}</li>;
+                })}
+              </ol>
+            </section>
+          ))}
+        </div>
       </section>
     </>
   );
