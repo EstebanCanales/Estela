@@ -193,3 +193,14 @@
 .ea-top__search { white-space: nowrap; }
 .ea-top__search > span:not(.ea-top__kbd) { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
 .ea-ph p { max-width: 76ch; }
+
+/* v16: una sola pantalla en compu. La página no se desplaza; cada página
+   reparte la altura y solo el contenido largo (tablas, listas) se desplaza por dentro. */
+@media (min-width: 861px) {
+  .ea-shell { height: 100vh; overflow: hidden; }
+  .ea-main { overflow: hidden; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 20px; min-height: 0; }
+  .ea-main > :not(.ea-drawer):not(.ea-pal) { width: 100%; flex: none; }
+  .ea-main > .ea-fill { flex: 1 1 0; min-height: 0; }
+  .ea-ph { margin-bottom: 0; }
+  .ea-scroll { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+}
