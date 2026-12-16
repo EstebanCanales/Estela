@@ -78,7 +78,7 @@ export function PageHead({ title, desc, actions }: { title: React.ReactNode; des
   );
 }
 
-export function Panel({ title, desc, actions, children, className = "", flush }: { title?: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean }) {
+export function Panel({ title, desc, actions, children, className = "", flush, bodyClass = "" }: { title?: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean; bodyClass?: string }) {
   return (
     <section className={`ea-panel ${className}`}>
       {(title || actions) && (
@@ -90,7 +90,7 @@ export function Panel({ title, desc, actions, children, className = "", flush }:
           {actions && <div className="ea-panel__acts">{actions}</div>}
         </div>
       )}
-      <div className={flush ? "" : "ea-panel__body"}>{children}</div>
+      <div className={`${flush ? "ea-panel__flush" : "ea-panel__body"} ${bodyClass}`.trim()}>{children}</div>
     </section>
   );
 }

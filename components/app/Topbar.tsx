@@ -9,17 +9,18 @@ const NAMES: Record<string, string> = { "": "Memoria", sesiones: "Sesiones", act
 export default function Topbar() {
   const parts = usePathname().replace(/^\/app\/?/, "").split("/").filter(Boolean);
   const top = parts[0] || "";
+  const deep = parts.length > 1;
   return (
     <header className="ea-top">
       <nav className="ea-crumbs" aria-label="Dónde estás">
-        <span>Estela</span>
-        <i>/</i>
-        {parts.length > 1 ? <Link href={`/app/${top}`}>{NAMES[top]}</Link> : <b>{NAMES[top] ?? ""}</b>}
-        {parts.length > 1 && (<><i>/</i><b>{top === "sesiones" ? "Sesión" : parts[1]}</b></>)}
+        <Link href="/app" className="ea-crumbs__root">Estela</Link>
+        <i aria-hidden>/</i>
+        {deep ? <Link href={`/app/${top}`}>{NAMES[top]}</Link> : <b aria-current="page">{NAMES[top] ?? ""}</b>}
+        {deep && (<><i aria-hidden>/</i><b aria-current="page">{top === "sesiones" ? "Sesión" : parts[1]}</b></>)}
       </nav>
-      <button className="ea-top__search" onClick={() => window.dispatchEvent(new Event("estela:buscar"))}>
+      <button type="button" className="ea-top__search" onClick={() => window.dispatchEvent(new Event("estela:buscar"))}>
         <IcSearch />
-        <span>Buscar en tu memoria</span>
+        <span className="ea-top__label">Buscar en tu memoria</span>
         <span className="ea-top__kbd"><Kbd keys={["mod", "K"]} /></span>
       </button>
     </header>

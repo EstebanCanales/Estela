@@ -1,9 +1,10 @@
 "use client";
+import "./v16-shell.css";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Wordmark } from "@/components/landing/Logo";
 import { useStats } from "./bits";
-import { IcActivity, IcConnect, IcMemory, IcSessions, IcShield } from "./icons";
+import { IcActivity, IcConnect, IcLogout, IcMemory, IcSessions, IcShield } from "./icons";
 
 const NAV = [
   { href: "/app", label: "Memoria", count: "memories", icon: IcMemory },
@@ -40,12 +41,12 @@ export default function Side({ name, email }: { name: string; email: string }) {
       <div className="ea-side__foot">
         <div className="ea-user">
           <span className="ea-user__av" aria-hidden>{name.charAt(0).toUpperCase()}</span>
-          <span className="min-w-0 flex-1">
+          <span className="ea-user__id">
             <b>{name}</b>
             <small>{email}</small>
           </span>
           <button type="button" className="ea-user__out" onClick={out} aria-label="Cerrar sesión" title="Cerrar sesión">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11 13.5 8l-3-3M13.5 8H6" /></svg>
+            <IcLogout />
           </button>
         </div>
       </div>

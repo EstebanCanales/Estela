@@ -1,4 +1,5 @@
 "use client";
+import "./v16-shell.css";
 import Illo from "@/components/landing/Illo";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -6,7 +7,7 @@ import Trail from "./Trail";
 import MemoryDrawer from "./MemoryDrawer";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
 import { Count, KindBadge, PageHead, Panel, Source, changed, useStats } from "./bits";
-import { IcActivity, IcConnect, IcMemory, IcSearch, IcSessions } from "./icons";
+import { IcSearch } from "./icons";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -82,14 +83,18 @@ function Inner() {
   const open = memories?.find((m) => m.id === openId) || null;
 
   const kpis = stats ? ([
-    { label: "Recuerdos", n: stats.memories, sub: week ? <><b>+{week}</b> esta semana</> : "ninguno nuevo esta semana", Icon: IcMemory },
-    { label: "Sesiones guardadas", n: stats.sessions, sub: "conversaciones con tus IAs", Icon: IcSessions },
-    { label: "Consultas", n: stats.recalls, sub: "veces que una IA preguntó", Icon: IcActivity },
-    { label: "IAs conectadas", n: stats.connected, sub: `${stats.keys} ${stats.keys === 1 ? "llave activa" : "llaves activas"}`, Icon: IcConnect },
+    { label: "Recuerdos", n: stats.memories, sub: week ? <><b>+{week}</b> esta semana</> : "nada nuevo esta semana" },
+    { label: "Sesiones", n: stats.sessions, sub: "conversaciones guardadas" },
+    { label: "Consultas", n: stats.recalls, sub: "veces que una IA preguntó" },
+    { label: "IAs conectadas", n: stats.connected, sub: `${stats.keys} ${stats.keys === 1 ? "llave activa" : "llaves activas"}` },
   ] as const) : null;
+  const kindOpts = memories ? [
+    { value: "todo" as const, label: "Todo", count: memories.length },
+    ...KINDS.filter((k) => memories.some((m) => m.kind === k)).map((k) => ({ value: k, label: KIND_LABEL[k], count: memories.filter((m) => m.kind === k).length })),
+  ] : [];
 
   return (
-    <>
+    <div className="ea-memv ea-fill">
       <PageHead
         title="Memoria"
         desc="Todo lo que tus IAs saben de ti, en un solo lugar."
@@ -100,22 +105,24 @@ function Inner() {
           </>
         }
       />
-      {err && <p className="ea-err mb-4">{err}</p>}
+      {err && <p className="ea-err">{err}</p>}
 
       {kpis && (
-        <dl className="ea-kpis">
-          {kpis.map(({ label, n, sub, Icon }) => (
-            <div key={label} className="ea-kpi">
-              <dt><Icon />{label}</dt>
+        <dl className="ea-mstrip">
+          {kpis.map(({ label, n, sub }) => (
+            <div key={label}>
+              <span>
+                <dt>{label}</dt>
+                <small>{sub}</small>
+              </span>
               <dd><Count to={n} /></dd>
-              <small>{sub}</small>
             </div>
           ))}
         </dl>
       )}
 
       {memories && memories.length === 0 && (
-        <Panel>
+        <Panel className="ea-fill ea-mempty">
           <Illo name="memory-grid" base="/illos/" label="Una cuadrícula esperando sus primeros recuerdos" className="ea-illo-empty" />
           <EmptyState
             title="Tu memoria empieza con una conversación"
@@ -126,82 +133,83 @@ function Inner() {
       )}
 
       {memories && memories.length > 0 && (
-        <div className="ea-stack">
-          <div className="ea-grid ea-grid--3">
-            <Panel title="Tu estela" desc="Cada punto es un recuerdo, del más viejo al más nuevo. Los que responden se encienden." flush>
+        <>
+          <div className="ea-mrow">
+            <section className="ea-panel ea-mtrail" aria-label="Tu estela">
+              <header className="ea-mhd">
+                <h2>Tu estela</h2>
+                <p>{hits?.length ? `${hits.length} ${hits.length === 1 ? "punto encendido" : "puntos encendidos"}` : "cada punto es un recuerdo"}</p>
+              </header>
               <Trail memories={memories} hits={hitSet} onPick={pick} />
-            </Panel>
-            <Panel title="Pregúntale" desc="Como lo haría tu IA desde Claude o Cursor.">
-              <form onSubmit={ask} className="flex gap-2">
+            </section>
+
+            <section className="ea-panel ea-mask" aria-label="Pregúntale">
+              <form onSubmit={ask} className="ea-mhd ea-mask__form">
+                <h2>Pregúntale</h2>
                 <TextField
-                  className="min-w-0 flex-1"
+                  className="ea-mask__field"
+                  size="sm"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="¿Qué base de datos usa?"
+                  placeholder="Pregunta como lo haría tu IA"
                   aria-label="Pregúntale a tu memoria"
                   prefix={<IcSearch />}
                   clearable
-                  onClear={() => setHits(null)}
+                  onClear={() => { setHits(null); setCall(null); }}
                 />
-                <Button type="submit" size="sm" disabled={q.trim().length < 2}>Recordar</Button>
+                <Button type="submit" size="sm" variant="secondary" disabled={q.trim().length < 2}>Recordar</Button>
               </form>
-              {!hits && (
-                <div className="ea-asks">
-                  {ASKS.map((a) => <Button key={a} variant="ghost" size="sm" onClick={() => ask(undefined, a)}>{a}</Button>)}
-                </div>
-              )}
-              {hits && (
-                <div className="mt-3">
-                  <p className="mb-1 text-[12.5px] text-[var(--t3)]">{hits.length ? `${hits.length} ${hits.length === 1 ? "recuerdo responde" : "recuerdos responden"}` : "Nada responde todavía"}</p>
-                  {hits.map((h, i) => (
-                    <button key={h.id} className="ea-hit" onClick={() => pick(h.id)}>
-                      <span className="ea-hit__n">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="min-w-0">
-                        <p>{h.text}</p>
-                        <span className="mt-1.5 flex items-center gap-3">
-                          <KindBadge kind={h.kind} />
-                          <span className="ea-score w-20"><i style={{ width: `${Math.max(12, (h.score / top) * 100)}%` }} /></span>
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </Panel>
+              <div className="ea-mask__body ea-scroll">
+                {!hits && (
+                  <div className="ea-mask__try">
+                    <p>Prueba con</p>
+                    {ASKS.map((a) => (
+                      <button key={a} type="button" className="ea-mask__ask" onClick={() => ask(undefined, a)}>
+                        <IcSearch size={14} />
+                        <span>{a}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {call && hits && (
+                  <ToolCallCard
+                    key={call.at}
+                    name="recall"
+                    icon={<LogoMark size={14} />}
+                    status={call.ms ? "success" : "running"}
+                    startedAt={call.at}
+                    duration={call.ms}
+                    summary={hits.length ? `${hits.length} ${hits.length === 1 ? "recuerdo" : "recuerdos"} · así le llega a tu IA` : "nada todavía · así le llega a tu IA"}
+                    args={{ query: asked, limit: 5 }}
+                    result={hits.length ? hits.map((h) => ({ id: h.id, kind: h.kind, text: h.text })) : "No hay nada en la memoria sobre eso."}
+                    maxCodeHeight={160}
+                  />
+                )}
+                {hits && hits.length === 0 && <p className="ea-mask__none">Nada en tu memoria responde a eso todavía.</p>}
+                {hits && hits.length > 0 && (
+                  <ol className="ea-mask__hits">
+                    {hits.map((h, i) => (
+                      <li key={h.id}>
+                        <button type="button" onClick={() => pick(h.id)} title={h.text}>
+                          <span className="ea-mask__n">{String(i + 1).padStart(2, "0")}</span>
+                          <span className="ea-mask__t">{h.text}</span>
+                          <span className={`ea-dot ea-dot--${h.kind}`} title={KIND_LABEL[h.kind]} />
+                          <span className="ea-score"><i style={{ width: `${Math.max(12, (h.score / top) * 100)}%` }} /></span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </section>
           </div>
 
-          {call && hits && (
-            <ToolCallCard
-              key={call.at}
-              name="recall"
-              icon={<LogoMark size={16} />}
-              status={call.ms ? "success" : "running"}
-              startedAt={call.at}
-              duration={call.ms}
-              summary={hits.length ? `Así le llega a tu IA: ${hits.length} ${hits.length === 1 ? "recuerdo" : "recuerdos"} sobre “${asked}”` : `Así le llega a tu IA: nada sobre “${asked}” todavía`}
-              args={{ query: asked, limit: 5 }}
-              result={hits.length ? hits.map((h) => ({ id: h.id, kind: h.kind, text: h.text })) : "No hay nada en la memoria sobre eso."}
-              maxCodeHeight={280}
-            />
-          )}
-
-          <Panel
-            title="Todo lo que sabe"
-            flush
-            actions={
-              <SegmentedControl
-                aria-label="Tipo de recuerdo"
-                size="sm"
-                value={kind}
-                onChange={(v) => setKind(v)}
-                options={[
-                  { value: "todo" as const, label: "Todo", count: memories.length },
-                  ...KINDS.filter((k) => memories.some((m) => m.kind === k)).map((k) => ({ value: k, label: KIND_LABEL[k], count: memories.filter((m) => m.kind === k).length })),
-                ]}
-              />
-            }
-          >
-            <div className="overflow-x-auto">
+          <section className="ea-panel ea-mtable ea-fill" aria-label="Todo lo que sabe">
+            <header className="ea-mhd">
+              <h2>Todo lo que sabe</h2>
+              <SegmentedControl aria-label="Tipo de recuerdo" size="sm" value={kind} onChange={(v) => setKind(v)} options={kindOpts} />
+            </header>
+            <div className="ea-mtable__rows ea-scroll">
               <table className="ea-table">
                 <thead>
                   <tr>
@@ -214,12 +222,12 @@ function Inner() {
                 </thead>
                 <tbody>
                   {shown.map((m) => (
-                    <tr key={m.id} onClick={() => pick(m.id)} aria-current={m.id === openId || undefined}>
+                    <tr key={m.id} onClick={() => pick(m.id)} aria-current={m.id === openId || undefined} className={hitSet.has(m.id) ? "is-hit" : undefined}>
                       <td className="is-main">
-                        <button className="ea-table__clip text-left" onClick={(e) => { e.stopPropagation(); pick(m.id); }}>{m.text}</button>
+                        <button className="ea-table__clip text-left" title={m.text} onClick={(e) => { e.stopPropagation(); pick(m.id); }}>{m.text}</button>
                       </td>
                       <td><KindBadge kind={m.kind} /></td>
-                      <td className="hide-sm"><span className="src"><Source name={m.source} size={20} />{m.source}</span></td>
+                      <td className="hide-sm"><span className="src"><Source name={m.source} size={18} />{m.source}</span></td>
                       <td className="num hide-sm">{m.recalls || "—"}</td>
                       <td className="when hide-sm">{ago(m.updatedAt)}{m.history.length ? " · corregido" : ""}</td>
                     </tr>
@@ -227,12 +235,12 @@ function Inner() {
                 </tbody>
               </table>
             </div>
-            <div className="ea-tfoot">
+            <footer className="ea-tfoot">
               <span>{shown.length === memories.length ? `${memories.length} recuerdos` : `${shown.length} de ${memories.length} recuerdos`}</span>
-              {stats?.corrected ? <span>{stats.corrected} corregidos a mano o por una sesión nueva</span> : null}
-            </div>
-          </Panel>
-        </div>
+              {stats?.corrected ? <span>{stats.corrected} {stats.corrected === 1 ? "corregido" : "corregidos"} a mano o por una sesión nueva</span> : null}
+            </footer>
+          </section>
+        </>
       )}
 
       <Dialog
@@ -242,8 +250,8 @@ function Inner() {
         description="Escríbelo como se lo dirías a tu IA. Queda guardado como escrito a mano."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setAddOpen(false)}>Cancelar</Button>
-            <Button type="submit" form="nuevo-recuerdo" disabled={adding.trim().length < 3}>Guardar recuerdo</Button>
+            <Button variant="secondary" size="sm" onClick={() => setAddOpen(false)}>Cancelar</Button>
+            <Button type="submit" size="sm" form="nuevo-recuerdo" disabled={adding.trim().length < 3}>Guardar recuerdo</Button>
           </>
         }
       >
@@ -254,7 +262,7 @@ function Inner() {
       </Dialog>
 
       <MemoryDrawer memory={open} onClose={() => pick(null)} onChange={load} />
-    </>
+    </div>
   );
 }
 

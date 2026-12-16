@@ -3,14 +3,15 @@ import { Kbd } from "@/components/ui/kbd";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, KIND_LABEL, type Memory } from "./api";
+import { IcActivity, IcConnect, IcEnter, IcMemory, IcSearch, IcSessions, IcShield } from "./icons";
 
-type Item = { id: string; label: string; hint: string; go: string; kind?: Memory["kind"] };
+type Item = { id: string; label: string; hint: string; go: string; kind?: Memory["kind"]; icon?: (p: { size?: number }) => React.ReactNode };
 const PAGES: Item[] = [
-  { id: "p1", label: "Memoria", hint: "Ir", go: "/app" },
-  { id: "p2", label: "Guardar una sesión", hint: "Ir", go: "/app/sesiones" },
-  { id: "p3", label: "Actividad", hint: "Ir", go: "/app/actividad" },
-  { id: "p4", label: "Conectar una IA", hint: "Ir", go: "/app/conectar" },
-  { id: "p5", label: "Exportar o borrar tu memoria", hint: "Ir", go: "/app/tu-memoria" },
+  { id: "p1", label: "Memoria", hint: "", go: "/app", icon: IcMemory },
+  { id: "p2", label: "Guardar una sesión", hint: "", go: "/app/sesiones", icon: IcSessions },
+  { id: "p3", label: "Actividad", hint: "", go: "/app/actividad", icon: IcActivity },
+  { id: "p4", label: "Conectar una IA", hint: "", go: "/app/conectar", icon: IcConnect },
+  { id: "p5", label: "Exportar o borrar tu memoria", hint: "", go: "/app/tu-memoria", icon: IcShield },
 ];
 
 /** Buscador rápido: ⌘K o Ctrl+K. Mira la memoria sin contar la búsqueda como consulta. */
@@ -70,34 +71,41 @@ export default function Palette() {
 
   return (
     <div className="ea-pal" role="dialog" aria-modal="true" aria-label="Buscar en tu memoria" onMouseDown={() => setOpen(false)}>
-      <div className="ea-pal__box ea-glass" onMouseDown={(e) => e.stopPropagation()}>
-        <input
-          ref={input}
-          className="ea-pal__in"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Pregunta algo, o busca una página"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, items.length - 1)); }
-            if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
-            if (e.key === "Enter") go(items[sel]);
-          }}
-        />
+      <div className="ea-pal__box" onMouseDown={(e) => e.stopPropagation()}>
+        <label className="ea-pal__bar">
+          <IcSearch />
+          <input
+            ref={input}
+            className="ea-pal__in"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Pregunta algo, o busca una página"
+            aria-label="Buscar"
+            aria-activedescendant={items[sel] ? `pal-${items[sel].id}` : undefined}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, items.length - 1)); }
+              if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
+              if (e.key === "Enter") go(items[sel]);
+            }}
+          />
+          <Kbd keys="esc" />
+        </label>
         <div className="ea-pal__list" role="listbox" aria-label="Resultados">
           {found.length > 0 && <div className="ea-pal__group">Recuerdos</div>}
           {items.map((it, i) => (
             <div key={it.id}>
               {i === found.length && <div className="ea-pal__group">Páginas</div>}
-              <button className="ea-pal__it" role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)} onClick={() => go(it)}>
-                {it.kind ? <span className={`ea-dot ea-dot--${it.kind}`} /> : <span className="ea-dot" />}
-                <span className="truncate">{it.label}</span>
-                <small>{it.hint}</small>
+              <button id={`pal-${it.id}`} className="ea-pal__it" role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)} onClick={() => go(it)}>
+                <span className="ea-pal__ic">{it.icon ? <it.icon /> : <span className={`ea-dot ea-dot--${it.kind}`} />}</span>
+                <span className="ea-pal__label">{it.label}</span>
+                {it.hint && <small>{it.hint}</small>}
+                <span className="ea-pal__go"><IcEnter size={14} /></span>
               </button>
             </div>
           ))}
-          {q.trim() && items.length === 0 && <p className="px-5 py-6 text-[14px] text-[var(--dim)]">Nada en tu memoria responde a eso.</p>}
+          {q.trim() && items.length === 0 && <p className="ea-pal__none">Nada en tu memoria responde a eso.</p>}
         </div>
-        <div className="ea-pal__foot"><span><Kbd keys="up" /> <Kbd keys="down" /> moverte</span><span><Kbd keys="enter" /> abrir</span><span><Kbd keys="esc" /> cerrar</span></div>
+        <div className="ea-pal__foot"><span><Kbd keys="up" /><Kbd keys="down" /> moverte</span><span><Kbd keys="enter" /> abrir</span></div>
       </div>
     </div>
   );
