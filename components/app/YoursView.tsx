@@ -1,4 +1,5 @@
 "use client";
+import "./v16-pages.css";
 import { useState } from "react";
 import { api } from "./api";
 import { PageHead, Panel, changed, useStats } from "./bits";
@@ -30,35 +31,46 @@ export default function YoursView({ name, email }: { name: string; email: string
     <>
       <PageHead title="Tu memoria" desc="Llévatela cuando quieras, en un archivo que entiende cualquier IA, o bórrala entera." />
 
-      <div className="ea-stack">
-        <Panel title="Cuenta" flush>
-          <div className="ea-set">
-            <div><h3>Perfil</h3><p>Con este correo entras a Estela.</p></div>
-            <div className="ea-set__acts"><Avatar name={name} size={32} /><span className="text-[13.5px]"><b className="block font-medium text-[var(--t1)]">{name}</b><span className="text-[var(--t3)]">{email}</span></span></div>
-          </div>
-          <div className="ea-set">
-            <div><h3>Lo que tienes</h3><p>Todo lo que tus IAs saben de ti.</p></div>
-            <div className="ea-set__acts ea-mono text-[13px] text-[var(--t2)]">{stats ? `${stats.memories} recuerdos · ${stats.sessions} sesiones · ${stats.keys} llaves · ${stats.corrected} corregidos` : "…"}</div>
-          </div>
-        </Panel>
+      <div className="ea-yx">
+        <div className="ea-yx__col">
+          <Panel title="Cuenta" flush>
+            <div className="ea-set">
+              <div><h3>Perfil</h3><p>Con este correo entras a Estela.</p></div>
+              <div className="ea-set__acts ea-yx__me"><Avatar name={name} size={32} /><span><b>{name}</b><span>{email}</span></span></div>
+            </div>
+            <dl className="ea-yx__figs" aria-label="Lo que tus IAs saben de ti">
+              {[
+                [stats?.memories, "recuerdo", "recuerdos"],
+                [stats?.sessions, "sesión", "sesiones"],
+                [stats?.keys, "llave", "llaves"],
+                [stats?.corrected, "corregido", "corregidos"],
+              ].map(([k, one, many]) => (
+                <div key={many as string}>
+                  <dt>{k === 1 ? one : many}</dt>
+                  <dd>{k ?? "…"}</dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
 
-        <Panel title="Exportar" flush>
-          <div className="ea-set">
-            <div><h3>Markdown</h3><p>Para leerla o pegarla en otra IA.</p></div>
-            <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={() => (location.href = "/api/v1/export?formato=md")}>Descargar .md</Button></div>
-          </div>
-          <div className="ea-set">
-            <div><h3>JSON</h3><p>Con todo el detalle: fuentes, fechas e historial.</p></div>
-            <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={() => (location.href = "/api/v1/export")}>Descargar .json</Button></div>
-          </div>
-        </Panel>
+          <Panel title="Exportar" flush>
+            <div className="ea-set">
+              <div><h3>Markdown</h3><p>Para leerla o pegarla en otra IA.</p></div>
+              <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={() => (location.href = "/api/v1/export?formato=md")}>Descargar .md</Button></div>
+            </div>
+            <div className="ea-set">
+              <div><h3>JSON</h3><p>Con todo el detalle: fuentes, fechas e historial.</p></div>
+              <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={() => (location.href = "/api/v1/export")}>Descargar .json</Button></div>
+            </div>
+          </Panel>
+        </div>
 
-        <Panel title="Zona de peligro" className="ea-panel--danger" flush>
+        <Panel title="Zona de peligro" className="ea-panel--danger ea-yx__danger" flush>
           <div className="ea-set">
             <div>
               <h3>Borrar toda mi memoria</h3>
               <p>Se van recuerdos, sesiones y actividad. Tu cuenta y tus llaves se quedan. No se puede deshacer.</p>
-              {done !== null && <p className="!text-[var(--t1)] mt-2">Listo. Borraste {done} recuerdos. Tu memoria está vacía.</p>}
+              {done !== null && <p className="ea-yx__done">Listo. Borraste {done} {done === 1 ? "recuerdo" : "recuerdos"}. Tu memoria está vacía.</p>}
               {err && <p className="ea-err mt-2">{err}</p>}
             </div>
             <div className="ea-set__acts">
