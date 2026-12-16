@@ -18,8 +18,8 @@
 .ea-nav a[aria-current="page"] i { background: var(--slate-hi); box-shadow: 0 0 12px var(--slate-hi); }
 @media (max-width: 860px) { .ea-nav a { height: 34px; padding: 0 10px; font-size: 13px; } .ea-nav a i { display: none; } }
 .ea-side__foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--dim); }
-.ea-side__foot button { text-align: left; color: var(--mute); }
-.ea-side__foot button:hover { color: var(--alabaster); }
+.ea-side__foot > button { text-align: left; color: var(--mute); }
+.ea-side__foot > button:hover { color: var(--alabaster); }
 
 .ea-main { min-width: 0; padding: clamp(28px, 4vw, 56px) clamp(20px, 4vw, 64px) 120px; max-width: 1240px; width: 100%; }
 .ea-h1 { font-family: var(--font-display), var(--sans); font-weight: 600; font-size: clamp(38px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.035em; }
@@ -260,3 +260,41 @@ a.ea-evrow:hover { background: rgba(255,255,255,.04); }
 @media (max-width: 760px) { .ea-yours { grid-template-columns: minmax(0, 1fr); } .ea-yours .md\:col-span-2 { grid-column: auto; } }
 .ea-danger { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(220,120,120,.16), 0 30px 60px -30px rgba(0,0,0,.8); }
 .ea-keyrow { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* affectUI: la marca de Estela en los tokens compartidos (solo modo oscuro, la app siempre es oscura) */
+.ea[data-theme="dark"] {
+  --aui-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --aui-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --aui-radius: 12px;
+  --aui-radius-sm: 8px;
+  --aui-radius-lg: 18px;
+  --aui-ink: #e5e4e2;
+  --aui-muted: #9c9da1;
+  --aui-placeholder: #66686d;
+  --aui-surface: rgba(20, 21, 23, 0.86);
+  --aui-subtle: rgba(255, 255, 255, 0.04);
+  --aui-overlay: #141517;
+  --aui-border: rgba(229, 228, 226, 0.09);
+  --aui-border-strong: rgba(229, 228, 226, 0.2);
+  --aui-primary: #e5e4e2;
+  --aui-on-primary: #0a0a0a;
+  --aui-focus: rgba(122, 150, 172, 0.9);
+  --aui-info: #8aa4b8;
+  --aui-blue: #7f9bb0;
+  --aui-success: #9fc4b0;
+  --aui-green: #8fbca3;
+  --aui-danger: #ff8a7a;
+  --aui-red: #ff6b5f;
+  --aui-shadow-card: inset 0 0 0 1px rgba(229, 228, 226, 0.08), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --aui-shadow-popover: 0 24px 60px -20px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(229, 228, 226, 0.1);
+  --aui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ea-evcall { margin: 8px 0; }
+.ea-evcall .ea-ev time { color: var(--dim); font-variant-numeric: tabular-nums; }
+.ea-evcall .ea-ev q { color: var(--ink, #e5e4e2); }
+.ea-evcall { position: relative; }
+.ea-evcall__link { display: inline-block; margin: 6px 0 0 12px; font-size: 12.5px; color: var(--dim); }
+.ea-evcall__link:hover { color: var(--alabaster); }
+.ea-side__foot .ui-pm { max-width: none; }
+.ea-side__foot .ea-me__dot { width: 100%; height: 100%; }
+.ea-search > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

@@ -1,4 +1,5 @@
 "use client";
+import { Dialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -98,14 +99,21 @@ export default function SessionDetail({ id }: { id: string }) {
           <div className="ea-glass mt-6 p-5">
             <div className="ea-h3 !text-[17px]">Borrar esta sesión</div>
             <p className="mt-2 text-[14px] text-[var(--mute)]">Puedes borrar solo la conversación, o también lo que Estela aprendió de ella.</p>
-            {sure ? (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button className="ea-btn" onClick={() => del(false)}>Solo la conversación</button>
-                <button className="ea-btn ea-btn--danger-on" onClick={() => del(true)}>Todo, con sus recuerdos</button>
-              </div>
-            ) : (
-              <button className="ea-btn ea-btn--quiet ea-btn--danger mt-3 !px-0" onClick={() => setSure(true)}>Borrar…</button>
-            )}
+            <button className="ea-btn ea-btn--quiet ea-btn--danger mt-3 !px-0" onClick={() => setSure(true)}>Borrar…</button>
+            <Dialog
+              open={sure}
+              onOpenChange={setSure}
+              title="¿Qué quieres borrar?"
+              description="La conversación sola deja los recuerdos donde están. Con sus recuerdos, tus IAs también dejan de recibirlos."
+              size="sm"
+              closeButton
+              footer={
+                <>
+                  <button className="ea-btn" onClick={() => del(false)}>Solo la conversación</button>
+                  <button className="ea-btn ea-btn--danger-on" onClick={() => del(true)}>Todo, con sus recuerdos</button>
+                </>
+              }
+            />
           </div>
         </aside>
       </div>

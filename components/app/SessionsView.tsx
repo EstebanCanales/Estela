@@ -7,6 +7,10 @@ import { Suspense, useEffect, useState } from "react";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
 import { Source, changed } from "./bits";
 import { EXAMPLES } from "./examples";
+import { TextArea } from "@/components/ui/text-area";
+import { ThinkingLoader } from "@/components/ui/thinking-loader";
+import { ChangeSummary } from "@/components/ui/change-summary";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type Sess = { id: string; title: string; source: string; createdAt: string; memoryIds: string[]; preview: string };
 type Result = {
@@ -24,6 +28,7 @@ function Inner() {
   const [title, setTitle] = useState("");
   const [source, setSource] = useState("Claude");
   const [busy, setBusy] = useState(false);
+  const [run, setRun] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState("");
   const [ex, setEx] = useState(0);
@@ -38,9 +43,12 @@ function Inner() {
     setSource(e.source);
     setEx(ex + 1);
   }
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (busy || text.trim().length < 10) return;
     setBusy(true);
+    setResult(null);
+    setRun((n) => n + 1);
     setErr("");
     try {
       setResult(await api<Result>("/api/v1/sessions", { method: "POST", json: { text, title, source } }));
@@ -76,7 +84,19 @@ function Inner() {
             {SOURCES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
-        <textarea className="ea-area" value={text} onChange={(e) => setText(e.target.value)} placeholder={"Usuario: Prefiero respuestas cortas…\nClaude: Entendido…"} required />
+        <TextArea
+          label="La conversación"
+          hint="Una línea por mensaje, con quién habla al inicio. Ctrl o ⌘ + Enter para guardar."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={"Usuario: Prefiero respuestas cortas…\nClaude: Entendido…"}
+          minRows={7}
+          maxRows={16}
+          expandable
+          expandedRows={28}
+          onSubmitShortcut={() => submit()}
+          required
+        />
         {err && <p className="ea-err">{err}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button" className="ea-btn ea-btn--quiet" onClick={example}>
@@ -88,8 +108,20 @@ function Inner() {
         </div>
       </form>
 
+      {run > 0 && (
+        <div className="mt-6">
+          <ThinkingLoader
+            key={run}
+            phases={["Leyendo la sesión", "Buscando lo que importa", "Comparando con lo que ya sabe"]}
+            interval={700}
+            done={!busy}
+            doneLabel={(t) => (err ? "No se pudo leer" : `Leída en ${t}s`)}
+          />
+        </div>
+      )}
+
       {result && (
-        <section className="mt-10">
+        <section className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="ea-h3">
               {(() => {
@@ -99,9 +131,24 @@ function Inner() {
                 return `De “${result.session.title}” Estela guardó ${n} ${n === 1 ? "recuerdo" : "recuerdos"}`;
               })()}
             </h2>
-            <span className="ea-kick">{result.extractedBy === "claude" ? "Leído con Claude" : "Leído con reglas locales"}</span>
           </div>
-          {result.memories.length === 0 && <p className="mt-4 text-[var(--dim)]">No encontró nada duradero en esa conversación.</p>}
+          {result.memories.length > 0 && (() => {
+            const c = (a: string) => result.memories.filter((m) => m.action === a).length;
+            const n = c("nuevo"), fix = c("corregido"), old = c("repetido");
+            return (
+              <ChangeSummary
+                className="mt-4"
+                title="Lo que cambió en tu memoria"
+                period={result.extractedBy === "claude" ? "Con Claude" : "Con reglas locales"}
+                changes={[
+                  { label: "Nuevos", change: n ? `${n} ${n === 1 ? "recuerdo" : "recuerdos"} que no tenía` : "Nada nuevo", tone: n ? "good" : "neutral" },
+                  { label: "Corregidos", change: fix ? `${fix} ${fix === 1 ? "recuerdo cambió" : "recuerdos cambiaron"}, el viejo queda en su historial` : "Nada cambió", tone: "neutral", direction: "up" },
+                  { label: "Ya lo sabía", change: old ? `${old} sin duplicar` : "Nada repetido", tone: "neutral" },
+                ]}
+              />
+            );
+          })()}
+          {result.memories.length === 0 && <EmptyState className="mt-4" title="Nada duradero en esa conversación" text="Estela solo guarda datos, preferencias, decisiones, proyectos y personas." />}
           <div className="mt-4">
             {result.memories.map((m) => (
               <Link key={m.id + m.action} href={`/app?m=${m.id}`} className="ea-mem">
@@ -125,7 +172,7 @@ function Inner() {
           <h2 className="ea-h3">Guardadas</h2>
           {sessions && sessions.length > 0 && <span className="ea-kick">{sessions.length} {sessions.length === 1 ? "conversación" : "conversaciones"}</span>}
         </div>
-        {sessions?.length === 0 && <p className="mt-4 text-[var(--dim)]">Aún no hay sesiones.</p>}
+        {sessions?.length === 0 && <EmptyState className="mt-5" title="Aún no hay sesiones" text="Pega una conversación arriba, o prueba con un ejemplo." />}
         <div className="ea-cards mt-5">
           {sessions?.map((s) => (
             <Link key={s.id} href={`/app/sesiones/${s.id}`} className="ea-card ea-glass">

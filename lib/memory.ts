@@ -204,6 +204,7 @@ export async function remember(userId: string, facts: Fact[], source: string, se
 export async function ingestSession(userId: string, input: { title?: string; source?: string; text: string }, via = "Web") {
   const text = input.text.trim().slice(0, 60000);
   const source = (input.source || "Manual").slice(0, 40);
+  const t0 = performance.now();
   const { facts, by } = await extract(text);
   return write((db) => {
     const s: Session = {
@@ -219,7 +220,7 @@ export async function ingestSession(userId: string, input: { title?: string; sou
     s.memoryIds = [...new Set(outcomes.map((o) => o.memory.id))];
     db.sessions.push(s);
     const fresh = outcomes.filter((o) => o.action !== "repetido").length;
-    log(db, { userId, type: "sesion", via, text: s.title, ref: s.id, n: fresh });
+    log(db, { userId, type: "sesion", via, text: s.title, ref: s.id, n: fresh, ms: Math.max(1, Math.round(performance.now() - t0)) });
     logOutcomes(db, userId, outcomes, via);
     return { session: s, by, outcomes };
   });
@@ -289,10 +290,11 @@ export function rank(memories: Memory[], query: string, limit = 8): Hit[] {
 /** Lo que recibiría tu IA. `peek` mira sin contar la consulta (para buscar desde la app). */
 export async function recall(userId: string, query: string, limit = 8, via = "Web", peek = false) {
   if (peek) return read((db) => rank(db.memories.filter((m) => m.userId === userId), query, limit));
+  const t0 = performance.now();
   return write((db) => {
     const hits = rank(db.memories.filter((m) => m.userId === userId), query, limit);
     for (const h of hits) h.memory.recalls++;
-    log(db, { userId, type: "consulta", via, text: cut(query, 120), n: hits.length });
+    log(db, { userId, type: "consulta", via, text: cut(query, 120), n: hits.length, hits: hits.slice(0, 6).map((h) => h.memory.id), ms: Math.max(1, Math.round(performance.now() - t0)) });
     return hits;
   });
 }

@@ -32,6 +32,10 @@ export type Event = {
   text: string;
   ref?: string;
   n?: number;
+  /** Consultas: los recuerdos que devolvió, en orden. */
+  hits?: string[];
+  /** Cuánto tardó, en ms. */
+  ms?: number;
 };
 type Db = { secret: string; users: User[]; keys: ApiKey[]; sessions: Session[]; memories: Memory[]; events: Event[] };
 

@@ -7,6 +7,9 @@ import Trail from "./Trail";
 import MemoryDrawer from "./MemoryDrawer";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
 import { Count, Source, changed, useStats } from "./bits";
+import { ToolCallCard } from "@/components/ui/tool-call-card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { LogoMark } from "@/components/landing/Logo";
 
 type Hit = { id: string; text: string; kind: Memory["kind"]; source: string; score: number };
 const KINDS = Object.keys(KIND_LABEL) as Memory["kind"][];
@@ -20,6 +23,7 @@ function Inner() {
   const [q, setQ] = useState("");
   const [asked, setAsked] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
+  const [call, setCall] = useState<{ q: string; at: number; ms?: number } | null>(null);
   const [kind, setKind] = useState<Memory["kind"] | "todo">("todo");
   const [adding, setAdding] = useState("");
   const [addKind, setAddKind] = useState<Memory["kind"]>("dato");
@@ -35,9 +39,12 @@ function Inner() {
     e?.preventDefault();
     if (!text.trim()) return setHits(null);
     setQ(text);
+    const at = Date.now();
+    setCall({ q: text, at });
     const r = await api<{ memories: Hit[] }>(`/api/v1/recall?q=${encodeURIComponent(text)}&limit=5`);
     setHits(r.memories);
     setAsked(text);
+    setCall({ q: text, at, ms: Math.max(1, Date.now() - at) });
     load();
     changed();
   }
@@ -54,7 +61,6 @@ function Inner() {
   const shown = (memories || []).filter((m) => kind === "todo" || m.kind === kind);
   const top = hits?.[0]?.score || 1;
   const open = memories?.find((m) => m.id === openId) || null;
-  const context = hits?.length ? hits.map((h) => `- ${h.text} (${h.kind}, id ${h.id})`).join("\n") : "No hay nada en la memoria sobre eso.";
 
   return (
     <>
@@ -122,7 +128,21 @@ function Inner() {
                 </div>
                 <div>
                   <div className="ea-kick mb-3">Así le llega a tu IA</div>
-                  <pre className="ea-term"><span className="ea-term__q">recall(&quot;{asked}&quot;)</span>{"\n"}{context}</pre>
+                  {call && (
+                    <ToolCallCard
+                      key={call.at}
+                      name="recall"
+                      icon={<LogoMark size={16} />}
+                      status={call.ms ? "success" : "running"}
+                      startedAt={call.at}
+                      duration={call.ms}
+                      summary={hits?.length ? `Devolvió ${hits.length} ${hits.length === 1 ? "recuerdo" : "recuerdos"} sobre “${asked}”` : `Nada sobre “${asked}” todavía`}
+                      args={{ query: asked, limit: 5 }}
+                      result={hits?.length ? hits.map((h) => ({ id: h.id, kind: h.kind, text: h.text })) : "No hay nada en la memoria sobre eso."}
+                      defaultOpen
+                      maxCodeHeight={320}
+                    />
+                  )}
                 </div>
               </div>
             )}
@@ -131,13 +151,16 @@ function Inner() {
           <section className="mt-16">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="ea-h3">Todo lo que sabe</h2>
-              <div className="flex flex-wrap gap-2">
-                <button className="ea-chip" aria-pressed={kind === "todo"} onClick={() => setKind("todo")}>Todo <em>{memories.length}</em></button>
-                {KINDS.map((k) => {
-                  const n = memories.filter((m) => m.kind === k).length;
-                  return n ? <button key={k} className="ea-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{KIND_LABEL[k]} <em>{n}</em></button> : null;
-                })}
-              </div>
+              <SegmentedControl
+                aria-label="Tipo de recuerdo"
+                size="sm"
+                value={kind}
+                onChange={(v) => setKind(v)}
+                options={[
+                  { value: "todo" as const, label: "Todo", count: memories.length },
+                  ...KINDS.filter((k) => memories.some((m) => m.kind === k)).map((k) => ({ value: k, label: KIND_LABEL[k], count: memories.filter((m) => m.kind === k).length })),
+                ]}
+              />
             </div>
 
             <div className="ea-glass ea-list mt-6">

@@ -12,7 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await currentUser();
   if (!user) redirect("/entrar");
   return (
-    <main className="gx ea">
+    <main className="gx ea" data-theme="dark">
       <div className="gx-grain" aria-hidden="true" />
       <div className="ea-shell">
         <Side name={user.name} email={user.email} />

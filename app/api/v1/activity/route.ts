@@ -5,7 +5,14 @@ import { json, withUser } from "@/lib/http";
 export async function GET(req: Request) {
   return withUser(async (u) => {
     const limit = Math.min(Math.max(Number(new URL(req.url).searchParams.get("limit")) || 80, 1), 400);
-    const events = await read((db) => db.events.filter((e) => e.userId === u.id).slice(-limit).reverse().map((e) => ({ id: e.id, at: e.at, type: e.type, via: e.via, text: e.text, ref: e.ref, n: e.n })));
+    const events = await read((db) => {
+      const mine = new Map(db.memories.filter((m) => m.userId === u.id).map((m) => [m.id, m]));
+      return db.events.filter((e) => e.userId === u.id).slice(-limit).reverse().map((e) => ({
+        id: e.id, at: e.at, type: e.type, via: e.via, text: e.text, ref: e.ref, n: e.n, ms: e.ms,
+        // Lo que devolvió una consulta, tal como sigue hoy (lo que ya se olvidó no sale).
+        hits: e.hits?.map((h) => mine.get(h)).filter(Boolean).map((m) => ({ id: m!.id, text: m!.text, kind: m!.kind })),
+      }));
+    });
     const days = await read((db) => {
       // Cuántas cosas pasaron por día, los últimos 35 días.
       const out: Record<string, number> = {};

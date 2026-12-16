@@ -1,4 +1,5 @@
 "use client";
+import { Kbd } from "@/components/ui/kbd";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, KIND_LABEL, type Memory } from "./api";
@@ -96,7 +97,7 @@ export default function Palette() {
           ))}
           {q.trim() && items.length === 0 && <p className="px-5 py-6 text-[14px] text-[var(--dim)]">Nada en tu memoria responde a eso.</p>}
         </div>
-        <div className="ea-pal__foot"><span>↑↓ moverte</span><span>Enter abrir</span><span>Esc cerrar</span></div>
+        <div className="ea-pal__foot"><span><Kbd keys="up" /> <Kbd keys="down" /> moverte</span><span><Kbd keys="enter" /> abrir</span><span><Kbd keys="esc" /> cerrar</span></div>
       </div>
     </div>
   );

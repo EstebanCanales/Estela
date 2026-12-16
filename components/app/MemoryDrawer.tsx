@@ -1,4 +1,5 @@
 "use client";
+import { AlertDialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ago, KIND_LABEL, type Memory } from "./api";
@@ -26,7 +27,6 @@ export default function MemoryDrawer({ memory, onClose, onChange }: { memory: Me
 
 function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChange: () => void }) {
   const [edit, setEdit] = useState<string | null>(null);
-  const [sure, setSure] = useState(false);
   const memory = m;
 
   async function save() {
@@ -89,11 +89,15 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
                   <button className="ea-btn ea-btn--quiet" onClick={() => setEdit(null)}>Cancelar</button>
                 </>
               )}
-              {sure ? (
-                <button className="ea-btn ea-btn--danger-on" onClick={del}>Sí, olvidarlo</button>
-              ) : (
-                <button className="ea-btn ea-btn--quiet ea-btn--danger" onClick={() => setSure(true)}>Olvidar</button>
-              )}
+              <AlertDialog
+                trigger={<button className="ea-btn ea-btn--quiet ea-btn--danger">Olvidar</button>}
+                title="¿Olvidar este recuerdo?"
+                description="Tus IAs dejan de recibirlo desde ya. Su historial se borra con él y no se puede deshacer."
+                confirmLabel="Olvidar recuerdo"
+                cancelLabel="Dejarlo"
+                danger
+                onConfirm={del}
+              />
             </div>
           </>
   );

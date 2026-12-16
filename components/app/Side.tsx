@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Kbd } from "@/components/ui/kbd";
+import { ProfileMenu, SettingsIcon, LogoutIcon } from "@/components/ui/profile-menu";
 import { Wordmark } from "@/components/landing/Logo";
 import { useStats } from "./bits";
 
@@ -28,8 +30,8 @@ export default function Side({ name, email }: { name: string; email: string }) {
         <Wordmark />
       </Link>
       <button className="ea-search" onClick={() => window.dispatchEvent(new Event("estela:buscar"))}>
-        <span>Buscar en tu memoria</span>
-        <kbd>⌘K</kbd>
+        <span>Buscar</span>
+        <Kbd keys={["mod", "K"]} />
       </button>
       <nav className="ea-nav" aria-label="App">
         {NAV.map((n) => (
@@ -41,14 +43,15 @@ export default function Side({ name, email }: { name: string; email: string }) {
         ))}
       </nav>
       <div className="ea-side__foot">
-        <div className="ea-me">
-          <span className="ea-me__dot">{name.charAt(0).toUpperCase()}</span>
-          <div className="min-w-0">
-            <div className="text-[var(--alabaster)]">{name}</div>
-            <div className="truncate">{email}</div>
-          </div>
-        </div>
-        <button onClick={out}>Cerrar sesión</button>
+        <ProfileMenu
+          name={name}
+          email={email}
+          avatar={<span className="ea-me__dot">{name.charAt(0).toUpperCase()}</span>}
+          items={[
+            { id: "tuya", label: "Tu memoria", icon: <SettingsIcon />, onSelect: () => router.push("/app/tu-memoria") },
+            { id: "salir", label: "Cerrar sesión", icon: <LogoutIcon />, onSelect: out },
+          ]}
+        />
       </div>
     </aside>
   );

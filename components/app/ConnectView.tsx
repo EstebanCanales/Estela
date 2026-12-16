@@ -4,26 +4,12 @@ import Illo from "@/components/landing/Illo";
 import { useEffect, useState } from "react";
 import { api, ago } from "./api";
 import { Source, changed } from "./bits";
+import { CodeBlock } from "@/components/ui/code-block";
 
 type Key = { id: string; name: string; prefix: string; createdAt: string; lastUsedAt?: string };
 
-function Code({ children }: { children: string }) {
-  const [ok, setOk] = useState(false);
-  return (
-    <div className="ea-code">
-      <button
-        className="ea-btn ea-btn--quiet"
-        onClick={() => {
-          navigator.clipboard?.writeText(children);
-          setOk(true);
-          setTimeout(() => setOk(false), 1400);
-        }}
-      >
-        {ok ? "Copiado" : "Copiar"}
-      </button>
-      {children}
-    </div>
-  );
+function Code({ children, language, filename }: { children: string; language: string; filename?: string }) {
+  return <CodeBlock className="mt-4" code={children} language={language} filename={filename} wrap />;
 }
 
 export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: string }) {
@@ -102,17 +88,17 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
         <p className="mt-2 text-[15px] text-[var(--mute)]">
           Pega esto en <span className="text-[var(--alabaster)]">claude_desktop_config.json</span> o en <span className="text-[var(--alabaster)]">.cursor/mcp.json</span> y reinicia la app. Tu IA tendrá cuatro herramientas: recordar, guardar, guardar sesión y olvidar.
         </p>
-        <Code>{mcp}</Code>
+        <Code language="json" filename="claude_desktop_config.json">{mcp}</Code>
       </section>
 
       <section className="ea-glass mt-6 p-5 sm:p-7">
         <h2 className="ea-h3">3. Tu propio agente (API)</h2>
         <p className="mt-2 text-[15px] text-[var(--mute)]">Guarda una sesión al terminar y pregunta antes de responder.</p>
-        <Code>{`curl -X POST ${base}/api/v1/sessions \\
+        <Code language="bash" filename="Guardar una sesión">{`curl -X POST ${base}/api/v1/sessions \\
   -H "Authorization: Bearer ${key}" \\
   -H "Content-Type: application/json" \\
   -d '{"source":"Mi agente","text":"Usuario: Prefiero respuestas cortas"}'`}</Code>
-        <Code>{`curl "${base}/api/v1/recall?q=como+le+gustan+las+respuestas" \\
+        <Code language="bash" filename="Preguntarle a tu memoria">{`curl "${base}/api/v1/recall?q=como+le+gustan+las+respuestas" \\
   -H "Authorization: Bearer ${key}"`}</Code>
       </section>
     </>

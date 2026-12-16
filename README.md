@@ -77,9 +77,12 @@ curl "http://localhost:3000/api/v1/recall?q=que+base+de+datos+usa" \
 app/               landing, /entrar, /empezar, /app (memoria, sesiones, conectar) y la API
 components/landing la landing: video con filtro de puntos, escenas isométricas, vidrio
 components/app     el producto por dentro
+components/ui      componentes de affectUI, copiados tal cual (licencia MIT en AFFECTUI-LICENSE)
 lib/               store (archivo JSON), auth (scrypt + cookie firmada), memory (el núcleo)
 scripts/           mcp.mjs y seed.mjs
 ```
+
+La app usa componentes de [affectUI](https://github.com/flohoeller/affectui): cada consulta de una IA se ve como una llamada a herramienta con lo que pidió y lo que recibió, guardar una sesión muestra en qué paso va y cerrar con un resumen de lo que cambió, y los borrados piden confirmación en un diálogo. No se editan; el tema oscuro y los colores de Estela se ponen con las variables `--aui-*` en `components/app/app.css`.
 
 ## Variables
 

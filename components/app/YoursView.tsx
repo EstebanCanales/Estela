@@ -3,6 +3,7 @@ import Illo from "@/components/landing/Illo";
 import { useState } from "react";
 import { api } from "./api";
 import { changed, useStats } from "./bits";
+import { AlertDialog } from "@/components/ui/dialog";
 
 export default function YoursView({ name, email }: { name: string; email: string }) {
   const stats = useStats();
@@ -11,6 +12,7 @@ export default function YoursView({ name, email }: { name: string; email: string
   const [err, setErr] = useState("");
 
   async function wipe() {
+    if (typed !== "BORRAR") throw new Error("Escribe BORRAR");
     setErr("");
     try {
       const r = await api<{ deleted: number }>("/api/v1/memories", { method: "DELETE", json: { confirm: typed } });
@@ -63,9 +65,22 @@ export default function YoursView({ name, email }: { name: string; email: string
           {done !== null ? (
             <p className="mt-5 text-[15px]">Listo. Borraste {done} recuerdos. Tu memoria está vacía.</p>
           ) : (
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <input className="ea-input sm:!w-72" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Escribe BORRAR para confirmar" aria-label="Confirmación" />
-              <button className="ea-btn ea-btn--danger-on" disabled={typed !== "BORRAR"} onClick={wipe}>Borrar toda mi memoria</button>
+            <div className="mt-5">
+              <AlertDialog
+                trigger={<button className="ea-btn ea-btn--danger-on">Borrar toda mi memoria</button>}
+                title="¿Borrar toda tu memoria?"
+                description={`Se van ${stats?.memories ?? 0} recuerdos, ${stats?.sessions ?? 0} sesiones y toda la actividad. No se puede deshacer.`}
+                confirmLabel="Borrar todo"
+                cancelLabel="Dejarla"
+                danger
+                onConfirm={wipe}
+                onCancel={() => setTyped("")}
+              >
+                <label className="mt-1 block text-[13px] text-[var(--mute)]">
+                  Escribe BORRAR para confirmar
+                  <input className="ea-input mt-2" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" aria-label="Escribe BORRAR para confirmar" />
+                </label>
+              </AlertDialog>
             </div>
           )}
           {err && <p className="ea-err mt-3">{err}</p>}
