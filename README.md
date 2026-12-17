@@ -61,8 +61,8 @@
 Necesitas Node 20 o más nuevo.
 
 ```bash
-git clone https://github.com/EstebanCanales/GenioApp.git estela
-cd estela
+git clone https://github.com/EstebanCanales/Estela.git
+cd Estela
 npm install
 npm run dev
 ```
