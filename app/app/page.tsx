@@ -1,15 +1,11 @@
 import { redirect } from "next/navigation";
-import { PageHead } from "@/components/app/bits";
+import FlowView from "@/components/app/flow/FlowView";
+
 export const metadata = { title: "Flujo · Estela" };
 
-// El lienzo de Flujo lo arma otra rama; aquí solo queda su lugar. Los enlaces viejos a un recuerdo
-// (/app?m=…) siguen abriéndolo, ahora en Memoria.
+// Inicio de la app: el flujo de nodos. Los enlaces viejos a un recuerdo (/app?m=…) abren Memoria.
 export default async function Page({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;
   if (m) redirect(`/app/memoria?m=${encodeURIComponent(m)}`);
-  return (
-    <div className="ea-page">
-      <PageHead title="Flujo" />
-    </div>
-  );
+  return <FlowView />;
 }

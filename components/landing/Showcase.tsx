@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 
 const SHOTS = [
+  { id: "flujo", t: "Flujo", d: "De cada IA a cada recuerdo, y quién lo volvió a preguntar." },
   { id: "memoria", t: "Memoria", d: "Todo lo que tus IAs saben de ti, con su origen y su fecha." },
-  { id: "grafo", t: "Grafo", d: "De qué IA y de qué sesión vino cada recuerdo, y cuáles comparten tema." },
   { id: "sesiones", t: "Sesiones", d: "Pegas una conversación y Estela marca lo que se quedó." },
   { id: "actividad", t: "Actividad", d: "Qué IA preguntó qué, y cuándo. Cada una con su llave." },
 ];
@@ -35,7 +35,7 @@ export default function Showcase() {
       <div className="gx-show__screen">
         {SHOTS.map((s, k) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={s.id} src={`producto/${s.id}.webp`} alt={`Estela, pantalla de ${s.t}`} width={1920} height={1200} loading="lazy" className={k === i ? "is-on" : ""} />
+          <img key={s.id} src={`producto/${s.id}.webp`} alt={`Estela, pantalla de ${s.t}`} width={2880} height={1800} loading="lazy" className={k === i ? "is-on" : ""} />
         ))}
       </div>
       <p className="gx-show__cap">{SHOTS[i].d}</p>

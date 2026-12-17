@@ -1,7 +1,5 @@
-import FlowView from "@/components/app/flow/FlowView";
-
-export const metadata = { title: "Flujo · Estela" };
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <FlowView />;
+  redirect("/app");
 }

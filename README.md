@@ -27,9 +27,9 @@
 
 ### Qué hace
 
+**Flujo** · el inicio de la app: un lienzo de nodos que va de cada IA a sus sesiones, a los recuerdos que dejaron y a quién los volvió a preguntar.<br />
 **Sesiones** · pegas una conversación y Estela saca de ella datos, preferencias, decisiones, proyectos y personas.<br />
 **Memoria** · cada recuerdo con su origen, su historial y cuántas veces lo usaron.<br />
-**Grafo** · toda tu memoria como un diagrama: de qué IA y de qué sesión vino cada recuerdo, y cuáles comparten tema.<br />
 **Actividad** · qué IA preguntó qué y cuándo.<br />
 **Conectar** · una llave por IA, por MCP o por API.<br />
 **Tu memoria** · descárgala en Markdown o JSON, o bórrala entera.
@@ -48,7 +48,7 @@
 
 <br />
 
-![Grafo](docs/grafo.webp)
+![Flujo](docs/flujo.webp)
 
 <br />
 
@@ -127,7 +127,7 @@ curl "http://localhost:3000/api/v1/recall?q=que+base+de+datos+usa" \
 ```
 app/                 landing, /entrar, /empezar, /app y la API en /api/v1
 components/landing/  la landing: video con filtro de puntos e ilustraciones
-components/app/      el producto, con el grafo en GraphCanvas.tsx
+components/app/      el producto, con el lienzo de nodos en flow/
 components/ui/       componentes de affectUI
 lib/                 store (JSON), auth (scrypt y cookie firmada), memory (el núcleo)
 scripts/             mcp.mjs (servidor MCP) y seed.mjs (datos de ejemplo)

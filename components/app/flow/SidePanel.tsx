@@ -38,7 +38,7 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
 
 function Go({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="ef-btn ef-btn--primary" prefetch={false}>
+    <Link href={href} className="ef-btn ef-btn--primary">
       {children}
       <IcArrowRight size={14} />
     </Link>
@@ -55,7 +55,7 @@ function Mems({ ids, m, title }: { ids: string[]; m: Model; title: string }) {
       <ul className="ef-list">
         {list.map((x) => (
           <li key={x.id}>
-            <Link href={memHref(x.id)} prefetch={false}>
+            <Link href={memHref(x.id)}>
               <span className="ef-list__t">{x.text}</span>
               <span className="ef-list__m">{KIND_LABEL[x.kind]} · {day(x.updatedAt)}</span>
             </Link>
