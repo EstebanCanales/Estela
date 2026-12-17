@@ -39,7 +39,11 @@ export type Event = {
 };
 type Db = { secret: string; users: User[]; keys: ApiKey[]; sessions: Session[]; memories: Memory[]; events: Event[] };
 
-const FILE = process.env.ESTELA_DATA || path.join(process.cwd(), "data", "estela.json");
+// En Vercel el disco es de solo lectura salvo /tmp, y no dura: cada instancia
+// arranca con la demo (lib/demo-data.json) y lo que cambies ahí se pierde.
+const ON_VERCEL = !!process.env.VERCEL;
+const FILE =
+  process.env.ESTELA_DATA || (ON_VERCEL ? "/tmp/estela.json" : path.join(process.cwd(), "data", "estela.json"));
 let cache: Db | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -50,7 +54,10 @@ async function load(): Promise<Db> {
     cache.events ||= [];
   } catch (e: any) {
     if (e?.code !== "ENOENT") throw e;
-    cache = { secret: crypto.randomBytes(32).toString("hex"), users: [], keys: [], sessions: [], memories: [], events: [] };
+    const fresh = { secret: crypto.randomBytes(32).toString("hex"), users: [], keys: [], sessions: [], memories: [], events: [] };
+    cache = ON_VERCEL || process.env.ESTELA_DEMO_SEED === "1"
+      ? { ...fresh, ...((await import("./demo-data.json")).default as unknown as Omit<Db, "secret">) }
+      : fresh;
     await save(cache);
   }
   return cache;
