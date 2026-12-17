@@ -51,7 +51,7 @@ export default function ActivityView() {
   const [via, setVia] = useState<string | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    api<{ events: Ev[]; days: Record<string, number> }>("/api/v1/activity?limit=300")
+    api<{ events: Ev[]; days: Record<string, number> }>(`/api/v1/activity?limit=300&tz=${new Date().getTimezoneOffset()}`)
       .then((r) => setData({ ...r, now: Date.now() }))
       .catch((e) => setErr(errMsg(e)));
   }, []);

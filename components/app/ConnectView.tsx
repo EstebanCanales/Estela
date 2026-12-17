@@ -147,6 +147,7 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
             <div className="ea-cx__body ea-scroll">
               <p className="ea-cx__how">Pégalo en <code>claude_desktop_config.json</code> o en <code>.cursor/mcp.json</code> y reinicia la app.{!fresh && " Crea una llave y aparece aquí sola."}</p>
               <Code language="json" filename="claude_desktop_config.json">{mcp}</Code>
+              <p className="ea-cx__how">Cambia <code>./scripts/mcp.mjs</code> por la ruta completa a donde guardaste ese archivo en tu compu.</p>
             </div>
           ) : (
             <div className="ea-cx__body ea-scroll">
