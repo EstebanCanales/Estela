@@ -3,7 +3,6 @@ import { LOGOS } from "@/components/landing/logos";
 import { LogoMark } from "@/components/landing/Logo";
 import { useEffect, useState } from "react";
 import { api, KIND_LABEL, type Memory } from "./api";
-import { Badge } from "@/components/ui/badge";
 
 /** De qué IA viene algo, con su logo cuando lo tenemos. */
 export function Source({ name, size = 28 }: { name: string; size?: number }) {
@@ -61,36 +60,19 @@ export function Count({ to }: { to: number }) {
   return <>{n}</>;
 }
 
-/** El tipo de un recuerdo, como etiqueta gris (el color queda para los estados). */
+/** El tipo de un recuerdo: un punto de color y su nombre, sin caja. */
 export function KindBadge({ kind }: { kind: Memory["kind"] }) {
-  return <Badge dot>{KIND_LABEL[kind]}</Badge>;
+  return <span className="ea-kind"><i className={`ea-dot ea-dot--${kind}`} aria-hidden="true" />{KIND_LABEL[kind]}</span>;
 }
 
-export function PageHead({ title, desc, actions }: { title: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode }) {
+export function PageHead({ title, desc, actions, className = "" }: { title: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   return (
-    <div className="ea-ph">
+    <div className={`ea-ph ${className}`.trim()}>
       <div className="min-w-0">
         <h1>{title}</h1>
         {desc && <p>{desc}</p>}
       </div>
       {actions && <div className="ea-ph__acts">{actions}</div>}
     </div>
-  );
-}
-
-export function Panel({ title, desc, actions, children, className = "", flush, bodyClass = "" }: { title?: React.ReactNode; desc?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean; bodyClass?: string }) {
-  return (
-    <section className={`ea-panel ${className}`}>
-      {(title || actions) && (
-        <div className="ea-panel__head">
-          <div className="min-w-0">
-            {title && <h2>{title}</h2>}
-            {desc && <p>{desc}</p>}
-          </div>
-          {actions && <div className="ea-panel__acts">{actions}</div>}
-        </div>
-      )}
-      <div className={`${flush ? "ea-panel__flush" : "ea-panel__body"} ${bodyClass}`.trim()}>{children}</div>
-    </section>
   );
 }

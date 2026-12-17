@@ -3,12 +3,13 @@ import { Kbd } from "@/components/ui/kbd";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, KIND_LABEL, type Memory } from "./api";
-import { IcActivity, IcConnect, IcEnter, IcMemory, IcSearch, IcSessions, IcShield } from "./icons";
+import { IcActivity, IcConnect, IcEnter, IcFlow, IcMemory, IcSearch, IcSessions, IcShield } from "./icons";
 
 type Item = { id: string; label: string; hint: string; go: string; kind?: Memory["kind"]; icon?: (p: { size?: number }) => React.ReactNode };
 const PAGES: Item[] = [
-  { id: "p1", label: "Memoria", hint: "", go: "/app", icon: IcMemory },
-  { id: "p2", label: "Guardar una sesión", hint: "", go: "/app/sesiones", icon: IcSessions },
+  { id: "p0", label: "Flujo", hint: "", go: "/app", icon: IcFlow },
+  { id: "p1", label: "Memoria", hint: "", go: "/app/memoria", icon: IcMemory },
+  { id: "p2", label: "Guardar una sesión", hint: "", go: "/app/sesiones?nueva=1", icon: IcSessions },
   { id: "p3", label: "Actividad", hint: "", go: "/app/actividad", icon: IcActivity },
   { id: "p4", label: "Conectar una IA", hint: "", go: "/app/conectar", icon: IcConnect },
   { id: "p5", label: "Exportar o borrar tu memoria", hint: "", go: "/app/tu-memoria", icon: IcShield },
@@ -53,7 +54,7 @@ export default function Palette() {
     if (!q.trim()) return;
     const t = setTimeout(async () => {
       const r = await api<{ memories: { id: string; text: string; kind: Memory["kind"] }[] }>(`/api/v1/recall?peek=1&limit=6&q=${encodeURIComponent(q)}`).catch(() => ({ memories: [] }));
-      setHits(r.memories.map((m) => ({ id: m.id, label: m.text, hint: KIND_LABEL[m.kind], kind: m.kind, go: `/app?m=${m.id}` })));
+      setHits(r.memories.map((m) => ({ id: m.id, label: m.text, hint: KIND_LABEL[m.kind], kind: m.kind, go: `/app/memoria?m=${m.id}` })));
       setSel(0);
     }, 160);
     return () => clearTimeout(t);

@@ -1,5 +1,6 @@
-import GraphView from "@/components/app/GraphView";
-export const metadata = { title: "Grafo · Estela" };
+import { redirect } from "next/navigation";
+
+// El grafo se fue: Flujo, en /app, ocupa su lugar.
 export default function Page() {
-  return <GraphView />;
+  redirect("/app");
 }

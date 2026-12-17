@@ -1,5 +1,4 @@
 "use client";
-import "./v16-sessions.css";
 import { Dialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,16 +68,12 @@ export default function SessionDetail({ id }: { id: string }) {
     }
   }
 
-  if (err) return <p className="ea-err">{err} <Link href="/app/sesiones" className="ea-link">Volver</Link></p>;
+  if (err) return <div className="ea-page"><p className="ea-err ea-err--bar" role="alert">{err} <Link href="/app/sesiones" className="ea-link">Volver</Link></p></div>;
   if (!d)
     return (
-      <Loading label="Cargando la sesión" className="sd-loading ea-fill">
-        <Skeleton width={280} height={22} />
-        <Skeleton width={220} height={12} style={{ marginTop: 10 }} />
-        <div className="sd-loading__cols">
-          <Skeleton height="100%" radius={10} />
-          <Skeleton height="100%" radius={10} />
-        </div>
+      <Loading label="Cargando la sesión" className="ea-page sd-loading">
+        <Skeleton width={280} height={20} radius={4} />
+        <Skeleton width={220} height={12} radius={4} style={{ marginTop: 10 }} />
       </Loading>
     );
   const s = d.session;
@@ -86,7 +81,7 @@ export default function SessionDetail({ id }: { id: string }) {
   const kept = lines.filter((l) => l.mem).length;
 
   return (
-    <>
+    <div className="ea-page">
       <PageHead
         title={s.title}
         desc={
@@ -101,13 +96,13 @@ export default function SessionDetail({ id }: { id: string }) {
         }
         actions={
           <>
-            <Button variant="ghost" size="sm" className="sd-del" icon={<IcTrash size={14} />} onClick={() => setSure(true)}>Borrar…</Button>
             <Button variant="secondary" size="sm" icon={<IcArrowLeft size={14} />} onClick={() => router.push("/app/sesiones")}>Volver</Button>
+            <Button variant="ghost" size="sm" className="ea-danger-btn" icon={<IcTrash size={14} />} onClick={() => setSure(true)}>Borrar…</Button>
           </>
         }
       />
 
-      <div className="sd ea-fill">
+      <div className="sd">
         <section className="sd-col sd-chat" aria-label="Conversación">
           <header className="sd-col__head">
             <h2>Conversación</h2>
@@ -128,7 +123,7 @@ export default function SessionDetail({ id }: { id: string }) {
                 )}
                 <p>{l.text}</p>
                 {l.mem && (
-                  <Link href={`/app?m=${l.mem.id}`} className="sd-kept">
+                  <Link href={`/app/memoria?m=${l.mem.id}`} className="sd-kept">
                     <i className="sd-pip" aria-hidden="true" />Guardado como {KIND_LABEL[l.mem.kind].toLowerCase()}
                   </Link>
                 )}
@@ -145,10 +140,10 @@ export default function SessionDetail({ id }: { id: string }) {
           <ul className="sd-mems ea-scroll">
             {d.memories.map((m) => (
               <li key={m.id} className={`${used.has(m.id) ? "" : "is-quiet"}${m.id === hot ? " is-hot" : ""}`} onMouseEnter={() => setHot(m.id)} onMouseLeave={() => setHot(null)}>
-                <Link href={`/app?m=${m.id}`} className="sd-mem">
+                <Link href={`/app/memoria?m=${m.id}`} className="sd-mem">
                   <span className="sd-mem__text">{m.text}</span>
                   <span className="sd-mem__meta">
-                    <span className="sd-kind"><i className={`ea-dot ea-dot--${m.kind}`} />{KIND_LABEL[m.kind]}</span>
+                    <span className="ea-kind"><i className={`ea-dot ea-dot--${m.kind}`} />{KIND_LABEL[m.kind]}</span>
                     <span>{m.history.length ? `Corregido ${ago(m.updatedAt)}` : `Guardado ${ago(m.createdAt)}`}</span>
                     {!!m.recalls && <span>usado {m.recalls} {m.recalls === 1 ? "vez" : "veces"}</span>}
                   </span>
@@ -167,15 +162,16 @@ export default function SessionDetail({ id }: { id: string }) {
         description="La conversación sola deja los recuerdos donde están. Con sus recuerdos, tus IAs también dejan de recibirlos."
         size="sm"
         closeButton
+        closeLabel="Cerrar"
         footer={
           <>
-            <Button variant="secondary" onClick={() => del(false)} loading={deleting === "sola"} disabled={!!deleting && deleting !== "sola"}>Solo la conversación</Button>
-            <Button variant="destructive" onClick={() => del(true)} loading={deleting === "todo"} disabled={!!deleting && deleting !== "todo"}>Todo, con sus recuerdos</Button>
+            <Button variant="secondary" size="sm" onClick={() => del(false)} loading={deleting === "sola"} disabled={!!deleting && deleting !== "sola"}>Solo la conversación</Button>
+            <Button variant="destructive" size="sm" onClick={() => del(true)} loading={deleting === "todo"} disabled={!!deleting && deleting !== "todo"}>Todo, con sus recuerdos</Button>
           </>
         }
       >
         {delErr && <p className="ea-err" role="alert">{delErr}</p>}
       </Dialog>
-    </>
+    </div>
   );
 }

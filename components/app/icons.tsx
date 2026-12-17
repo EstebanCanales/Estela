@@ -1,4 +1,4 @@
-// Íconos de línea de 16px: trazo de 1.35, puntas redondas, sin rellenos, geometría simple.
+// Íconos de línea de 16px: trazo de 1.5, puntas redondas, sin rellenos, geometría simple.
 // Todos comparten la misma caja (16×16) y un margen óptico de unos 2px.
 type P = { size?: number; className?: string };
 const I = ({ size = 16, className, children }: P & { children: React.ReactNode }) => (
@@ -8,7 +8,7 @@ const I = ({ size = 16, className, children }: P & { children: React.ReactNode }
     height={size}
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.35"
+    strokeWidth="1.5"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -43,3 +43,9 @@ export const IcTrash = (p: P) => <I {...p}><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.
 export const IcClock = (p: P) => <I {...p}><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3l2 1.25" /></I>;
 export const IcUser = (p: P) => <I {...p}><circle cx="8" cy="5.75" r="2.5" /><path d="M3.5 13c.6-2.1 2.4-3.25 4.5-3.25s3.9 1.15 4.5 3.25" /></I>;
 export const IcChevron = (p: P) => <I {...p}><path d="m6 4 4 4-4 4" /></I>;
+/** Flujo: dos nodos unidos por una línea. */
+export const IcFlow = (p: P) => <I {...p}><rect x="2.5" y="2.75" width="4.5" height="3.5" rx="1" /><rect x="9" y="9.75" width="4.5" height="3.5" rx="1" /><path d="M7 4.5h1.75a1.5 1.5 0 0 1 1.5 1.5v3.75" /></I>;
+/** Filtro: un embudo. */
+export const IcFilter = (p: P) => <I {...p}><path d="M2.75 3.5h10.5L9.25 8.5v4l-2.5 1.25V8.5Z" /></I>;
+/** Descargar: una flecha hacia una bandeja. */
+export const IcDownload = (p: P) => <I {...p}><path d="M8 2.75v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10" /></I>;

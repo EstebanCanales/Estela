@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import "@/components/landing/landing.css";
-import "@/components/app/app.css";
+import "@/components/app/estela.css";
 import { currentUser } from "@/lib/auth";
 import AuthForm from "@/components/app/AuthForm";
 

@@ -1,9 +1,8 @@
 "use client";
-import "./v16-pages.css";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { api, errMsg, plural, KIND_LABEL, type Memory } from "./api";
-import { PageHead, Panel, changed, useStats } from "./bits";
+import { PageHead, changed, useStats } from "./bits";
+import { IcDownload } from "./icons";
 import { AlertDialog } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,6 @@ import { TextField } from "@/components/ui/text-field";
 
 export default function YoursView({ name, email }: { name: string; email: string }) {
   const stats = useStats();
-  const router = useRouter();
   const [typed, setTyped] = useState("");
   const [done, setDone] = useState<number | null>(null);
   const [err, setErr] = useState("");
@@ -31,10 +29,13 @@ export default function YoursView({ name, email }: { name: string; email: string
     }
   }
 
+  const [leaving, setLeaving] = useState(false);
   async function out() {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    router.replace("/");
-    router.refresh();
+    if (leaving) return;
+    setLeaving(true);
+    await fetch("/api/auth/logout", { method: "POST" }).then((r) => r.text()).catch(() => {});
+    // Navegación completa: la portada carga sus videos con rutas relativas y no debe quedar nada de la app en memoria.
+    window.location.assign("/");
   }
 
   const kinds = (Object.keys(KIND_LABEL) as Memory["kind"][])
@@ -43,21 +44,21 @@ export default function YoursView({ name, email }: { name: string; email: string
   const most = Math.max(1, ...kinds.map((x) => x.n));
 
   return (
-    <>
+    <div className="ea-page">
       <PageHead title="Tu memoria" desc="Llévatela cuando quieras, en un archivo que entiende cualquier IA, o bórrala entera." />
 
-      <div className="ea-yx">
-        <div className="ea-yx__col">
-          <Panel title="Cuenta" flush>
-            <div className="ea-set">
-              <div><h3>Perfil</h3><p>Con este correo entras a Estela.</p></div>
-              <div className="ea-set__acts ea-yx__me"><Avatar name={name} size={32} /><span><b>{name}</b><span>{email}</span></span></div>
+      <div className="ea-body ea-secs">
+        <section className="ea-sec" aria-labelledby="yx-cuenta">
+          <div className="ea-sec__aside">
+            <h2 id="yx-cuenta">Cuenta</h2>
+            <p>Con este correo entras a Estela.</p>
+          </div>
+          <div className="ea-sec__main">
+            <div className="ea-row">
+              <span className="yx-me"><Avatar name={name} size={32} /><span><b>{name}</b><small>{email}</small></span></span>
+              <Button variant="secondary" size="sm" onClick={out} loading={leaving}>Cerrar sesión</Button>
             </div>
-            <div className="ea-set">
-              <div><h3>Sesión</h3><p>Sales de Estela en este navegador. Tus IAs siguen conectadas con sus llaves.</p></div>
-              <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={out}>Cerrar sesión</Button></div>
-            </div>
-            <dl className="ea-yx__figs" aria-label="Lo que tus IAs saben de ti">
+            <dl className="yx-figs" aria-label="Lo que tus IAs saben de ti">
               {[
                 [stats?.memories, "recuerdo", "recuerdos"],
                 [stats?.sessions, "sesión", "sesiones"],
@@ -70,66 +71,80 @@ export default function YoursView({ name, email }: { name: string; email: string
                 </div>
               ))}
             </dl>
-          </Panel>
+          </div>
+        </section>
 
-          <Panel title="Exportar" flush>
-            <div className="ea-set">
-              <div><h3>Markdown</h3><p>Para leerla o pegarla en otra IA.</p></div>
-              <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={() => (location.href = "/api/v1/export?formato=md")}>Descargar .md</Button></div>
-            </div>
-            <div className="ea-set">
-              <div><h3>JSON</h3><p>Con todo el detalle: fuentes, fechas e historial.</p></div>
-              <div className="ea-set__acts"><Button variant="secondary" size="sm" onClick={() => (location.href = "/api/v1/export")}>Descargar .json</Button></div>
-            </div>
-          </Panel>
-        </div>
-
-        <div className="ea-yx__col">
-          <Panel title="Qué guarda" actions={<span className="ea-yx__total">{stats ? `${stats.memories} en total` : ""}</span>} flush>
-            <ul className="ea-yx__kinds" aria-label="Recuerdos por tipo">
+        <section className="ea-sec" aria-labelledby="yx-guarda">
+          <div className="ea-sec__aside">
+            <h2 id="yx-guarda">Qué guarda</h2>
+            <p>{stats ? `${plural(stats.memories, "recuerdo", "recuerdos")} en total, por tipo.` : "Por tipo."}</p>
+          </div>
+          <div className="ea-sec__main">
+            <ul className="yx-kinds" aria-label="Recuerdos por tipo">
               {kinds.map(({ k, n }) => (
                 <li key={k}>
-                  <span className="ea-yx__kind"><i className={`ea-dot ea-dot--${k}`} aria-hidden="true" />{KIND_LABEL[k]}</span>
-                  <span className="ea-yx__bar" aria-hidden="true"><i style={{ width: `${(n / most) * 100}%` }} /></span>
+                  <span className="ea-kind"><i className={`ea-dot ea-dot--${k}`} aria-hidden="true" />{KIND_LABEL[k]}</span>
+                  <span className="yx-bar" aria-hidden="true"><i style={{ width: `${(n / most) * 100}%` }} /></span>
                   <em>{stats ? n : "…"}</em>
                 </li>
               ))}
             </ul>
-          </Panel>
+          </div>
+        </section>
 
-          <Panel title="Zona de peligro" className="ea-panel--danger ea-yx__danger" flush>
-            <div className="ea-set">
-              <div>
-                <h3>Borrar toda mi memoria</h3>
-                <p>Se van recuerdos, sesiones y actividad. Tu cuenta y tus llaves se quedan. No se puede deshacer.</p>
-                {done !== null && <p className="ea-yx__done">Listo. Borraste {done} {done === 1 ? "recuerdo" : "recuerdos"}. Tu memoria está vacía.</p>}
-              </div>
-              <div className="ea-set__acts">
-                <AlertDialog
-                  trigger={<Button variant="destructive" size="sm">Borrar todo</Button>}
-                  title="¿Borrar toda tu memoria?"
-                  description={`Se van ${plural(stats?.memories ?? 0, "recuerdo", "recuerdos")}, ${plural(stats?.sessions ?? 0, "sesión", "sesiones")} y toda la actividad. No se puede deshacer.`}
-                  confirmLabel="Borrar todo"
-                  cancelLabel="Dejarla"
-                  danger
-                  onConfirm={wipe}
-                  confirmDisabled={typed !== "BORRAR"}
-                  onCancel={() => { setTyped(""); setErr(""); }}
-                >
-                  <TextField
-                    label="Escribe BORRAR para confirmar"
-                    value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
-                    autoComplete="off"
-                    error={typed && !"BORRAR".startsWith(typed) ? "Tiene que decir BORRAR, en mayúsculas." : undefined}
-                  />
-                  {err && <p className="ea-err mt-2" role="alert">{err}</p>}
-                </AlertDialog>
-              </div>
+        <section className="ea-sec" aria-labelledby="yx-exportar">
+          <div className="ea-sec__aside">
+            <h2 id="yx-exportar">Exportar</h2>
+            <p>En un archivo que entiende cualquier IA.</p>
+          </div>
+          <div className="ea-sec__main">
+            <div className="ea-row">
+              <span><b>Markdown</b><small>Para leerla o pegarla en otra IA.</small></span>
+              <Button variant="secondary" size="sm" icon={<IcDownload size={14} />} onClick={() => (location.href = "/api/v1/export?formato=md")}>Descargar .md</Button>
             </div>
-          </Panel>
-        </div>
+            <div className="ea-row">
+              <span><b>JSON</b><small>Con todo el detalle: fuentes, fechas e historial.</small></span>
+              <Button variant="secondary" size="sm" icon={<IcDownload size={14} />} onClick={() => (location.href = "/api/v1/export")}>Descargar .json</Button>
+            </div>
+          </div>
+        </section>
+
+        <section className="ea-sec ea-sec--danger" aria-labelledby="yx-peligro">
+          <div className="ea-sec__aside">
+            <h2 id="yx-peligro">Zona de peligro</h2>
+            <p>Lo que se borra aquí no vuelve.</p>
+          </div>
+          <div className="ea-sec__main">
+            <div className="yx-danger">
+              <div>
+                <b>Borrar toda mi memoria</b>
+                <p>Se van recuerdos, sesiones y actividad. Tu cuenta y tus llaves se quedan.</p>
+                {done !== null && <p className="yx-done" role="status">Listo. Borraste {done} {done === 1 ? "recuerdo" : "recuerdos"}. Tu memoria está vacía.</p>}
+              </div>
+              <AlertDialog
+                trigger={<Button variant="destructive" size="sm">Borrar todo</Button>}
+                title="¿Borrar toda tu memoria?"
+                description={`Se van ${plural(stats?.memories ?? 0, "recuerdo", "recuerdos")}, ${plural(stats?.sessions ?? 0, "sesión", "sesiones")} y toda la actividad. No se puede deshacer.`}
+                confirmLabel="Borrar todo"
+                cancelLabel="Dejarla"
+                danger
+                onConfirm={wipe}
+                confirmDisabled={typed !== "BORRAR"}
+                onCancel={() => { setTyped(""); setErr(""); }}
+              >
+                <TextField
+                  label="Escribe BORRAR para confirmar"
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value)}
+                  autoComplete="off"
+                  error={typed && !"BORRAR".startsWith(typed) ? "Tiene que decir BORRAR, en mayúsculas." : undefined}
+                />
+                {err && <p className="ea-err mt-2" role="alert">{err}</p>}
+              </AlertDialog>
+            </div>
+          </div>
+        </section>
       </div>
-    </>
+    </div>
   );
 }
