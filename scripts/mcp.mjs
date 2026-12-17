@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Servidor MCP de Estela (stdio). Sin dependencias.
-// Claude Desktop o Cursor lo arrancan con:
+// Servidor MCP de Estela (stdio). Sin dependencias: basta con este archivo y Node 20+.
+// Corre en tu compu, no en el servidor de Estela. Bájalo (o clona el repo) y pon en la
+// configuración la ruta completa a donde lo guardaste. Claude Desktop o Cursor lo arrancan con:
 //   { "command": "node", "args": ["/ruta/a/estela/scripts/mcp.mjs"],
-//     "env": { "ESTELA_URL": "http://localhost:3000", "ESTELA_KEY": "est_..." } }
+//     "env": { "ESTELA_URL": "https://tu-estela.example", "ESTELA_KEY": "est_..." } }
+// Lo que guarda queda a nombre de la llave (por ejemplo "Claude Desktop").
 import { createInterface } from "node:readline";
 
 const BASE = (process.env.ESTELA_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -16,10 +18,15 @@ const TOOLS = [
   },
   {
     name: "remember",
-    description: "Guarda un dato duradero sobre la persona. Si contradice uno viejo, Estela lo corrige en vez de duplicarlo.",
+    description:
+      "Guarda un dato duradero sobre la persona. Si es casi igual a uno que ya existe, Estela no lo duplica. Si reemplaza a uno viejo (por ejemplo, ahora usa bun en vez de pnpm), pasa corrects: true y Estela corrige el recuerdo del mismo tipo que más se le parece, guardando la versión anterior.",
     inputSchema: {
       type: "object",
-      properties: { text: { type: "string", description: "El dato, corto y en tercera persona." }, kind: { type: "string", enum: ["dato", "preferencia", "decision", "proyecto", "persona"] } },
+      properties: {
+        text: { type: "string", description: "El dato, corto y en tercera persona." },
+        kind: { type: "string", enum: ["dato", "preferencia", "decision", "proyecto", "persona"] },
+        corrects: { type: "boolean", description: "true si este dato reemplaza a uno que Estela ya tenía." },
+      },
       required: ["text"],
     },
   },
@@ -49,11 +56,11 @@ async function run(name, a = {}) {
     return r.memories.map((m) => `- ${m.text} (${m.kind}, id ${m.id})`).join("\n");
   }
   if (name === "remember") {
-    const r = await call("/api/v1/memories", { method: "POST", body: JSON.stringify({ text: a.text, kind: a.kind || "dato", source: "MCP" }) });
+    const r = await call("/api/v1/memories", { method: "POST", body: JSON.stringify({ text: a.text, kind: a.kind || "dato", corrects: a.corrects === true }) });
     return r.action === "corregido" ? `Corregido. Antes: "${r.previous}". Ahora: "${r.memory.text}".` : r.action === "repetido" ? "Ya lo sabía." : "Guardado.";
   }
   if (name === "save_session") {
-    const r = await call("/api/v1/sessions", { method: "POST", body: JSON.stringify({ text: a.text, title: a.title, source: "MCP" }) });
+    const r = await call("/api/v1/sessions", { method: "POST", body: JSON.stringify({ text: a.text, title: a.title }) });
     const n = r.memories.filter((m) => m.action !== "repetido");
     return n.length ? `Guardé ${n.length}:\n` + n.map((m) => `- ${m.text} (${m.action})`).join("\n") : "Sesión guardada. No había nada nuevo que recordar.";
   }

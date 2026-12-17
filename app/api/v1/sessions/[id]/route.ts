@@ -1,4 +1,5 @@
-import { read, write, log } from "@/lib/store";
+import { read } from "@/lib/store";
+import { deleteSession } from "@/lib/memory";
 import { fail, json, withUser } from "@/lib/http";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -11,30 +12,20 @@ export async function GET(_req: Request, { params }: Ctx) {
       const s = db.sessions.find((x) => x.id === id && x.userId === u.id);
       if (!s) return null;
       const memories = db.memories.filter((m) => m.userId === u.id && (s.memoryIds.includes(m.id) || m.sessionId === s.id));
-      return { session: s, memories };
+      const alive = new Set(memories.map((m) => m.id));
+      return { session: { ...s, memoryIds: s.memoryIds.filter((x) => alive.has(x)) }, memories };
     });
     return out ? json(out) : fail("No existe esa sesión.", 404);
   });
 }
 
-// DELETE: borra la conversación. Con ?recuerdos=1 también olvida lo que dejó.
+// DELETE: borra la conversación. Con ?recuerdos=1 también olvida lo que dejó (solo lo
+// que esa sesión creó; lo que corrigió vuelve a su versión anterior).
 export async function DELETE(req: Request, { params }: Ctx) {
   const { id } = await params;
   const also = new URL(req.url).searchParams.get("recuerdos") === "1";
   return withUser(async (u) => {
-    const ok = await write((db) => {
-      const i = db.sessions.findIndex((x) => x.id === id && x.userId === u.id);
-      if (i < 0) return false;
-      const [s] = db.sessions.splice(i, 1);
-      let n = 0;
-      if (also) {
-        const before = db.memories.length;
-        db.memories = db.memories.filter((m) => !(m.userId === u.id && s.memoryIds.includes(m.id)));
-        n = before - db.memories.length;
-      }
-      log(db, { userId: u.id, type: "olvidado", via: u.via, text: also ? `Borraste la sesión ${s.title} y sus ${n} recuerdos` : `Borraste la sesión ${s.title}` });
-      return true;
-    });
-    return ok ? json({ ok: true }) : fail("No existe esa sesión.", 404);
+    const r = await deleteSession(u.id, id, also, u.via);
+    return r ? json({ ok: true, ...r }) : fail("No existe esa sesión.", 404);
   });
 }

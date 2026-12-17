@@ -19,11 +19,14 @@ export async function GET(req: Request) {
         headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="estela-${day}.json"` },
       });
     }
-    let out = `# Lo que Estela sabe de ${u.name}\n\nExportado el ${day}. ${data.recuerdos.length} recuerdos, ${data.sesiones.length} sesiones.\n`;
+    // El texto va en una sola línea y sin marcas de Markdown al inicio, para que un
+    // recuerdo no pueda abrir un título o una lista nueva en el documento.
+    const md1 = (t: string) => String(t ?? "").replace(/\s+/g, " ").trim().replace(/^([#>*+\-=|`~])/, "\\$1").replace(/^(\d+)([.)])/, "$1\\$2");
+    let out = `# Lo que Estela sabe de ${md1(u.name)}\n\nExportado el ${day}. ${data.recuerdos.length} recuerdos, ${data.sesiones.length} sesiones.\n`;
     for (const k of Object.keys(LABEL)) {
       const list = data.recuerdos.filter((m) => m.kind === k);
       if (!list.length) continue;
-      out += `\n## ${LABEL[k]}\n\n` + list.map((m) => `- ${m.text}  _(${m.source}, ${(m.updatedAt || "").slice(0, 10)})_`).join("\n") + "\n";
+      out += `\n## ${LABEL[k]}\n\n` + list.map((m) => `- ${md1(m.text!)}  _(${md1(m.source!).replace(/[_*]/g, "\\$&")}, ${(m.updatedAt || "").slice(0, 10)})_`).join("\n") + "\n";
     }
     return new Response(out, {
       headers: { "content-type": "text/markdown; charset=utf-8", "content-disposition": `attachment; filename="estela-${day}.md"` },

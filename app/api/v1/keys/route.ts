@@ -1,6 +1,6 @@
 import { createKey, currentUser } from "@/lib/auth";
 import { read } from "@/lib/store";
-import { body, fail, json } from "@/lib/http";
+import { body, fail, guard, json } from "@/lib/http";
 
 // Las llaves se manejan solo desde la app (con la cookie), no con otra llave.
 export async function GET() {
@@ -11,8 +11,12 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const u = await currentUser();
-  if (!u) return fail("Inicia sesión.", 401);
-  const { name = "" } = await body(req);
-  return json(await createKey(u.id, String(name).slice(0, 40)), 201);
+  return guard(async () => {
+    const u = await currentUser();
+    if (!u) return fail("Inicia sesión.", 401);
+    const { name = "" } = await body(req, 16 * 1024);
+    const r = await createKey(u.id, String(name).slice(0, 40));
+    if ("error" in r) return fail(r.error!);
+    return json(r, 201);
+  });
 }

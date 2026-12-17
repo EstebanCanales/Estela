@@ -9,7 +9,7 @@ export async function GET(req: Request) {
     if (!q) return fail("Falta la pregunta en ?q=");
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 6, 1), 20);
     // peek=1 mira sin contar la consulta; solo desde la app.
-    const peek = u.via === "Web" && url.searchParams.get("peek") === "1";
+    const peek = u.kind === "web" && url.searchParams.get("peek") === "1";
     const hits = await recall(u.id, q, limit, u.via, peek);
     return json({
       query: q,

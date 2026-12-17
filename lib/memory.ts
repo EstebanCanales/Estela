@@ -1,6 +1,6 @@
 // El núcleo de Estela: de una sesión saca recuerdos, los ordena sin duplicar
 // y los devuelve cuando otra IA pregunta.
-import { read, write, id, now, log, type Memory, type Session } from "./store";
+import { read, write, id, now, log, type Memory, type MemoryAction, type Session } from "./store";
 
 export type Kind = Memory["kind"];
 export type Fact = { text: string; kind: Kind; corrects?: boolean };
@@ -14,8 +14,35 @@ const STOP = new Set(
   ).split(" ")
 );
 
+/** Minúsculas y sin tildes (la ñ queda como n). Lo demás (japonés, cirílico…) se deja como está. */
 export function norm(s: string) {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+}
+
+// Chino, japonés y coreano en hanzi/kana no separan palabras con espacios: se parten en pares de letras.
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+function cjkPairs(w: string): string[] {
+  const out: string[] = [];
+  let run = "";
+  const flush = () => {
+    const c = [...run];
+    if (c.length === 1) out.push(run);
+    for (let i = 0; i + 1 < c.length; i++) out.push(c[i] + c[i + 1]);
+    run = "";
+  };
+  let rest = "";
+  for (const ch of w) {
+    if (CJK.test(ch)) {
+      if (rest) { out.push(rest); rest = ""; }
+      run += ch;
+    } else {
+      if (run) flush();
+      rest += ch;
+    }
+  }
+  if (run) flush();
+  if (rest) out.push(rest);
+  return out;
 }
 
 /** Raíz muy simple: quita plurales y algunas terminaciones comunes. */
@@ -27,9 +54,10 @@ function stem(w: string) {
 
 export function tokens(s: string): string[] {
   return norm(s)
-    .split(/[^a-z0-9ñ+#.]+/)
+    .split(/[^\p{L}\p{M}\p{N}+#.]+/u)
     .map((w) => w.replace(/^\.+|\.+$/g, ""))
-    .filter((w) => w.length > 1 && !STOP.has(w))
+    .flatMap((w) => (CJK.test(w) ? cjkPairs(w) : [w]))
+    .filter((w) => (w.length > 1 || CJK.test(w)) && !STOP.has(w))
     .map(stem);
 }
 
@@ -43,8 +71,10 @@ const RULES: [Kind, RegExp][] = [
   ["dato", /\b(soy|vivo en|me llamo|trabajo como|uso|tengo|mi |i am|i'?m a|i live|my name|i work as|i use|my )\b/],
 ];
 const CORRECTION = /\b(ya no|ahora|cambie|cambiamos|en realidad|mejor dicho|no es|actually|now|anymore|no longer|changed)\b/;
-const SPEAKER = /^\s*(usuario|user|yo|human|humano|cliente)\s*:/i;
-const OTHER = /^\s*(asistente|assistant|claude|chatgpt|gpt|ia|ai|bot|gemini|cursor)\s*:/i;
+// Quién habla. Acepta "Usuario: …", los encabezados que copia ChatGPT ("You said:",
+// "ChatGPT said:", "Dijiste:", "ChatGPT dijo:") y una línea sola con "Usuario" o "Asistente".
+const SPEAKER = /^\s*(?:(?:usuario|user|yo|human|humano|cliente|t[uú]|you)\s*(?:dijiste\s*)?:|(?:you|t[uú])\s+said\s*:|(?:t[uú]\s+)?dijiste\s*:|(?:usuario|user|human|humano|t[uú]|you)\s*$)/i;
+const OTHER = /^\s*(?:(?:asistente|assistant|claude|chatgpt|gpt|ia|ai|bot|gemini|cursor)\s*:|[^:\n]{1,40}?\s+(?:said|dijo)\s*:\s*$|(?:asistente|assistant|claude|chatgpt|gemini)\s*$)/i;
 
 /** Sin llave de IA: reglas. Toma lo que dijo la persona, no la IA. */
 export function extractLocal(text: string): Fact[] {
@@ -119,6 +149,12 @@ export async function extract(text: string): Promise<{ facts: Fact[]; by: "claud
 
 /* ───────────────── guardar sin duplicar, corrigiendo ───────────────── */
 
+// Palabras que dicen "esto cambió" o que casi toda frase tiene. No cuentan como el tema
+// en común cuando se decide qué recuerdo corrige una frase con "ahora", "ya no"…
+const FILLER = new Set(
+  "ahora ya no cambie cambiamos realidad mejor dicho actually now anymore longer changed estoy estamos esta uso usa usamos usan use uses using usando".split(" ").map(stem)
+);
+
 function similarity(a: string[], b: string[]) {
   const A = new Set(a), B = new Set(b);
   if (!A.size || !B.size) return { jaccard: 0, overlap: 0, shared: 0 };
@@ -138,7 +174,19 @@ export type Outcome = { memory: Memory; action: "nuevo" | "corregido" | "repetid
  */
 function correct(m: Memory, f: Fact, source: string, sessionId: string | undefined, at: string): Outcome {
   const previous = m.text;
-  m.history.unshift({ text: previous, at: m.updatedAt, source: m.source });
+  // La misma sesión vuelve a lo que había antes de que ella misma lo cambiara (pasa al
+  // guardar otra vez una conversación entera): se deshace su cambio en vez de apilar versiones.
+  const last = m.history[0];
+  if (sessionId && m.sessionId === sessionId && last && similarity(tokens(f.text), tokens(last.text)).jaccard >= 0.75) {
+    m.history.shift();
+    m.text = last.text;
+    m.source = last.source;
+    m.updatedAt = last.at;
+    if (last.sessionId) m.sessionId = last.sessionId;
+    else delete m.sessionId;
+    return { memory: m, action: "repetido" };
+  }
+  m.history.unshift({ text: previous, at: m.updatedAt, source: m.source, ...(m.sessionId ? { sessionId: m.sessionId } : {}) });
   m.text = f.text;
   m.source = source;
   m.sessionId = sessionId;
@@ -156,26 +204,38 @@ export function upsert(memories: Memory[], userId: string, f: Fact, source: stri
     if (!best || s.jaccard > best.jaccard || (s.jaccard === best.jaccard && s.overlap > best.overlap)) best = { m, ...s };
   }
   if (best && best.jaccard >= 0.75) {
-    best.m.updatedAt = at;
+    // Repetido: no cambió nada, así que `updatedAt` se queda; se anota cuándo se volvió a ver.
+    best.m.seenAt = at;
     return { memory: best.m, action: "repetido" };
   }
-  // Algo que ya se corrigió antes no vuelve: se queda la versión nueva.
+  // Una versión vieja de un recuerdo que se corrigió: lo más nuevo gana, así que el
+  // recuerdo vuelve a ese valor (y lo de ahora pasa al historial).
   for (const m of memories) {
     if (m.userId === userId && m.history.some((h) => similarity(t, tokens(h.text)).jaccard >= 0.75)) {
-      return { memory: m, action: "repetido" };
+      return correct(m, f, source, sessionId, at);
     }
   }
   const short = t.length <= 9;
   if (best && best.m.kind === f.kind && short && best.overlap >= 0.6 && best.shared >= 2) {
     return correct(best.m, f, source, sessionId, at);
   }
-  // "Ya no…", "ahora…": corrige al recuerdo del mismo tipo con el que más comparte.
+  // "Ya no…", "ahora…": corrige al recuerdo del mismo tipo con el que más comparte,
+  // pero solo si de verdad hablan de lo mismo: al menos dos palabras en común y buena
+  // parte del tema (sin contar "ahora", "estoy"…) compartido. Si no, es un recuerdo nuevo.
   if (f.corrects) {
-    let target: Memory | null = null, most = 0;
+    const content = t.filter((w) => !FILLER.has(w));
+    let target: Memory | null = null, most = 0, mostContent = 0;
     for (const m of memories) {
       if (m.userId !== userId || m.kind !== f.kind) continue;
-      const s = similarity(t, tokens(m.text)).shared;
-      if (s > most) { most = s; target = m; }
+      const mt = tokens(m.text);
+      const all = similarity(t, mt);
+      const c = similarity(content, mt.filter((w) => !FILLER.has(w)));
+      if (all.shared < 2 || c.shared < 1 || c.overlap < 0.4) continue;
+      if (c.shared > mostContent || (c.shared === mostContent && all.shared > most)) {
+        most = all.shared;
+        mostContent = c.shared;
+        target = m;
+      }
     }
     if (target) return correct(target, f, source, sessionId, at);
   }
@@ -201,16 +261,30 @@ export async function remember(userId: string, facts: Fact[], source: string, se
   });
 }
 
+/** Largo máximo de una sesión, en caracteres. La API responde 413 si pasa de esto. */
+export const MAX_SESSION = 60000;
+
+/** El título por defecto: la primera línea con algo que no sea un encabezado de quién habla. */
+function defaultTitle(text: string) {
+  for (const l of text.split("\n")) {
+    if (OTHER.test(l)) continue;
+    const t = l.replace(SPEAKER, "").trim().replace(/[.\s]+$/, "");
+    if (t) return t;
+  }
+  return "Sesión";
+}
+
 export async function ingestSession(userId: string, input: { title?: string; source?: string; text: string }, via = "Web") {
-  const text = input.text.trim().slice(0, 60000);
-  const source = (input.source || "Manual").slice(0, 40);
+  const text = String(input.text).trim().slice(0, MAX_SESSION);
+  const source = ((typeof input.source === "string" && input.source.trim()) || "Manual").slice(0, 40);
+  const title = typeof input.title === "string" ? input.title.trim() : "";
   const t0 = performance.now();
   const { facts, by } = await extract(text);
   return write((db) => {
     const s: Session = {
       id: id("ses"),
       userId,
-      title: (input.title || text.split("\n").find((l) => l.trim())?.replace(SPEAKER, "") || "Sesión").trim().slice(0, 80),
+      title: (title || defaultTitle(text)).slice(0, 80),
       source,
       text,
       createdAt: now(),
@@ -218,6 +292,14 @@ export async function ingestSession(userId: string, input: { title?: string; sou
     };
     const outcomes = facts.map((f) => upsert(db.memories, userId, f, source, s.id));
     s.memoryIds = [...new Set(outcomes.map((o) => o.memory.id))];
+    // Qué hizo esta sesión con cada recuerdo. Si lo tocó dos veces, cuenta lo más fuerte.
+    const rankOf = { repetido: 0, corregido: 1, nuevo: 2 } as const;
+    const actions: Record<string, MemoryAction> = {};
+    for (const o of outcomes) {
+      const prev = actions[o.memory.id];
+      if (!prev || rankOf[o.action] > rankOf[prev]) actions[o.memory.id] = o.action;
+    }
+    s.actions = actions;
     db.sessions.push(s);
     const fresh = outcomes.filter((o) => o.action !== "repetido").length;
     log(db, { userId, type: "sesion", via, text: s.title, ref: s.id, n: fresh, ms: Math.max(1, Math.round(performance.now() - t0)) });
@@ -278,7 +360,7 @@ export function rank(memories: Memory[], query: string, limit = 8): Hit[] {
       s += weights.get(w)! * idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * d.t.length) / (avg || 1))));
     }
     if (s <= 0) continue;
-    const days = (today - Date.parse(d.m.updatedAt)) / 864e5;
+    const days = (today - Math.max(Date.parse(d.m.updatedAt), Date.parse(d.m.seenAt || "") || 0)) / 864e5;
     s *= 1 + 0.35 * Math.pow(0.5, days / 30);
     hits.push({ memory: d.m, score: Math.round(s * 100) / 100 });
   }
@@ -300,7 +382,19 @@ export async function recall(userId: string, query: string, limit = 8, via = "We
 }
 
 export async function listMemories(userId: string) {
-  return read((db) => db.memories.filter((m) => m.userId === userId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+  return read((db) => {
+    // Un recuerdo cuya sesión ya se borró no apunta a ella (datos de antes de este arreglo).
+    const sessions = new Set(db.sessions.filter((s) => s.userId === userId).map((s) => s.id));
+    return db.memories
+      .filter((m) => m.userId === userId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map((m) => {
+        if (!m.sessionId || sessions.has(m.sessionId)) return m;
+        const c = { ...m };
+        delete c.sessionId;
+        return c;
+      });
+  });
 }
 
 export async function forget(userId: string, memoryId: string, via = "Web") {
@@ -318,12 +412,80 @@ export async function editMemory(userId: string, memoryId: string, text: string,
   return write((db) => {
     const m = db.memories.find((x) => x.id === memoryId && x.userId === userId);
     if (!m) return null;
-    m.history.unshift({ text: m.text, at: m.updatedAt, source: m.source });
-    m.text = text.trim().slice(0, 280);
+    const next = text.trim().slice(0, 280);
+    // Mismo texto: no hay nada que corregir.
+    if (next === m.text) return m;
+    m.history.unshift({ text: m.text, at: m.updatedAt, source: m.source, ...(m.sessionId ? { sessionId: m.sessionId } : {}) });
+    m.text = next;
     m.source = "Corregido a mano";
     m.updatedAt = now();
     log(db, { userId, type: "editado", via, text: cut(m.text), ref: m.id });
     return m;
+  });
+}
+
+/** Qué hizo una sesión con un recuerdo. Las sesiones viejas no lo guardaban: se deduce. */
+function actionOf(s: Session, m: Memory): MemoryAction {
+  const a = s.actions?.[m.id];
+  if (a) return a;
+  if (m.sessionId !== s.id) return "repetido";
+  // Si el recuerdo ya existía cuando llegó la sesión, la sesión lo corrigió; si no, lo creó.
+  return Date.parse(m.createdAt) < Date.parse(s.createdAt) ? "corregido" : "nuevo";
+}
+
+/**
+ * Borra una sesión. Con `alsoMemories`, olvida lo que esa sesión dejó, sin tocar lo de
+ * otras sesiones:
+ * - un recuerdo que la sesión creó se borra solo si sigue siendo de ella y ninguna otra
+ *   sesión lo nombra;
+ * - un recuerdo que la sesión corrigió vuelve a su versión anterior (si nadie lo cambió
+ *   después, por ejemplo a mano);
+ * - lo que la sesión solo repitió se queda.
+ * Los recuerdos que se quedan dejan de apuntar a la sesión borrada.
+ */
+export async function deleteSession(userId: string, sessionId: string, alsoMemories: boolean, via = "Web") {
+  return write((db) => {
+    const i = db.sessions.findIndex((x) => x.id === sessionId && x.userId === userId);
+    if (i < 0) return null;
+    const [s] = db.sessions.splice(i, 1);
+    const others = db.sessions.filter((x) => x.userId === userId);
+    const named = (memId: string) => others.some((x) => x.memoryIds.includes(memId));
+    const gone = new Set<string>();
+    let restored = 0;
+    if (alsoMemories) {
+      for (const m of db.memories) {
+        if (m.userId !== userId || !(s.memoryIds.includes(m.id) || m.sessionId === s.id)) continue;
+        const a = actionOf(s, m);
+        if (a === "nuevo" && m.sessionId === s.id && !named(m.id)) {
+          gone.add(m.id);
+        } else if (a === "corregido" && m.sessionId === s.id && m.source !== "Corregido a mano" && m.history.length) {
+          const [h] = m.history.splice(0, 1);
+          m.text = h.text;
+          m.source = h.source;
+          m.updatedAt = h.at;
+          if (h.sessionId && others.some((x) => x.id === h.sessionId)) m.sessionId = h.sessionId;
+          else delete m.sessionId;
+          restored++;
+        }
+      }
+      db.memories = db.memories.filter((m) => !gone.has(m.id));
+      for (const x of db.sessions) {
+        if (!x.memoryIds.some((id) => gone.has(id))) continue;
+        x.memoryIds = x.memoryIds.filter((id) => !gone.has(id));
+        if (x.actions) for (const id of gone) delete x.actions[id];
+      }
+    }
+    for (const m of db.memories) {
+      if (m.userId !== userId) continue;
+      if (m.sessionId === s.id) delete m.sessionId;
+      for (const h of m.history) if (h.sessionId === s.id) delete h.sessionId;
+    }
+    const n = gone.size;
+    const text = alsoMemories
+      ? `Borraste la sesión ${s.title} y ${n === 1 ? "su recuerdo" : `sus ${n} recuerdos`}${restored ? ` (${restored === 1 ? "uno volvió" : `${restored} volvieron`} a su versión anterior)` : ""}`
+      : `Borraste la sesión ${s.title}`;
+    log(db, { userId, type: "olvidado", via, text });
+    return { deleted: n, restored };
   });
 }
 
