@@ -1,8 +1,7 @@
-/* Grafo: la memoria entera como una nube de puntos de luz. */
+/* Grafo: la memoria como un diagrama lineal, árbol con codos y arcos de temas. */
 .ea .eg { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; min-height: 0; }
 .ea .eg-stage { position: relative; min-height: 0; overflow: hidden; background: transparent; }
-.ea .eg-canvas { position: absolute; inset: 0; cursor: grab; }
-.ea .eg-canvas:active { cursor: grabbing; }
+.ea .eg-canvas { position: absolute; inset: 0; }
 .ea .eg-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--t3); font-size: 13px; }
 .ea .eg-hud { position: absolute; left: 0; bottom: 10px; display: flex; gap: 14px; font: 11px/1 var(--font-mono, ui-monospace, monospace); color: var(--t3); letter-spacing: .02em; pointer-events: none; }
 
@@ -76,3 +75,25 @@
 .ea .ea-mhd__go:hover { color: var(--t1); }
 .ea .ea-mtrail .eg-mini { overflow: hidden; }
 @media (max-width: 860px) { .ea .ea-mtrail .eg-mini { flex: none; height: 240px; } }
+
+/* v18 · diagrama lineal */
+:root .ea .eg-stage { border: 1px solid var(--bd); border-radius: 6px; background: #121212; }
+:root .ea .eg-hud { left: 14px; bottom: 14px; }
+:root .ea .eg-time { right: 14px; bottom: 9px; }
+.ea .eg-svg { display: block; user-select: none; }
+.ea .eg-guide { stroke: rgba(236,235,233,.05); stroke-width: 1; stroke-dasharray: 2 4; }
+.ea .eg-head { font: 10.5px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; fill: var(--t3); }
+.ea .eg-edge { stroke: rgba(236,235,233,.16); stroke-width: 1; transition: stroke .15s ease, opacity .25s ease; }
+.ea .eg-edge[data-on="hot"] { stroke: rgba(236,235,233,.62); }
+.ea .eg-edge[data-on="off"] { stroke: rgba(236,235,233,.04); }
+.ea .eg-arc { stroke: rgba(155,182,203,.22); stroke-width: 1; transition: stroke .15s ease, opacity .25s ease; }
+.ea .eg-arc[data-on="hot"] { stroke: rgba(155,182,203,.85); }
+.ea .eg-arc[data-on="off"] { stroke: rgba(155,182,203,.04); }
+.ea .eg-tick { fill: rgba(236,235,233,.35); transition: opacity .2s ease; }
+.ea .eg-node { cursor: pointer; transition: opacity .2s ease; }
+.ea .eg-label { font: 11.5px/1 var(--font-geist-sans, system-ui, sans-serif); fill: var(--t3); transition: fill .12s ease; }
+.ea .eg-label[data-hot] { fill: var(--t1); }
+.ea .eg-label--yo, .ea .eg-label--ia { font: 11px/1 var(--font-mono, ui-monospace, monospace); fill: var(--t2); }
+.ea .eg-label--sesion { font-size: 11px; }
+.ea .eg-tip--float { position: absolute; z-index: 2; pointer-events: none; }
+.ea .eg-canvas--mini .eg-guide { stroke: rgba(236,235,233,.035); }

@@ -81,7 +81,7 @@ export default function GraphView() {
 
   return (
     <>
-      <PageHead title="Grafo" desc="Todo lo que tus IAs saben de ti, conectado. Gíralo y acércate para explorarlo." />
+      <PageHead title="Grafo" desc="Cada recuerdo, de qué IA y de qué sesión vino, y con cuáles comparte tema." />
       <div className="eg ea-fill">
         <div className="eg-stage">
           {data && data.nodes.length > 1 ? (
