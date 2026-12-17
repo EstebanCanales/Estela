@@ -636,3 +636,17 @@ html:has(.gx) { background: #0a0a0a; color-scheme: dark; }
   .gx-show__tabs button { padding: 8px 12px; font-size: 13px; }
   .gx-show__screen { border-radius: 12px; }
 }
+
+/* Conectar: nodos que giran, sin brillo */
+.gx-orb { position: relative; width: 100%; }
+.gx-orb svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gx-orb__ring { fill: none; stroke: rgba(229, 228, 226, .12); stroke-width: 1; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
+.gx-orb__line { stroke: rgb(229, 228, 226); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gx-orb__corering { fill: var(--onyx); stroke: rgba(229, 228, 226, .35); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gx-orb__dot { fill: #9bb6cb; }
+.gx-orb__disc { fill: var(--onyx); stroke: rgba(229, 228, 226, .28); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gx-orb__logo { fill: rgba(236, 235, 233, .9); }
+.gx-orb__term { fill: none; stroke: rgba(236, 235, 233, .9); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gx-orb__label { fill: rgba(229, 228, 226, .55); font: 500 11px/1 var(--mono); letter-spacing: .06em; text-anchor: middle; text-transform: lowercase; }
+.gx-orb__label--core { fill: rgba(236, 235, 233, .9); }
+@media (max-width: 760px) { .gx-orb__label { font-size: 12px; } }

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 
 const SHOTS = [
-  { id: "memoria", t: "Memoria", d: "Tu estela: cada recuerdo es un punto, y lo que tu IA pregunta se enciende." },
+  { id: "memoria", t: "Memoria", d: "Todo lo que tus IAs saben de ti, con su origen y su fecha." },
+  { id: "grafo", t: "Grafo", d: "De qué IA y de qué sesión vino cada recuerdo, y cuáles comparten tema." },
   { id: "sesiones", t: "Sesiones", d: "Pegas una conversación y Estela marca lo que se quedó." },
   { id: "actividad", t: "Actividad", d: "Qué IA preguntó qué, y cuándo. Cada una con su llave." },
 ];

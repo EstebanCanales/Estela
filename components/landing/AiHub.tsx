@@ -1,97 +1,138 @@
 "use client";
 
-import { useState } from "react";
-import DotScene, { type Paint } from "./DotScene";
+import { useEffect, useRef, useState } from "react";
 import { LOGOS } from "./logos";
 
 /**
- * Todas las IAs conectadas a Estela, con sus logos dibujados en puntos.
- * Un pulso viaja de cada IA al centro.
+ * Las IAs conectadas a Estela, como nodos que giran despacio alrededor del
+ * centro en dos órbitas inclinadas, una en cada sentido. Sin brillo: trazos
+ * finos, círculos y los logos en línea. La profundidad solo cambia el tamaño
+ * y la opacidad de cada nodo.
  */
 
-const NAMES = ["Claude", "Gemini", "Cursor", "Copilot", "Perplexity", "Tu agente"];
-type P = [number, number];
-const WIDE: P[] = [[0.12, 0.2], [0.08, 0.52], [0.12, 0.84], [0.88, 0.2], [0.92, 0.52], [0.88, 0.84]];
-const TALL: P[] = [[0.18, 0.11], [0.5, 0.07], [0.82, 0.11], [0.18, 0.86], [0.5, 0.9], [0.82, 0.86]];
+const AIS = [
+  { name: "Claude", orbit: 0, phase: 0 },
+  { name: "Cursor", orbit: 0, phase: 1 / 3 },
+  { name: "Gemini", orbit: 0, phase: 2 / 3 },
+  { name: "Copilot", orbit: 1, phase: 1 / 6 },
+  { name: "Perplexity", orbit: 1, phase: 1 / 2 },
+  { name: "Tu agente", orbit: 1, phase: 5 / 6 },
+];
 
-const PATHS: Record<string, Path2D> = {};
-function logoPath(name: string) {
-  if (!PATHS[name] && LOGOS[name]) PATHS[name] = new Path2D(LOGOS[name]);
-  return PATHS[name];
-}
-
-const paint: Paint = (g, W, H, t, tall) => {
-  const nodes = (tall ? TALL : WIDE).map(([x, y]) => [x * W, y * H] as P);
-  const cx = W / 2, cy = H / 2;
-  const R = Math.min(W, H) * (tall ? 0.15 : 0.14);
-  const L = Math.min(W, H) * (tall ? 0.15 : 0.15); // tamaño de cada logo
-
-  // anillos del centro
-  g.lineWidth = 2.2;
-  [[1.0, "rgb(200,200,200)"], [1.4, "rgb(90,90,90)"], [1.85, "rgb(55,55,55)"]].forEach(([k, c]) => {
-    g.strokeStyle = c as string;
-    g.beginPath(); g.arc(cx, cy, R * (k as number), 0, Math.PI * 2); g.stroke();
-  });
-
-  // líneas y pulsos
-  nodes.forEach(([x, y], i) => {
-    const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy);
-    const ux = dx / d, uy = dy / d;
-    const a: P = [x + ux * L * 0.75, y + uy * L * 0.75], b: P = [cx - ux * R * 1.05, cy - uy * R * 1.05];
-    g.strokeStyle = "rgb(150,150,150)"; g.lineWidth = 2.6; g.setLineDash([3, 6]);
-    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-    g.setLineDash([]);
-    const p = (t * 0.32 + i * 0.173) % 1;
-    const px = a[0] + (b[0] - a[0]) * p, py = a[1] + (b[1] - a[1]) * p;
-    const pr = Math.max(9, L * 0.28);
-    const gr = g.createRadialGradient(px, py, 0, px, py, pr);
-    gr.addColorStop(0, "rgb(110,160,255)"); gr.addColorStop(0.45, "rgb(70,115,230)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = gr; g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill();
-  });
-
-  // logos
-  nodes.forEach(([x, y], i) => {
-    const name = NAMES[i];
-    const path = logoPath(name);
-    g.save();
-    g.translate(x, y);
-    if (path) {
-      const k = L / 24;
-      g.scale(k, k); g.translate(-12, -12);
-      g.fillStyle = "rgb(235,235,235)";
-      g.fill(path, "evenodd");
-    } else {
-      // "Tu agente": una terminal
-      g.strokeStyle = "rgb(235,235,235)"; g.lineWidth = L * 0.1; g.lineCap = "round"; g.lineJoin = "round";
-      g.beginPath(); g.moveTo(-L * 0.42, -L * 0.28); g.lineTo(-L * 0.08, 0); g.lineTo(-L * 0.42, L * 0.28); g.stroke();
-      g.beginPath(); g.moveTo(L * 0.02, L * 0.3); g.lineTo(L * 0.42, L * 0.3); g.stroke();
-    }
-    g.restore();
-  });
-
-  // Estela al centro: un punto con su estela
-  const s = R / 13;
-  const blob = (x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(cx + x * s, cy + y * s, r * s, 0, Math.PI * 2); g.fill(); };
-  const breathe = 1 + Math.sin(t * 1.4) * 0.04;
-  blob(3.4, -3.4, 5.4 * breathe, "rgb(240,240,240)");
-  blob(-3.2, 2.4, 3.1, "rgb(120,165,255)");
-  blob(-7.4, 6.2, 1.9, "rgb(150,150,150)");
-  blob(-10, 9, 1.1, "rgb(110,110,110)");
+// rx, ry y vueltas por minuto (el signo da el sentido)
+const ORBITS = {
+  wide: [
+    { rx: 190, ry: 84, rpm: 1.1 },
+    { rx: 380, ry: 124, rpm: -0.7 },
+  ],
+  tall: [
+    { rx: 120, ry: 82, rpm: 1.1 },
+    { rx: 200, ry: 160, rpm: -0.7 },
+  ],
 };
 
 export default function AiHub() {
   const [tall, setTall] = useState(false);
-  const pos = tall ? TALL : WIDE;
+  const wrap = useRef<HTMLDivElement>(null);
+  const nodes = useRef<(SVGGElement | null)[]>([]);
+  const lines = useRef<(SVGLineElement | null)[]>([]);
+
+  const W = tall ? 460 : 1000;
+  const H = tall ? 460 : 400;
+  const cx = W / 2, cy = H / 2;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const on = () => setTall(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  useEffect(() => {
+    const orbits = ORBITS[tall ? "tall" : "wide"];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, t0 = performance.now(), paused = 0;
+
+    const place = (sec: number) => {
+      const depthOf: number[] = [];
+      AIS.forEach((a, i) => {
+        const o = orbits[a.orbit];
+        const ang = (a.phase + (sec * o.rpm) / 60) * Math.PI * 2;
+        const x = cx + Math.cos(ang) * o.rx;
+        const y = cy + Math.sin(ang) * o.ry;
+        const depth = (Math.sin(ang) + 1) / 2; // 0 atrás, 1 adelante
+        depthOf[i] = depth;
+        const s = 0.78 + depth * 0.3;
+        const g = nodes.current[i];
+        if (g) {
+          g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);
+          g.style.opacity = (0.45 + depth * 0.55).toFixed(2);
+        }
+        const l = lines.current[i];
+        if (l) {
+          l.setAttribute("x2", x.toFixed(1));
+          l.setAttribute("y2", y.toFixed(1));
+          l.style.opacity = (0.08 + depth * 0.14).toFixed(2);
+        }
+      });
+      // los de adelante tapan a los de atrás
+      const layer = wrap.current?.querySelector(".gx-orb__nodes");
+      if (layer) {
+        AIS.map((_, i) => i)
+          .sort((a, b) => depthOf[a] - depthOf[b])
+          .forEach((i) => { const n = nodes.current[i]; if (n) layer.appendChild(n); });
+      }
+    };
+
+    const tick = (now: number) => {
+      place((now - t0) / 1000);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const io = new IntersectionObserver(([e]) => {
+      if (reduce) return;
+      if (e.isIntersecting && !raf) { if (paused) t0 += performance.now() - paused; raf = requestAnimationFrame(tick); }
+      if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; paused = performance.now(); }
+    });
+
+    place(0);
+    if (wrap.current) io.observe(wrap.current);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
+  }, [tall, cx, cy]);
+
+  const orbits = ORBITS[tall ? "tall" : "wide"];
 
   return (
-    <div className="gx-reveal">
-      <DotScene paint={paint} aspect={2.15} aspectTall={0.78} cell={5} cellTall={4} className="gx-hub2" onTall={setTall}>
-        {NAMES.map((n, i) => (
-          <span key={n} className="gx-hub2__name" style={{ left: `${pos[i][0] * 100}%`, top: `${pos[i][1] * 100}%` }}>
-            {n}
-          </span>
+    <div ref={wrap} className="gx-orb gx-reveal">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Claude, Cursor, Gemini, Copilot, Perplexity y tu agente conectados a Estela">
+        {orbits.map((o, i) => (
+          <ellipse key={i} cx={cx} cy={cy} rx={o.rx} ry={o.ry} className="gx-orb__ring" />
         ))}
-      </DotScene>
+        {AIS.map((a, i) => (
+          <line key={a.name} ref={(el) => { lines.current[i] = el; }} x1={cx} y1={cy} x2={cx} y2={cy} className="gx-orb__line" />
+        ))}
+
+        <g className="gx-orb__core" transform={`translate(${cx} ${cy})`}>
+          <circle r="26" className="gx-orb__corering" />
+          <circle r="5" className="gx-orb__dot" />
+          <text y={tall ? 46 : -40} className="gx-orb__label gx-orb__label--core">estela</text>
+        </g>
+
+        <g className="gx-orb__nodes">
+          {AIS.map((a, i) => (
+            <g key={a.name} ref={(el) => { nodes.current[i] = el; }} className="gx-orb__node">
+              <circle r="22" className="gx-orb__disc" />
+              {LOGOS[a.name] ? (
+                <path d={LOGOS[a.name]} transform="translate(-9 -9) scale(0.75)" className="gx-orb__logo" fillRule="evenodd" />
+              ) : (
+                <path d="M-8 -5 L-2 0 L-8 5 M0 6 H8" className="gx-orb__term" />
+              )}
+              <text y="40" className="gx-orb__label">{a.name}</text>
+            </g>
+          ))}
+        </g>
+      </svg>
     </div>
   );
 }
