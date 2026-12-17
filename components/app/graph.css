@@ -97,3 +97,7 @@
 .ea .eg-label--sesion { font-size: 11px; }
 .ea .eg-tip--float { position: absolute; z-index: 2; pointer-events: none; }
 .ea .eg-canvas--mini .eg-guide { stroke: rgba(236,235,233,.035); }
+@media (max-width: 860px) {
+  :root .ea .eg-time { left: 14px; right: 14px; bottom: 34px; width: auto; }
+  :root .ea .eg-hud { bottom: 12px; }
+}

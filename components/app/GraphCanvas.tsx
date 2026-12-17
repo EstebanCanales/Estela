@@ -127,7 +127,7 @@ export default function GraphCanvas({
       const leaf = across * (mini ? 0.56 : 0.5);
       cols = [top, top + (leaf - top) / 3, top + ((leaf - top) * 2) / 3, leaf];
       rail = leaf;
-      arcMax = across - leaf - (mini ? 10 : 56);
+      arcMax = across - leaf - (mini ? 10 : 76);
     } else {
       const arcZone = Math.min(190, across * 0.2);
       rail = across - arcZone;
@@ -320,7 +320,7 @@ export default function GraphCanvas({
               );
             }
             const s = n.type === "yo" ? 9 : n.type === "ia" ? 7 : 5;
-            const showLabel = labels || (!mini && n.type !== "sesion");
+            const showLabel = labels || (!mini && n.type === "yo");
             return (
               <g key={n.id} {...common}>
                 <rect x={p.x - 9} y={p.y - 9} width={18} height={18} fill="transparent" />
