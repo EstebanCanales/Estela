@@ -1,26 +1,64 @@
 <div align="center">
 
-# estela
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="estela" height="72">
+</picture>
 
-**Una memoria para todas tus IAs.**
+<br /><br />
 
-Estela guarda tus conversaciones con cualquier IA, saca de ellas lo que vale la pena recordar de ti y se lo devuelve a Claude, Cursor, ChatGPT o tu propio agente cuando lo necesitan. Así tu IA ya no empieza de cero.
+# Una memoria para todas tus IAs.
 
-![La landing de Estela](docs/landing.webp)
+### *Lo que le cuentas a una, lo recuerdan todas.*
+
+<br />
+
+![Estela](docs/landing.webp)
 
 </div>
 
-## Qué hace
+> Cada chat nuevo empieza de cero: tu IA no sabe quién eres, en qué trabajas ni qué decidiste la semana pasada. Estela es la capa que falta en medio. Guarda tus conversaciones con cualquier IA, se queda con lo que vale la pena recordar de ti y se lo devuelve a Claude, Cursor, ChatGPT o tu propio agente justo cuando lo necesitan. La memoria es tuya: ves de dónde salió cada recuerdo, lo corriges, lo olvidas o te la llevas entera.
 
-Cada vez que abres un chat nuevo, tu IA no sabe quién eres, en qué trabajas ni qué decidiste la semana pasada. Estela es la capa que falta en medio: tú o tu IA le pasan las conversaciones, ella se queda con los datos, preferencias, decisiones, proyectos y personas que importan, y cuando una IA pregunta algo, le responde con los recuerdos justos.
+<br />
 
-La memoria es tuya. Puedes ver de dónde salió cada recuerdo, corregirlo, olvidarlo, descargarla entera o borrarla.
+<div align="center">
 
-![Memoria: tus números, el grafo chico y la caja para preguntarle](docs/memoria.webp)
+### Qué hace
 
-## Arrancar en un minuto
+**Sesiones** · pegas una conversación y Estela saca de ella datos, preferencias, decisiones, proyectos y personas.<br />
+**Memoria** · cada recuerdo con su origen, su historial y cuántas veces lo usaron.<br />
+**Grafo** · toda tu memoria conectada en 3D, para buscarla, filtrarla y recorrerla en el tiempo.<br />
+**Actividad** · qué IA preguntó qué y cuándo.<br />
+**Conectar** · una llave por IA, por MCP o por API.<br />
+**Tu memoria** · descárgala en Markdown o JSON, o bórrala entera.
 
-Necesitas Node 20 o más nuevo. No hace falta instalar ninguna base de datos.
+<br />
+
+![Memoria](docs/memoria.webp)
+
+<br />
+
+### Cómo piensa
+
+**Extrae** solo lo que dijo la persona y lo clasifica.<br />
+**Ordena** sin duplicar: si algo corrige a un recuerdo viejo, lo reemplaza y guarda la versión anterior.<br />
+**Recuerda** con BM25, palabras relacionadas y un empujón a lo más reciente, así *¿qué base de datos usa?* encuentra *Postgres*.
+
+<br />
+
+![Grafo](docs/grafo.webp)
+
+<br />
+
+`4 herramientas MCP` · `12 rutas de API` · `0 bases de datos que instalar`
+
+</div>
+
+<br />
+
+## Arrancar
+
+Necesitas Node 20 o más nuevo.
 
 ```bash
 git clone https://github.com/EstebanCanales/GenioApp.git estela
@@ -29,50 +67,15 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:3000. Para llenarla con datos de ejemplo, deja la app corriendo y en otra terminal:
+Abre http://localhost:3000. Con la app corriendo, `npm run seed` en otra terminal la llena con tres semanas de ejemplo. Entra con `demo@estela.dev` y `estela123`. Todo se guarda en `data/estela.json`, que git ignora.
 
-```bash
-npm run seed
-```
-
-Entra en http://localhost:3000/entrar con `demo@estela.dev` y `estela123`. El seed arma tres semanas de historia de un proyecto de ejemplo: 38 recuerdos, sesiones de Claude, Gemini y Cursor, tres llaves y las preguntas que cada IA le hizo a tu memoria, cada cosa en su fecha. Puedes correrlo las veces que quieras; empieza de cero cada vez.
-
-Todo se guarda en `data/estela.json`, que git ignora.
-
-## Lo que hay adentro
-
-| Página | Para qué |
-| --- | --- |
-| **Memoria** | Tus números, un grafo chico de todo lo que sabe, una caja para preguntarle como lo haría tu IA (con lo que de verdad le llega por MCP) y la tabla de recuerdos. Cada recuerdo abre su historial: de dónde vino, cuántas veces lo usaron y cómo cambió. |
-| **Grafo** | Toda tu memoria como una nube de puntos de luz en 3D. Los recuerdos se agrupan por tipo, se unen cuando hablan de lo mismo y se pueden buscar, filtrar y recorrer en el tiempo. |
-| **Sesiones** | Pega una conversación y mira lo que aprendió. Cada sesión muestra el chat con las líneas que se volvieron recuerdo marcadas. |
-| **Actividad** | Qué IA preguntó qué y cuándo, en un calendario de 35 días. |
-| **Conectar** | Llaves, el bloque listo para MCP y ejemplos de la API. |
-| **Tu memoria** | Descárgala en Markdown o JSON, o bórrala entera. |
-
-`Ctrl+K` o `⌘K` busca en tu memoria desde cualquier página.
-
-![El grafo de tu memoria](docs/grafo.webp)
-
-![Una sesión con las líneas que se volvieron recuerdo](docs/sesion.webp)
-
-## Cómo piensa
-
-Una sesión es una conversación pegada tal cual, con líneas `Usuario:` y `Claude:` (o el nombre de cualquier IA).
-
-1. **Extrae.** Toma solo lo que dijo la persona y lo clasifica en dato, preferencia, decisión, proyecto o persona. Sin llave de IA usa reglas locales. Con `ANTHROPIC_API_KEY` en `.env.local`, Claude escribe cada recuerdo como una frase limpia.
-2. **Ordena.** Si un recuerdo nuevo es casi igual a uno viejo, no lo duplica. Si lo corrige ("ya no usamos MongoDB, ahora Postgres"), reemplaza al viejo y guarda la versión anterior en su historial. Algo que ya se corrigió no vuelve a entrar.
-3. **Recuerda.** La búsqueda combina BM25, palabras relacionadas (así "¿qué base de datos usa?" encuentra "Postgres") y un empujón a lo más reciente.
-
-Todo eso vive en `lib/memory.ts`.
+Sin variables corre igual. Con `ANTHROPIC_API_KEY` en `.env.local`, Claude escribe cada recuerdo como una frase limpia; el resto está en `.env.example`.
 
 ## Conectar tu IA
 
-En la app, entra a **Conectar** y crea una llave. La app tiene que estar corriendo.
+Crea una llave en **Conectar**, con la app corriendo.
 
-### Por MCP (Claude Desktop, Cursor y cualquier cliente MCP)
-
-Copia el bloque que te da la página en `claude_desktop_config.json` o `.cursor/mcp.json`. Se ve así:
+**Por MCP**, en `claude_desktop_config.json` o `.cursor/mcp.json`:
 
 ```json
 {
@@ -80,80 +83,64 @@ Copia el bloque que te da la página en `claude_desktop_config.json` o `.cursor/
     "estela": {
       "command": "node",
       "args": ["/ruta/a/estela/scripts/mcp.mjs"],
-      "env": {
-        "ESTELA_URL": "http://localhost:3000",
-        "ESTELA_KEY": "est_tu_llave"
-      }
+      "env": { "ESTELA_URL": "http://localhost:3000", "ESTELA_KEY": "est_tu_llave" }
     }
   }
 }
 ```
 
-El servidor es `scripts/mcp.mjs`, no tiene dependencias y le da a tu IA cuatro herramientas:
+Tu IA recibe `recall`, `remember`, `save_session` y `forget`.
 
-| Herramienta | Qué hace |
-| --- | --- |
-| `recall` | Busca los recuerdos que responden a una pregunta |
-| `remember` | Guarda un recuerdo suelto |
-| `save_session` | Guarda una conversación entera y aprende de ella |
-| `forget` | Olvida un recuerdo |
-
-![Conectar: llaves, MCP y API](docs/conectar.webp)
-
-### Por API
-
-Todas las rutas aceptan `Authorization: Bearer est_…`.
+**Por API**, con `Authorization: Bearer est_…`:
 
 ```bash
 curl "http://localhost:3000/api/v1/recall?q=que+base+de+datos+usa" \
   -H "Authorization: Bearer est_tu_llave"
 ```
 
+<details>
+<summary>Todas las rutas</summary>
+
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
-| `GET` | `/api/v1/recall?q=…&limit=6` | Los recuerdos que mejor responden a la pregunta |
+| `GET` | `/api/v1/recall?q=…&limit=6` | Los recuerdos que mejor responden |
 | `POST` | `/api/v1/sessions` | Guarda una sesión (`text`, `title`, `source`) y devuelve lo que aprendió |
-| `GET` | `/api/v1/sessions` | Lista tus sesiones |
-| `GET` | `/api/v1/sessions/:id` | Una sesión con los recuerdos que dejó |
+| `GET` | `/api/v1/sessions` | Tus sesiones |
+| `GET` | `/api/v1/sessions/:id` | Una sesión con sus recuerdos |
 | `GET` | `/api/v1/memories` | Todos tus recuerdos |
-| `POST` | `/api/v1/memories` | Guarda un recuerdo suelto (`text`, `kind`) |
-| `PATCH` | `/api/v1/memories/:id` | Corrige un recuerdo |
+| `POST` | `/api/v1/memories` | Guarda un recuerdo (`text`, `kind`) |
+| `PATCH` | `/api/v1/memories/:id` | Lo corrige |
 | `DELETE` | `/api/v1/memories/:id` | Lo olvida |
-| `GET` | `/api/v1/graph` | Tu memoria como nodos y conexiones |
-| `GET` | `/api/v1/activity?limit=200` | Lo que pasó en tu memoria, lo más nuevo primero |
+| `GET` | `/api/v1/graph` | Nodos y conexiones |
+| `GET` | `/api/v1/activity?limit=200` | Lo que pasó, lo más nuevo primero |
 | `GET` | `/api/v1/stats` | Tus números |
-| `GET` | `/api/v1/export?formato=md` | Toda tu memoria en Markdown (o JSON sin `formato`) |
+| `GET` | `/api/v1/export?formato=md` | Todo en Markdown, o JSON sin `formato` |
 
-## Variables
+</details>
 
-Todas son opcionales; sin ninguna, Estela corre igual. Copia `.env.example` a `.env.local` si quieres cambiar algo.
+![Conectar](docs/conectar.webp)
 
-| Variable | Para qué |
-| --- | --- |
-| `ANTHROPIC_API_KEY` | Claude lee cada sesión y escribe los recuerdos en frases limpias |
-| `ESTELA_MODEL` | El modelo que lee las sesiones |
-| `ESTELA_SECRET` | Firma de las cookies; si falta, se genera uno y se guarda en `data/` |
-| `ESTELA_DATA` | Dónde se guarda la base; por defecto `data/estela.json` |
-| `ESTELA_DEMO` | Con `1`, `npm run seed` funciona también con `next start` |
-
-## Hecho con
-
-Next.js 15, React 19 y TypeScript. El grafo usa three.js y `react-force-graph-3d`. Los botones, campos, diálogos y avisos de la app son de [affectUI](https://github.com/flohoeller/affectui), copiados sin cambios (licencia MIT en `components/ui/AFFECTUI-LICENSE`). Las ilustraciones isométricas de la landing son de [Illos](https://github.com/navedux/illos-free-illustrations) (licencia en `public/illos/LICENSE.md`), y los videos de fondo son clips de Pexels pasados por un filtro de puntos hecho a mano.
+## Por dentro
 
 ```
 app/                 landing, /entrar, /empezar, /app y la API en /api/v1
-components/landing/  la landing: video con filtro de puntos, vidrio e ilustraciones
-components/app/      el producto por dentro, con el grafo en GraphCanvas.tsx
+components/landing/  la landing: video con filtro de puntos e ilustraciones
+components/app/      el producto, con el grafo en GraphCanvas.tsx
 components/ui/       componentes de affectUI
-lib/                 store (archivo JSON), auth (scrypt y cookie firmada), memory (el núcleo)
+lib/                 store (JSON), auth (scrypt y cookie firmada), memory (el núcleo)
 scripts/             mcp.mjs (servidor MCP) y seed.mjs (datos de ejemplo)
-docs/                las capturas de este README
 ```
 
-## Límites conocidos
+Es un archivo JSON con una escritura a la vez, pensado para una sola compu. El siguiente paso para producción es Postgres con pgvector y búsqueda por embeddings.
 
-Es un archivo JSON con una escritura a la vez, pensado para correr en una sola compu. Para producción, el siguiente paso es Postgres con pgvector y búsqueda por significado con embeddings, en lugar de la lista de palabras relacionadas.
+<br />
 
----
+<div align="center">
 
-Hecho por Esteban Canales en Costa Rica. Empezó como Genio, un proyecto de ExpoTec 2025.
+*Hecho con Next.js 15, React 19, TypeScript, three.js, [affectUI](https://github.com/flohoeller/affectui) e ilustraciones de [Illos](https://github.com/navedux/illos-free-illustrations).*
+
+Esteban Canales · Costa Rica · Empezó como Genio en ExpoTec 2025
+
+© 2026
+
+</div>

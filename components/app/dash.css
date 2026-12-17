@@ -207,3 +207,4 @@
 
 /* diálogos opacos en toda la app */
 .ea .ui-dlg { --ui-dlg-scrim: rgba(0,0,0,.6); --ui-dlg-tray: var(--bg1); --ui-dlg-surface: var(--bg2); --ui-dlg-line: var(--bd); }
+

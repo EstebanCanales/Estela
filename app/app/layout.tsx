@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import "@/components/landing/landing.css";
 import "@/components/app/app.css";
 import "@/components/app/dash.css";
+import "@/components/app/v17.css";
 import { currentUser } from "@/lib/auth";
 import Side from "@/components/app/Side";
 import Palette from "@/components/app/Palette";

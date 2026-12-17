@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph3D, { type ForceGraphMethods } from "react-force-graph-3d";
 import * as THREE from "three";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 
 export type Node = {
   id: string;
@@ -22,16 +21,16 @@ export type Node = {
 };
 export type Link = { source: string | Node; target: string | Node; type: "ia" | "sesion" | "tema" };
 
-/** Colores de cada punto: la paleta de Estela, apagada; el color solo distingue. */
+/** Colores de cada punto: casi todo gris; el color solo distingue, sin brillar. */
 export const COLOR: Record<string, string> = {
-  yo: "#f2f1ef",
+  yo: "#ecebe9",
   ia: "#9bb6cb",
-  sesion: "#8f949b",
-  dato: "#d3dde5",
-  preferencia: "#a9bfcf",
-  decision: "#cbbfa9",
-  proyecto: "#b3aa9d",
-  persona: "#c2b4c6",
+  sesion: "#5d5f64",
+  dato: "#8a9197",
+  preferencia: "#7f8b95",
+  decision: "#938c80",
+  proyecto: "#88827a",
+  persona: "#8e8792",
 };
 
 /** Hacia dónde se juntan los recuerdos de cada tipo: cinco lóbulos alrededor del centro. */
@@ -44,22 +43,6 @@ const LOBE: Record<string, [number, number, number]> = {
 };
 
 const idOf = (v: string | Node) => (typeof v === "string" ? v : v.id);
-
-function glowTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const g = c.getContext("2d")!;
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, "rgba(255,255,255,1)");
-  r.addColorStop(0.12, "rgba(255,255,255,.9)");
-  r.addColorStop(0.3, "rgba(255,255,255,.25)");
-  r.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 
 function dotTexture() {
   const c = document.createElement("canvas");
@@ -76,7 +59,7 @@ function dotTexture() {
 function textSprite(text: string, color: string) {
   const c = document.createElement("canvas");
   const g = c.getContext("2d")!;
-  const font = "600 44px ui-monospace, SFMono-Regular, Menlo, monospace";
+  const font = "400 44px ui-monospace, SFMono-Regular, Menlo, monospace";
   g.font = font;
   const w = Math.ceil(g.measureText(text).width) + 16;
   c.width = w;
@@ -89,16 +72,13 @@ function textSprite(text: string, color: string) {
   t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.95 });
   const s = new THREE.Sprite(m);
-  const h = 6.4;
+  const h = 5.2;
   s.scale.set((h * w) / 64, h, 1);
   return s;
 }
 
-function gauss() {
-  return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-}
 
-type Mats = { core: THREE.SpriteMaterial; dust: THREE.PointsMaterial; sprite: THREE.Sprite; size: number; base: number; phase: number; label?: THREE.SpriteMaterial };
+type Mats = { core: THREE.SpriteMaterial; label?: THREE.SpriteMaterial; color: string };
 
 export default function GraphCanvas({
   data,
@@ -125,7 +105,7 @@ export default function GraphCanvas({
   const [hover, setHover] = useState<string | null>(null);
   const mats = useRef(new Map<string, Mats>());
   const fitted = useRef(false);
-  const tex = useMemo(() => ({ glow: glowTexture(), dot: dotTexture() }), []);
+  const tex = useMemo(() => ({ dot: dotTexture() }), []);
 
   // Copia propia del grafo: la librería escribe posiciones dentro de los objetos.
   const graph = useMemo(() => ({ nodes: data.nodes.map((n) => ({ ...n })), links: data.links.map((l) => ({ ...l })) }), [data]);
@@ -169,7 +149,7 @@ export default function GraphCanvas({
     return () => ro.disconnect();
   }, []);
 
-  // Escena: brillo suave, polvo de fondo, giro lento, lóbulos por tipo y puntos que respiran.
+  // Escena: sin brillo ni adornos; giro muy lento y lóbulos por tipo.
   useEffect(() => {
     const g = fg.current;
     if (!g || !size.w) return;
@@ -177,24 +157,9 @@ export default function GraphCanvas({
     if (scene.userData.estela) return;
     scene.userData.estela = true;
 
-    g.postProcessingComposer().addPass(new UnrealBloomPass(new THREE.Vector2(size.w, size.h), mini ? 0.5 : 0.6, 0.32, 0.22));
-
-    const n = mini ? 900 : 2600;
-    const pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const r = 260 + Math.random() * 520;
-      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-      pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th) * 0.6;
-      pos[i * 3 + 2] = r * Math.cos(ph);
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.3, map: tex.dot, color: "#e5e4e2", transparent: true, opacity: 0.35, depthWrite: false, sizeAttenuation: false })));
-
     const c = g.controls() as { autoRotate?: boolean; autoRotateSpeed?: number; enableDamping?: boolean; enableZoom?: boolean };
     c.autoRotate = true;
-    c.autoRotateSpeed = mini ? 0.6 : 0.35;
+    c.autoRotateSpeed = mini ? 0.35 : 0.18;
     c.enableDamping = true;
     if (mini) c.enableZoom = false;
 
@@ -217,20 +182,8 @@ export default function GraphCanvas({
     g.d3ReheatSimulation();
     g.cameraPosition({ x: 0, y: 60, z: 520 });
 
-    let raf = 0;
-    const breathe = (t: number) => {
-      for (const m of mats.current.values()) {
-        const s = m.size * (1 + Math.sin(t * 0.0016 + m.phase) * 0.09);
-        m.sprite.scale.set(s, s, 1);
-      }
-      raf = requestAnimationFrame(breathe);
-    };
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(breathe);
     const t = setTimeout(fit, 3000);
-    return () => {
-      clearTimeout(t);
-      cancelAnimationFrame(raf);
-    };
+    return () => clearTimeout(t);
     // fit y mini no cambian durante la vida del grafo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size.w, size.h, tex]);
@@ -244,9 +197,9 @@ export default function GraphCanvas({
       if (!m) continue;
       const on = lit ? lit.has(n.id) : near ? near.has(n.id) : true;
       const hot = n.id === hover || n.id === pick || (lit && lit.has(n.id));
-      m.core.opacity = on ? (hot ? 1 : m.base) : 0.1;
-      m.dust.opacity = on ? (hot ? 0.95 : 0.55) : 0.05;
-      if (m.label) m.label.opacity = on ? 0.85 : 0.15;
+      m.core.opacity = on ? 1 : 0.18;
+      m.core.color.set(hot ? (n.type === "ia" ? "#9bb6cb" : "#ecebe9") : m.color);
+      if (m.label) m.label.opacity = on ? 0.9 : 0.2;
     }
   }, [lit, pick, hover, graph, nbrs]);
 
@@ -271,34 +224,20 @@ export default function GraphCanvas({
 
   function nodeObject(n: Node) {
     const color = COLOR[n.type === "recuerdo" ? n.kind || "dato" : n.type];
-    const size = n.type === "yo" ? 22 : n.type === "ia" ? 13 : n.type === "sesion" ? 8 : 7 + Math.min(7, (n.recalls || 0) * 1.4);
+    const size = n.type === "yo" ? 7 : n.type === "ia" ? 4.6 : n.type === "sesion" ? 2.4 : 2.6 + Math.min(2.4, (n.recalls || 0) * 0.5);
     const group = new THREE.Group();
-    const core = new THREE.SpriteMaterial({ map: tex.glow, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: n.type === "recuerdo" ? 0.85 : 1 });
+    const core = new THREE.SpriteMaterial({ map: tex.dot, color, transparent: true, depthWrite: false });
     const sprite = new THREE.Sprite(core);
     sprite.scale.set(size, size, 1);
     group.add(sprite);
-    // Polvo alrededor de cada punto: más denso en lo que tiene más conexiones.
-    const deg = nbrs.get(n.id)?.size || 0;
-    const count = n.type === "yo" ? 420 : n.type === "ia" ? 180 : 40 + Math.min(140, deg * 22);
-    const spread = n.type === "yo" ? 16 : n.type === "ia" ? 10 : 6.5;
-    const pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = gauss() * spread;
-      pos[i * 3 + 1] = gauss() * spread;
-      pos[i * 3 + 2] = gauss() * spread;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const dust = new THREE.PointsMaterial({ size: 0.9, map: tex.dot, color, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
-    group.add(new THREE.Points(geo, dust));
     let label: THREE.SpriteMaterial | undefined;
     if (!mini && (n.type === "yo" || n.type === "ia")) {
-      const s = textSprite(n.type === "yo" ? "TÚ" : n.label.toUpperCase(), n.type === "yo" ? "#ecebe9" : "#a3a4a8");
-      s.position.set(0, -(size * 0.62 + 4), 0);
+      const s = textSprite(n.type === "yo" ? "tú" : n.label.toLowerCase(), n.type === "yo" ? "#c9c8c6" : "#8a8c91");
+      s.position.set(0, -(size * 0.5 + 4.5), 0);
       label = s.material;
       group.add(s);
     }
-    mats.current.set(n.id, { core, dust, sprite, size, base: core.opacity, phase: Math.random() * 6.28, label });
+    mats.current.set(n.id, { core, label, color });
     return group;
   }
 
@@ -310,9 +249,7 @@ export default function GraphCanvas({
           graphData={graph}
           width={size.w}
           height={size.h}
-          // Con el brillo activo, el color de fondo se aclara una vez más al salir;
-          // este casi negro termina viéndose como el fondo de la app (#0b0b0c).
-          backgroundColor="#010101"
+          backgroundColor={mini ? "#171717" : "#121212"}
           showNavInfo={false}
           controlType="orbit"
           nodeThreeObject={nodeObject}
@@ -323,15 +260,9 @@ export default function GraphCanvas({
             if (!alive(s.id) || !alive(t.id)) return false;
             return !(s.type === "recuerdo" && off?.has(s.kind || "")) && !(t.type === "recuerdo" && off?.has(t.kind || ""));
           }}
-          linkColor={(l) => (linkOn(l) ? (l.type === "tema" ? "rgba(155,182,203,0.55)" : "rgba(229,228,226,0.3)") : "rgba(229,228,226,0.035)")}
+          linkColor={(l) => (linkOn(l) ? ((hover || pick || lit) ? "rgba(236,235,233,0.45)" : "rgba(236,235,233,0.13)") : "rgba(236,235,233,0.03)")}
           linkWidth={0}
-          linkOpacity={0.5}
-          linkCurvature={(l) => (l.type === "tema" ? 0.22 : 0.06)}
-          linkCurveRotation={(l) => { const s = idOf(l.source) + idOf(l.target); return (s.charCodeAt(s.length - 1) % 6) * 0.5; }}
-          linkDirectionalParticles={(l) => (linkOn(l) ? (l.type === "tema" ? 1 : 2) : 0)}
-          linkDirectionalParticleWidth={1.1}
-          linkDirectionalParticleSpeed={0.0045}
-          linkDirectionalParticleColor={(l) => (l.type === "tema" ? "#9bb6cb" : "#e5e4e2")}
+          linkOpacity={1}
           enableNodeDrag={false}
           warmupTicks={80}
           cooldownTicks={160}
