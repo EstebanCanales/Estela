@@ -8,6 +8,7 @@ import { api, ago, KIND_LABEL, type Memory } from "./api";
 import { PageHead, Source, changed } from "./bits";
 import { Button } from "@/components/ui/button";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
+import { IcArrowLeft, IcTrash } from "./icons";
 
 type Data = { session: { id: string; title: string; source: string; text: string; createdAt: string; memoryIds: string[] }; memories: Memory[] };
 const MINE = /^\s*(usuario|user|yo|human|humano|cliente)\s*:/i;
@@ -91,8 +92,8 @@ export default function SessionDetail({ id }: { id: string }) {
         }
         actions={
           <>
-            <Button variant="ghost" size="sm" onClick={() => router.push("/app/sesiones")}>Volver</Button>
-            <Button variant="ghost" size="sm" className="sd-del" onClick={() => setSure(true)}>Borrar…</Button>
+            <Button variant="ghost" size="sm" className="sd-del" icon={<IcTrash size={14} />} onClick={() => setSure(true)}>Borrar…</Button>
+            <Button variant="secondary" size="sm" icon={<IcArrowLeft size={14} />} onClick={() => router.push("/app/sesiones")}>Volver</Button>
           </>
         }
       />

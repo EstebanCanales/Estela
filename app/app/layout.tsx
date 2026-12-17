@@ -3,6 +3,7 @@ import "@/components/landing/landing.css";
 import "@/components/app/app.css";
 import "@/components/app/dash.css";
 import "@/components/app/v17.css";
+import "@/components/app/v18.css";
 import { currentUser } from "@/lib/auth";
 import Side from "@/components/app/Side";
 import Palette from "@/components/app/Palette";
@@ -19,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="ea-shell">
         <Side name={user.name} email={user.email} />
         <div className="ea-frame">
-          <Topbar />
+          <Topbar name={user.name} email={user.email} />
           <div className="ea-main">{children}</div>
         </div>
       </div>

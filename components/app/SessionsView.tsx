@@ -239,6 +239,12 @@ function Inner() {
               </table>
             </div>
           )}
+          {!!sessions?.length && (
+            <footer className="ea-tfoot sv-foot">
+              <span>{plural(sessions.length, "sesión", "sesiones")}</span>
+              <span>{plural(sessions.reduce((a, x) => a + x.memoryIds.length, 0), "recuerdo salió", "recuerdos salieron")} de ellas</span>
+            </footer>
+          )}
         </section>
       </div>
     </>

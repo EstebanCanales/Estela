@@ -50,7 +50,10 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
   return (
     <>
       <header className="ea-drawer__head">
-        <KindBadge kind={m.kind} />
+        <span className="ea-drawer__ttl">
+          <b>Recuerdo</b>
+          <KindBadge kind={m.kind} />
+        </span>
         <button type="button" className="ea-ibtn" onClick={onClose} aria-label="Cerrar" title="Cerrar"><IcClose /></button>
       </header>
 
@@ -66,7 +69,8 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
         <div><dt>Viene de</dt><dd><Source name={m.source} size={18} />{m.source}</dd></div>
         <div><dt>Lo usaron tus IAs</dt><dd>{m.recalls ? `${m.recalls} ${m.recalls === 1 ? "vez" : "veces"}` : "Todavía no"}</dd></div>
         <div><dt>Guardado</dt><dd>{date(m.createdAt)}</dd></div>
-        <div><dt>Última vez</dt><dd>{ago(m.updatedAt)}</dd></div>
+        <div><dt>{m.history.length ? "Corregido" : "Última vez"}</dt><dd>{ago(m.updatedAt)}{m.history.length > 1 ? ` · ${m.history.length} veces` : ""}</dd></div>
+        <div><dt>ID</dt><dd className="ea-drawer__id" title={m.id}>{m.id}</dd></div>
       </dl>
 
       {m.sessionId && (
@@ -93,8 +97,8 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
           <Button variant="secondary" size="sm" onClick={() => setEdit(m.text)}>Corregir</Button>
         ) : (
           <>
+            <Button variant="secondary" size="sm" onClick={() => setEdit(null)}>Cancelar</Button>
             <Button size="sm" onClick={save} disabled={!edit.trim()}>Guardar</Button>
-            <Button variant="ghost" size="sm" onClick={() => setEdit(null)}>Cancelar</Button>
           </>
         )}
         <AlertDialog

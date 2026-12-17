@@ -35,6 +35,7 @@ export const IcSearch = (p: P) => <I {...p}><circle cx="7.25" cy="7.25" r="4.25"
 export const IcPlus = (p: P) => <I {...p}><path d="M8 3.5v9M3.5 8h9" /></I>;
 export const IcClose = (p: P) => <I {...p}><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></I>;
 export const IcLogout = (p: P) => <I {...p}><path d="M6.5 2.75h-2a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h2" /><path d="M10.5 5.25 13.25 8l-2.75 2.75M13.25 8H6.5" /></I>;
+export const IcArrowLeft = (p: P) => <I {...p}><path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" /></I>;
 export const IcArrowRight = (p: P) => <I {...p}><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" /></I>;
 export const IcEnter = (p: P) => <I {...p}><path d="M12.5 3.5v4.25a1.5 1.5 0 0 1-1.5 1.5H4" /><path d="M6.5 6.5 3.75 9.25 6.5 12" /></I>;
 export const IcEdit = (p: P) => <I {...p}><path d="M10.25 3.25 12.75 5.75 6 12.5H3.5V10Z" /></I>;
