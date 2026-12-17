@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { aiName } from "./api";
 
 export type Node = {
   id: string;
@@ -341,7 +342,7 @@ export default function GraphCanvas({
                     className={`eg-label eg-label--${n.type}`}
                     data-hot={hot(n.id) || undefined}
                   >
-                    {n.type === "yo" ? "tú" : n.type === "ia" ? n.label.toLowerCase() : trunc(n.label, horiz ? 130 : L.cols[3] - L.cols[2] - 44)}
+                    {n.type === "yo" ? "Tú" : n.type === "ia" ? aiName(n.label) : trunc(n.label, horiz ? 130 : L.cols[3] - L.cols[2] - 44)}
                   </text>
                 )}
               </g>

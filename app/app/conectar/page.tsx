@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import ConnectView from "@/components/app/ConnectView";
+export const metadata = { title: "Conectar · Estela" };
 
 // El servidor MCP corre en la compu de la persona, no aquí: la ruta va relativa a una copia
 // del repo (`node ./scripts/mcp.mjs` desde la carpeta de Estela). Nunca se muestra la ruta

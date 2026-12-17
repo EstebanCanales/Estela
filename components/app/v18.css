@@ -229,3 +229,17 @@
   :root .ea .ea-yx__danger .ea-set { grid-template-columns: minmax(0, 1fr); }
   :root .ea .ea-yx__danger .ea-set__acts { justify-content: flex-start; }
 }
+
+/* ───────── teléfono: pestañas que caben y avisan si se desplazan ───────── */
+@media (max-width: 860px) {
+  :root .ea .ea-side { overflow: visible; gap: 4px; padding: 8px 0 8px 10px; }
+  :root .ea .ea-side__brand { flex: none; display: grid; place-items: center; width: 30px; height: 34px; margin: 0; padding: 0; }
+  :root .ea .ea-side__brand .gx-wordmark { display: none; }
+  :root .ea .ea-nav { flex: 1; min-width: 0; gap: 0; padding-right: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  :root .ea .ea-nav::-webkit-scrollbar { display: none; }
+  :root .ea .ea-nav a { flex: none; white-space: nowrap; padding: 0 8px; font-size: 12.5px; }
+  :root .ea .ea-nav .ea-nav__menu { display: none; }
+  :root .ea .ea-nav[data-end="1"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  :root .ea .ea-nav[data-start="1"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px); mask-image: linear-gradient(to right, transparent, #000 36px); }
+  :root .ea .ea-nav[data-start="1"][data-end="1"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+}

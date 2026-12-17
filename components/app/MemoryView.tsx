@@ -6,7 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import MiniGraph from "./MiniGraph";
 import Link from "next/link";
 import MemoryDrawer from "./MemoryDrawer";
-import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { api, ago, errMsg, plural, KIND_LABEL, type Memory } from "./api";
 import { Count, KindBadge, PageHead, Panel, Source, changed, useStats } from "./bits";
 import { IcSearch } from "./icons";
 import { Dialog } from "@/components/ui/dialog";
@@ -36,6 +36,9 @@ function Inner() {
   const [adding, setAdding] = useState("");
   const [addKind, setAddKind] = useState<Memory["kind"]>("dato");
   const [err, setErr] = useState("");
+  const [askErr, setAskErr] = useState("");
+  const [addErr, setAddErr] = useState("");
+  const [addBusy, setAddBusy] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [week, setWeek] = useState(0);
   const openId = params.get("m");
@@ -47,35 +50,49 @@ function Inner() {
           const since = Date.now() - 7 * 864e5;
           setWeek(r.memories.filter((m) => +new Date(m.createdAt) > since).length);
           setMemories(r.memories);
+          setErr("");
         })
-        .catch((e) => setErr(e.message)),
+        .catch((e) => setErr(errMsg(e))),
     [],
   );
   useEffect(() => void load(), [load]);
 
   const pick = useCallback((id: string | null) => router.replace(id ? `/app?m=${id}` : "/app", { scroll: false }), [router]);
 
+  // peek=1: probar desde aquí no cuenta como una consulta de una IA ni cambia las cifras.
   async function ask(e?: React.FormEvent, text = q) {
     e?.preventDefault();
     if (!text.trim()) return setHits(null);
     setQ(text);
+    setAskErr("");
     const at = Date.now();
     setCall({ q: text, at });
-    const r = await api<{ memories: Hit[] }>(`/api/v1/recall?q=${encodeURIComponent(text)}&limit=5`);
-    setHits(r.memories);
-    setAsked(text);
-    setCall({ q: text, at, ms: Math.max(1, Date.now() - at) });
-    load();
-    changed();
+    try {
+      const r = await api<{ memories: Hit[] }>(`/api/v1/recall?peek=1&q=${encodeURIComponent(text)}&limit=5`);
+      setHits(r.memories);
+      setAsked(text);
+      setCall({ q: text, at, ms: Math.max(1, Date.now() - at) });
+    } catch (e) {
+      setCall(null);
+      setAskErr(errMsg(e));
+    }
   }
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (adding.trim().length < 3) return;
-    await api("/api/v1/memories", { method: "POST", json: { text: adding, kind: addKind, source: "Escrito a mano" } });
-    setAdding("");
-    setAddOpen(false);
-    load();
-    changed();
+    if (addBusy || adding.trim().length < 3) return;
+    setAddErr("");
+    setAddBusy(true);
+    try {
+      await api("/api/v1/memories", { method: "POST", json: { text: adding, kind: addKind, source: "Escrito a mano" } });
+      setAdding("");
+      setAddOpen(false);
+      load();
+      changed();
+    } catch (e) {
+      setAddErr(errMsg(e));
+    } finally {
+      setAddBusy(false);
+    }
   }
 
   const hitSet = useMemo(() => new Set(hits?.map((h) => h.id) || []), [hits]);
@@ -161,6 +178,7 @@ function Inner() {
                 <Button type="submit" size="sm" variant="secondary" disabled={q.trim().length < 2}>Recordar</Button>
               </form>
               <div className="ea-mask__body ea-scroll">
+                {askErr && <p className="ea-err" role="alert">{askErr}</p>}
                 {!hits && (
                   <div className="ea-mask__try">
                     <p>Prueba con</p>
@@ -237,7 +255,7 @@ function Inner() {
               </table>
             </div>
             <footer className="ea-tfoot">
-              <span>{shown.length === memories.length ? `${memories.length} recuerdos` : `${shown.length} de ${memories.length} recuerdos`}</span>
+              <span>{shown.length === memories.length ? plural(memories.length, "recuerdo", "recuerdos") : `${shown.length} de ${plural(memories.length, "recuerdo", "recuerdos")}`}</span>
               {stats?.corrected ? <span>{stats.corrected} {stats.corrected === 1 ? "corregido" : "corregidos"} a mano o por una sesión nueva</span> : null}
             </footer>
           </section>
@@ -246,19 +264,20 @@ function Inner() {
 
       <Dialog
         open={addOpen}
-        onOpenChange={setAddOpen}
+        onOpenChange={(o) => { setAddOpen(o); if (!o) setAddErr(""); }}
         title="Nuevo recuerdo"
         description="Escríbelo como se lo dirías a tu IA. Queda guardado como escrito a mano."
         footer={
           <>
             <Button variant="secondary" size="sm" onClick={() => setAddOpen(false)}>Cancelar</Button>
-            <Button type="submit" size="sm" form="nuevo-recuerdo" disabled={adding.trim().length < 3}>Guardar recuerdo</Button>
+            <Button type="submit" size="sm" form="nuevo-recuerdo" loading={addBusy} disabled={adding.trim().length < 3}>Guardar recuerdo</Button>
           </>
         }
       >
         <form id="nuevo-recuerdo" onSubmit={add} className="flex flex-col gap-3">
-          <TextField label="Recuerdo" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="Prefiere respuestas cortas" autoFocus />
+          <TextField label="Recuerdo" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="Prefiere respuestas cortas" autoFocus hint={adding.trim() && adding.trim().length < 3 ? "Escribe al menos 3 letras para guardarlo." : undefined} />
           <Select label="Tipo" value={addKind} onChange={(v) => setAddKind(v as Memory["kind"])} options={KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
+          {addErr && <p className="ea-err" role="alert">{addErr}</p>}
         </form>
       </Dialog>
 

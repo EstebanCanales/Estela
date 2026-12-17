@@ -127,6 +127,8 @@ export type AlertDialogProps = Shared & {
   onCancel?: () => void;
   /** A red confirm button – for things that can't be undone */
   danger?: boolean;
+  /** Keeps the confirm button off until the content is valid, e.g. a typed confirmation */
+  confirmDisabled?: boolean;
 };
 
 export function AlertDialog({
@@ -146,6 +148,7 @@ export function AlertDialog({
   onConfirm,
   onCancel,
   danger,
+  confirmDisabled,
   ...rest
 }: AlertDialogProps) {
   const [isOpen, setOpen, opener] = useOpenState(open, defaultOpen, onOpenChange);
@@ -157,7 +160,7 @@ export function AlertDialog({
     setOpen(false);
   };
   const confirm = async () => {
-    if (busy) return;
+    if (busy || confirmDisabled) return;
     const result = onConfirm?.();
     if (!result || typeof (result as Promise<unknown>).then !== "function") return setOpen(false);
     setBusy(true);
@@ -199,6 +202,7 @@ export function AlertDialog({
               data-tone={danger ? "danger" : "primary"}
               data-busy={busy || undefined}
               aria-disabled={busy || undefined}
+              disabled={(confirmDisabled && !busy) || undefined}
               onClick={confirm}
             >
               <span className="ui-dlg__btn-label">{confirmLabel}</span>
@@ -691,13 +695,13 @@ const css = /* css */ `
   box-shadow: 0 0 0 1px var(--ui-dlg-ring), 0 2px 4px rgba(0, 0, 0, 0.1);
   color: var(--ui-dlg-on-dark);
 }
-.ui-dlg__btn[data-tone="primary"]:hover {
+.ui-dlg__btn[data-tone="primary"]:hover:not(:disabled) {
   background:
     linear-gradient(var(--ui-dlg-dark-hover-top), var(--ui-dlg-dark-hover-bottom)) padding-box,
     linear-gradient(var(--ui-dlg-edge-top), var(--ui-dlg-edge-bottom)) border-box;
 }
 .ui-dlg__btn[data-tone="danger"] { border-color: transparent; background: var(--ui-dlg-danger-bg); box-shadow: none; color: var(--ui-dlg-danger); }
-.ui-dlg__btn[data-tone="danger"]:hover { background: var(--ui-dlg-danger-bg-hover); }
+.ui-dlg__btn[data-tone="danger"]:hover:not(:disabled) { background: var(--ui-dlg-danger-bg-hover); }
 .ui-dlg__btn:active:not(:disabled):not([data-busy]) { transform: scale(0.97); }
 .ui-dlg__btn:disabled { opacity: 0.4; cursor: default; }
 .ui-dlg__btn-label { overflow: hidden; text-overflow: ellipsis; line-height: 20px; }

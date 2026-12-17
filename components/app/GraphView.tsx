@@ -4,7 +4,7 @@ import "./graph.css";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { aiName, api, ago, errMsg, plural, KIND_LABEL, type Memory } from "./api";
 import { PageHead, Source } from "./bits";
 import { IcSearch, IcClose } from "./icons";
 import type { Node, Link as GLink } from "./GraphCanvas";
@@ -24,9 +24,12 @@ export default function GraphView() {
   const [pick, setPick] = useState<Node | null>(null);
   const [until, setUntil] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [err, setErr] = useState("");
 
   useEffect(() => {
-    api<{ nodes: Node[]; links: GLink[] }>("/api/v1/graph").then(setData).catch(() => setData({ nodes: [], links: [] }));
+    api<{ nodes: Node[]; links: GLink[] }>("/api/v1/graph")
+      .then((r) => setData({ ...r, nodes: r.nodes.map((n) => (n.type === "ia" ? { ...n, label: aiName(n.label) } : n)) }))
+      .catch((e) => setErr(errMsg(e)));
   }, []);
 
   const lit = useMemo(() => {
@@ -88,10 +91,12 @@ export default function GraphView() {
             <GraphCanvas data={data} lit={lit} off={off} pick={pick?.id ?? null} onPick={setPick} until={until} />
           ) : data ? (
             <div className="eg-wait">Guarda una sesión y aquí aparece tu grafo.</div>
+          ) : err ? (
+            <div className="eg-wait ea-err" role="alert">{err}</div>
           ) : null}
           <div className="eg-hud">
-            <span>{memCount} recuerdos</span>
-            <span>{linkCount} conexiones entre temas</span>
+            <span>{plural(memCount, "recuerdo", "recuerdos")}</span>
+            <span>{plural(linkCount, "conexión", "conexiones")} entre temas</span>
           </div>
           {span && span.to > span.from && (
             <div className="eg-time">
@@ -148,7 +153,7 @@ export default function GraphView() {
                 <p className="eg-pick__text">{pick.label}</p>
                 {pick.type !== "yo" && (
                   <p className="eg-pick__meta">
-                    {pick.source && <><Source name={pick.source} size={16} /> {pick.source}</>}
+                    {pick.source && <><Source name={pick.source} size={16} /> {aiName(pick.source)}</>}
                     {pick.at && <> · {ago(pick.at)}</>}
                     {pick.type === "recuerdo" && <> · usado {pick.recalls || 0} {pick.recalls === 1 ? "vez" : "veces"}</>}
                   </p>

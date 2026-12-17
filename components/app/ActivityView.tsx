@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { api } from "./api";
+import { api, errMsg, plural } from "./api";
 import { PageHead, Source, who } from "./bits";
 import { ToolCallCard } from "@/components/ui/tool-call-card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -49,7 +49,12 @@ export default function ActivityView() {
   const [data, setData] = useState<{ events: Ev[]; days: Record<string, number>; now: number } | null>(null);
   const [f, setF] = useState<(typeof FILTERS)[number]["id"]>("todo");
   const [via, setVia] = useState<string | null>(null);
-  useEffect(() => void api<{ events: Ev[]; days: Record<string, number> }>("/api/v1/activity?limit=300").then((r) => setData({ ...r, now: Date.now() })), []);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    api<{ events: Ev[]; days: Record<string, number> }>("/api/v1/activity?limit=300")
+      .then((r) => setData({ ...r, now: Date.now() }))
+      .catch((e) => setErr(errMsg(e)));
+  }, []);
 
   const vias = useMemo(() => [...new Set((data?.events || []).map((e) => e.via))], [data]);
   const types = FILTERS.find((x) => x.id === f)!.types as readonly string[] | null;
@@ -77,6 +82,7 @@ export default function ActivityView() {
   return (
     <>
       <PageHead title="Actividad" desc="Cada vez que una IA pregunta, guarda o corrige algo, queda aquí con su llave." />
+      {err && <p className="ea-err" role="alert">{err}</p>}
 
       <section className="ea-panel ea-ax" style={{ visibility: data ? undefined : "hidden" }}>
         <div className="ea-ax__cell">
@@ -146,7 +152,7 @@ export default function ActivityView() {
                     const tool = e.type === "consulta" ? "recall" : "save_session";
                     const args = e.type === "consulta" ? { query: e.text } : { title: e.text };
                     const result = e.type === "consulta"
-                      ? (e.hits?.length ? e.hits.map((h) => ({ kind: h.kind, text: h.text })) : `${e.n || 0} recuerdos`)
+                      ? (e.hits?.length ? e.hits.map((h) => ({ kind: h.kind, text: h.text })) : plural(e.n || 0, "recuerdo", "recuerdos"))
                       : { nuevos: e.n || 0 };
                     return (
                       <li key={e.id} className="ea-ax__call">

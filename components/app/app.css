@@ -84,6 +84,7 @@
 .ea-auth { position: relative; min-height: 100vh; display: grid; place-items: center; padding: 40px 20px; overflow: hidden; }
 .ea-auth__bg { position: absolute; inset: 0; opacity: .55; }
 .ea-auth__bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgba(10,10,10,.2), rgba(10,10,10,.95)); }
+.ea-auth__err { margin: 0 0 4px; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.4; color: #f0b0b0; background: rgba(226, 110, 110, .1); box-shadow: inset 0 0 0 1px rgba(226, 110, 110, .3); }
 .ea-auth__card { position: relative; z-index: 2; width: min(420px, 100%); padding: 38px 34px 32px; }
 
 @media (max-width: 860px) {

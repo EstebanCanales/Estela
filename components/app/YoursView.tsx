@@ -2,7 +2,7 @@
 import "./v16-pages.css";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, KIND_LABEL, type Memory } from "./api";
+import { api, errMsg, plural, KIND_LABEL, type Memory } from "./api";
 import { PageHead, Panel, changed, useStats } from "./bits";
 import { AlertDialog } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
@@ -16,6 +16,7 @@ export default function YoursView({ name, email }: { name: string; email: string
   const [done, setDone] = useState<number | null>(null);
   const [err, setErr] = useState("");
 
+  // Si falla, el error se ve dentro del diálogo y el diálogo sigue abierto para intentar otra vez.
   async function wipe() {
     if (typed !== "BORRAR") throw new Error("Escribe BORRAR");
     setErr("");
@@ -24,13 +25,14 @@ export default function YoursView({ name, email }: { name: string; email: string
       setDone(r.deleted);
       setTyped("");
       changed();
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(errMsg(e));
+      throw e;
     }
   }
 
   async function out() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     router.replace("/");
     router.refresh();
   }
@@ -101,18 +103,18 @@ export default function YoursView({ name, email }: { name: string; email: string
                 <h3>Borrar toda mi memoria</h3>
                 <p>Se van recuerdos, sesiones y actividad. Tu cuenta y tus llaves se quedan. No se puede deshacer.</p>
                 {done !== null && <p className="ea-yx__done">Listo. Borraste {done} {done === 1 ? "recuerdo" : "recuerdos"}. Tu memoria está vacía.</p>}
-                {err && <p className="ea-err mt-2">{err}</p>}
               </div>
               <div className="ea-set__acts">
                 <AlertDialog
                   trigger={<Button variant="destructive" size="sm">Borrar todo</Button>}
                   title="¿Borrar toda tu memoria?"
-                  description={`Se van ${stats?.memories ?? 0} recuerdos, ${stats?.sessions ?? 0} sesiones y toda la actividad. No se puede deshacer.`}
+                  description={`Se van ${plural(stats?.memories ?? 0, "recuerdo", "recuerdos")}, ${plural(stats?.sessions ?? 0, "sesión", "sesiones")} y toda la actividad. No se puede deshacer.`}
                   confirmLabel="Borrar todo"
                   cancelLabel="Dejarla"
                   danger
                   onConfirm={wipe}
-                  onCancel={() => setTyped("")}
+                  confirmDisabled={typed !== "BORRAR"}
+                  onCancel={() => { setTyped(""); setErr(""); }}
                 >
                   <TextField
                     label="Escribe BORRAR para confirmar"
@@ -121,6 +123,7 @@ export default function YoursView({ name, email }: { name: string; email: string
                     autoComplete="off"
                     error={typed && !"BORRAR".startsWith(typed) ? "Tiene que decir BORRAR, en mayúsculas." : undefined}
                   />
+                  {err && <p className="ea-err mt-2" role="alert">{err}</p>}
                 </AlertDialog>
               </div>
             </div>
