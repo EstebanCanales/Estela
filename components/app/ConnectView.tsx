@@ -3,7 +3,7 @@ import "./v16-pages.css";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, ago } from "./api";
+import { api, ago, errMsg } from "./api";
 import { PageHead, Source, changed } from "./bits";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Button } from "@/components/ui/button";
@@ -25,26 +25,50 @@ const SETUPS = [
 export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: string }) {
   const [keys, setKeys] = useState<Key[]>([]);
   const [name, setName] = useState("");
-  const [fresh, setFresh] = useState<string | null>(null);
+  // La llave recién creada: el token completo solo se ve ahora; con su id se quita si la revocas.
+  const [fresh, setFresh] = useState<{ id?: string; token: string } | null>(null);
   const [setup, setSetup] = useState<(typeof SETUPS)[number]["value"]>("mcp");
-  const load = () => api<{ keys: Key[] }>("/api/v1/keys").then((r) => setKeys(r.keys));
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [revokeErr, setRevokeErr] = useState("");
+  const load = () =>
+    api<{ keys: Key[] }>("/api/v1/keys")
+      .then((r) => setKeys(r.keys))
+      .catch((e) => setErr(errMsg(e)));
   useEffect(() => void load(), []);
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
-    const r = await api<{ token: string }>("/api/v1/keys", { method: "POST", json: { name: name || "Mi llave" } });
-    setFresh(r.token);
-    setName("");
-    load();
-    changed();
+    if (busy || !name.trim()) return;
+    setErr("");
+    setBusy(true);
+    try {
+      const r = await api<{ token: string; key?: { id: string }; id?: string }>("/api/v1/keys", { method: "POST", json: { name: name.trim() } });
+      setFresh({ id: r.key?.id ?? r.id, token: r.token });
+      setName("");
+      load();
+      changed();
+    } catch (e) {
+      setErr(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
   }
-  async function revoke(id: string) {
-    await api(`/api/v1/keys/${id}`, { method: "DELETE" });
+  async function revoke(k: Key) {
+    setRevokeErr("");
+    try {
+      await api(`/api/v1/keys/${k.id}`, { method: "DELETE" });
+    } catch (e) {
+      setRevokeErr(errMsg(e));
+      throw e;
+    }
+    // Si era la llave nueva, deja de mostrarse: ya no sirve.
+    setFresh((f) => (f && (f.id === k.id || f.token.startsWith(k.prefix)) ? null : f));
     load();
     changed();
   }
 
-  const key = fresh || "est_tu_llave";
+  const key = fresh?.token || "est_tu_llave";
   const mcp = JSON.stringify(
     { mcpServers: { estela: { command: "node", args: [mcpPath], env: { ESTELA_URL: base, ESTELA_KEY: key } } } },
     null,
@@ -63,14 +87,15 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
           </header>
           <form onSubmit={create} className="ea-cx__new">
             <TextField className="min-w-0 flex-1" aria-label="Para qué es la llave" size="sm" value={name} onChange={(e) => setName(e.target.value)} placeholder="Para qué es, por ejemplo Claude Desktop" />
-            <Button type="submit" size="sm" disabled={!name.trim()}>Crear llave</Button>
+            <Button type="submit" size="sm" loading={busy} disabled={!name.trim()}>Crear llave</Button>
           </form>
+          {err && <p className="ea-err ea-cx__err" role="alert">{err}</p>}
           {fresh && (
             <div className="ea-cx__fresh">
               <TextField
                 label="Tu llave nueva"
                 hint="Cópiala ahora. No se vuelve a mostrar."
-                value={fresh}
+                value={fresh.token}
                 readOnly
                 copyable
                 size="sm"
@@ -90,14 +115,17 @@ export default function ConnectView({ base, mcpPath }: { base: string; mcpPath: 
                   <small title={`Creada ${ago(k.createdAt)}${k.lastUsedAt ? `, usada ${ago(k.lastUsedAt)}` : ", sin usar"}`}><code>{k.prefix}…</code> · {k.lastUsedAt ? `usada ${ago(k.lastUsedAt)}` : `sin usar · creada ${ago(k.createdAt)}`}</small>
                 </div>
                 <AlertDialog
-                  trigger={<Button variant="ghost" size="sm" className="ea-cx__revoke">Revocar</Button>}
+                  trigger={<Button variant="secondary" size="sm" className="ea-cx__revoke">Revocar</Button>}
                   title={`¿Revocar la llave de ${k.name}?`}
                   description="Esa IA deja de poder leer y guardar en tu memoria desde ya. Tus recuerdos se quedan."
                   confirmLabel="Revocar llave"
                   cancelLabel="Dejarla"
                   danger
-                  onConfirm={() => revoke(k.id)}
-                />
+                  onConfirm={() => revoke(k)}
+                  onCancel={() => setRevokeErr("")}
+                >
+                  {revokeErr && <p className="ea-err" role="alert">{revokeErr}</p>}
+                </AlertDialog>
               </li>
             ))}
             {keys.length === 0 && <li className="ea-cx__empty">Todavía no hay llaves. Crea una para tu primera IA.</li>}

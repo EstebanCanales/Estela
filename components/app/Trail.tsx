@@ -136,7 +136,7 @@ export default function Trail({ memories, hits, onPick }: { memories: Memory[]; 
 
   return (
     <div ref={wrap} className="ea-trail ea-glass">
-      <canvas ref={canvas} aria-label={`Tu estela: ${memories.length} recuerdos`} role="img" />
+      <canvas ref={canvas} aria-label={`Tu estela: ${memories.length} ${memories.length === 1 ? "recuerdo" : "recuerdos"}`} role="img" />
       {tip && (
         <div className="ea-tip" style={{ left: tip.x, top: tip.y }}>
           {tip.text}

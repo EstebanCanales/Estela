@@ -2,7 +2,7 @@
 import { AlertDialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, ago, type Memory } from "./api";
+import { api, ago, errMsg, type Memory } from "./api";
 import { KindBadge, Source, changed } from "./bits";
 import { Button } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/text-area";
@@ -12,11 +12,18 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "num
 
 /** El detalle de un recuerdo: de dónde vino, cuántas veces lo usaron y cómo cambió. */
 export default function MemoryDrawer({ memory, onClose, onChange }: { memory: Memory | null; onClose: () => void; onChange: () => void }) {
+  // Escape cierra el detalle solo mientras está abierto y no hay un diálogo encima.
+  const isOpen = !!memory;
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    if (!isOpen) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector("dialog[open], .ea-pal")) return;
+      onClose();
+    };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   return (
     <div className={`ea-drawer ${memory ? "is-open" : ""}`} aria-hidden={!memory}>
@@ -30,18 +37,37 @@ export default function MemoryDrawer({ memory, onClose, onChange }: { memory: Me
 
 function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChange: () => void }) {
   const [edit, setEdit] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  const [delErr, setDelErr] = useState("");
+  const [busy, setBusy] = useState(false);
   const memory = m;
+  const short = edit !== null && edit.trim().length < 3;
 
   async function save() {
-    if (!memory || !edit || edit.trim().length < 3) return;
-    await api(`/api/v1/memories/${memory.id}`, { method: "PATCH", json: { text: edit } });
-    setEdit(null);
-    onChange();
-    changed();
+    if (!memory || edit === null || short || busy) return;
+    setErr("");
+    setBusy(true);
+    try {
+      await api(`/api/v1/memories/${memory.id}`, { method: "PATCH", json: { text: edit } });
+      setEdit(null);
+      onChange();
+      changed();
+    } catch (e) {
+      setErr(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
   }
+  // Si falla, el error queda en el diálogo y el diálogo sigue abierto.
   async function del() {
     if (!memory) return;
-    await api(`/api/v1/memories/${memory.id}`, { method: "DELETE" });
+    setDelErr("");
+    try {
+      await api(`/api/v1/memories/${memory.id}`, { method: "DELETE" });
+    } catch (e) {
+      setDelErr(errMsg(e));
+      throw e;
+    }
     onClose();
     onChange();
     changed();
@@ -61,7 +87,17 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
         <p className="ea-drawer__text">{m.text}</p>
       ) : (
         <div className="ea-drawer__edit">
-          <TextArea label="Corregir el recuerdo" value={edit} onChange={(e) => setEdit(e.target.value)} minRows={3} maxRows={8} onSubmitShortcut={save} autoFocus />
+          <TextArea
+            label="Corregir el recuerdo"
+            value={edit}
+            onChange={(e) => setEdit(e.target.value)}
+            minRows={3}
+            maxRows={8}
+            onSubmitShortcut={save}
+            autoFocus
+            hint={short ? "Escribe al menos 3 letras para guardarlo." : undefined}
+            error={err || undefined}
+          />
         </div>
       )}
 
@@ -97,8 +133,8 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
           <Button variant="secondary" size="sm" onClick={() => setEdit(m.text)}>Corregir</Button>
         ) : (
           <>
-            <Button variant="secondary" size="sm" onClick={() => setEdit(null)}>Cancelar</Button>
-            <Button size="sm" onClick={save} disabled={!edit.trim()}>Guardar</Button>
+            <Button variant="secondary" size="sm" onClick={() => { setEdit(null); setErr(""); }}>Cancelar</Button>
+            <Button size="sm" onClick={save} loading={busy} disabled={short} title={short ? "Escribe al menos 3 letras" : undefined}>Guardar</Button>
           </>
         )}
         <AlertDialog
@@ -109,7 +145,10 @@ function Body({ m, onClose, onChange }: { m: Memory; onClose: () => void; onChan
           cancelLabel="Dejarlo"
           danger
           onConfirm={del}
-        />
+          onCancel={() => setDelErr("")}
+        >
+          {delErr && <p className="ea-err" role="alert">{delErr}</p>}
+        </AlertDialog>
       </footer>
     </>
   );

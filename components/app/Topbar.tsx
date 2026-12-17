@@ -24,7 +24,7 @@ function Me({ name, email }: { name: string; email: string }) {
     };
   }, [open]);
   async function out() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     router.replace("/");
     router.refresh();
   }

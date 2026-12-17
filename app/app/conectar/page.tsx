@@ -1,6 +1,7 @@
 import path from "node:path";
 import { headers } from "next/headers";
 import ConnectView from "@/components/app/ConnectView";
+export const metadata = { title: "Conectar · Estela" };
 
 export default async function Page() {
   const h = await headers();

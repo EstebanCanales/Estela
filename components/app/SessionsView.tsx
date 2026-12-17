@@ -4,7 +4,7 @@ import "./v16-sessions.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { api, ago, errMsg, plural, userPreview, KIND_LABEL, type Memory } from "./api";
 import { PageHead, Source, changed } from "./bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ type Result = {
 const SOURCES = ["Claude", "ChatGPT", "Cursor", "Gemini", "Copilot", "Manual"];
 const TONE = { nuevo: "success", corregido: "info", repetido: "neutral" } as const;
 const ACTION: Record<Result["memories"][number]["action"], string> = { nuevo: "Nuevo", corregido: "Corregido", repetido: "Ya lo sabía" };
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function Inner() {
   const params = useSearchParams();
@@ -42,7 +41,11 @@ function Inner() {
   const [ex, setEx] = useState(0);
   const [open, setOpen] = useState(() => !!(params.get("nueva") || welcome));
 
-  const load = () => api<{ sessions: Sess[] }>("/api/v1/sessions").then((r) => { setSessions(r.sessions); if (!r.sessions.length) setOpen(true); });
+  const [loadErr, setLoadErr] = useState("");
+  const load = () =>
+    api<{ sessions: Sess[] }>("/api/v1/sessions")
+      .then((r) => { setSessions(r.sessions); setLoadErr(""); if (!r.sessions.length) setOpen(true); })
+      .catch((e) => setLoadErr(errMsg(e)));
   useEffect(() => void load(), []);
 
   function example() {
@@ -65,8 +68,8 @@ function Inner() {
       setTitle("");
       load();
       changed();
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(errMsg(e));
     }
     setBusy(false);
   }
@@ -206,6 +209,7 @@ function Inner() {
             <h2>Guardadas</h2>
             {!!sessions?.length && <span className="sv-count">{sessions.length}</span>}
           </header>
+          {loadErr && <p className="ea-err sv-err" role="alert">{loadErr}</p>}
           {sessions?.length === 0 && <EmptyState bare className="sv-empty" title="Aún no hay sesiones" text="Pega una conversación o prueba con un ejemplo." />}
           {!!sessions?.length && (
             <div className="sv-table ea-scroll">
@@ -226,7 +230,7 @@ function Inner() {
                           <Source name={x.source} size={18} />
                           <span className="min-w-0">
                             <Link href={`/app/sesiones/${x.id}`} className="sv-cell__title" onClick={(e) => e.stopPropagation()}>{x.title}</Link>
-                            <span className="ea-table__clip sv-cell__pre">{x.preview.replace(/^\s*[^:\n]{1,20}:\s*/gm, "").split("\n").slice(0, 2).join(" ")}</span>
+                            <span className="ea-table__clip sv-cell__pre">{userPreview(x.preview)}</span>
                           </span>
                         </span>
                       </td>

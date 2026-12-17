@@ -4,17 +4,15 @@ import { Dialog } from "@/components/ui/dialog";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { api, ago, KIND_LABEL, type Memory } from "./api";
+import { api, ago, errMsg, plural, MINE, KIND_LABEL, type Memory } from "./api";
 import { PageHead, Source, changed } from "./bits";
 import { Button } from "@/components/ui/button";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
 import { IcArrowLeft, IcTrash } from "./icons";
 
 type Data = { session: { id: string; title: string; source: string; text: string; createdAt: string; memoryIds: string[] }; memories: Memory[] };
-const MINE = /^\s*(usuario|user|yo|human|humano|cliente)\s*:/i;
 const words = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 3);
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Qué recuerdo salió de esta línea, si salió alguno. */
 function source(line: string, memories: Memory[]) {
@@ -36,10 +34,12 @@ export default function SessionDetail({ id }: { id: string }) {
   const [d, setD] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [sure, setSure] = useState(false);
+  const [deleting, setDeleting] = useState<"sola" | "todo" | null>(null);
+  const [delErr, setDelErr] = useState("");
   // El recuerdo bajo el puntero: se marca a la vez en la conversación y en la lista.
   const [hot, setHot] = useState<string | null>(null);
   useEffect(() => {
-    api<Data>(`/api/v1/sessions/${id}`).then(setD).catch((e) => setErr(e.message));
+    api<Data>(`/api/v1/sessions/${id}`).then(setD).catch((e) => setErr(errMsg(e)));
   }, [id]);
 
   const lines = useMemo(() => {
@@ -54,10 +54,19 @@ export default function SessionDetail({ id }: { id: string }) {
     });
   }, [d]);
 
+  // Un solo borrado a la vez: el segundo clic no manda otro DELETE.
   async function del(also: boolean) {
-    await api(`/api/v1/sessions/${id}${also ? "?recuerdos=1" : ""}`, { method: "DELETE" });
-    changed();
-    router.push("/app/sesiones");
+    if (deleting) return;
+    setDeleting(also ? "todo" : "sola");
+    setDelErr("");
+    try {
+      await api(`/api/v1/sessions/${id}${also ? "?recuerdos=1" : ""}`, { method: "DELETE" });
+      changed();
+      router.push("/app/sesiones");
+    } catch (e) {
+      setDelErr(errMsg(e));
+      setDeleting(null);
+    }
   }
 
   if (err) return <p className="ea-err">{err} <Link href="/app/sesiones" className="ea-link">Volver</Link></p>;
@@ -153,18 +162,20 @@ export default function SessionDetail({ id }: { id: string }) {
 
       <Dialog
         open={sure}
-        onOpenChange={setSure}
+        onOpenChange={(o) => { if (deleting) return; setSure(o); if (!o) setDelErr(""); }}
         title="¿Qué quieres borrar?"
         description="La conversación sola deja los recuerdos donde están. Con sus recuerdos, tus IAs también dejan de recibirlos."
         size="sm"
         closeButton
         footer={
           <>
-            <Button variant="secondary" onClick={() => del(false)}>Solo la conversación</Button>
-            <Button variant="destructive" onClick={() => del(true)}>Todo, con sus recuerdos</Button>
+            <Button variant="secondary" onClick={() => del(false)} loading={deleting === "sola"} disabled={!!deleting && deleting !== "sola"}>Solo la conversación</Button>
+            <Button variant="destructive" onClick={() => del(true)} loading={deleting === "todo"} disabled={!!deleting && deleting !== "todo"}>Todo, con sus recuerdos</Button>
           </>
         }
-      />
+      >
+        {delErr && <p className="ea-err" role="alert">{delErr}</p>}
+      </Dialog>
     </>
   );
 }
