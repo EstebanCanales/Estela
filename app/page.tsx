@@ -1,77 +1,40 @@
-"use client";
-import React, { useState, useEffect } from 'react';
+import type { Metadata } from "next";
+import "@/components/landing/landing.css";
+import Nav from "@/components/landing/Nav";
+import Hero from "@/components/landing/Hero";
+import Marquee from "@/components/landing/Marquee";
+import Manifesto from "@/components/landing/Manifesto";
+import Steps from "@/components/landing/Steps";
+import Product from "@/components/landing/Product";
+import Flow from "@/components/landing/Flow";
+import Liquid from "@/components/landing/Liquid";
+import Connect from "@/components/landing/Connect";
+import Privacy from "@/components/landing/Privacy";
+import Closing from "@/components/landing/Closing";
+import Reveal from "@/components/landing/Reveal";
 
-// Importar componentes comunes
-import LoadingScreen from "./components/Common/LoadingScreen";
-import Header        from "./components/Layout/Header";
-import Footer        from "./components/Layout/Footer";
-import ScrollToTop   from "./components/Layout/ScrollToTop";
-
-
-// Importar secciones
-import HeroSection from './components/Sections/HeroSection';
-import BenefitsSection from './components/Sections/BenefitsSection';
-import TemplatesSection from './components/Sections/TemplatesSection';
-import TestimonialsSection from './components/Sections/TestimonialsSecction';
-import PlansSection from './components/Sections/PlansSection';
-import FAQSection from './components/Sections/FAQSection';
-import ContactSection from './components/Sections/ContactSection';
-import CTASection from './components/Sections/CTASection';
-
-const App = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadingProgress, setLoadingProgress] = useState(0);
-
-  useEffect(() => {
-    // Simular carga
-    const interval = setInterval(() => {
-      setLoadingProgress(prev => {
-        const newProgress = prev + Math.random() * 20;
-        if (newProgress >= 100) {
-          clearInterval(interval);
-          setTimeout(() => setIsLoading(false), 500);
-          return 100;
-        }
-        return newProgress;
-      });
-    }, 200);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <div className="min-h-screen bg-white text-gray-900 relative overflow-x-hidden">
-      {/* Fondo decorativo */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-0 w-full h-full opacity-5">
-          <div 
-            className="absolute top-1/4 left-1/10 w-96 h-96 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse"
-            style={{ animationDuration: '4s' }}
-          />
-          <div 
-            className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl animate-pulse"
-            style={{ animationDuration: '6s', animationDelay: '2s' }}
-          />
-        </div>
-      </div>
-
-      <LoadingScreen isLoading={isLoading} progress={loadingProgress} />
-      
-      <div className="relative z-10">
-        <Header />
-        <HeroSection />
-        <BenefitsSection />
-        <TemplatesSection />
-        <TestimonialsSection />
-        <PlansSection />
-        <FAQSection />
-        <ContactSection />
-        <CTASection />
-        <Footer />
-        <ScrollToTop />
-      </div>
-    </div>
-  );
+export const metadata: Metadata = {
+  title: "Estela · Memoria persistente para IA",
+  description: "Una memoria para todas tus IAs. Estela guarda tus sesiones y se las recuerda a Claude, ChatGPT, Cursor o tu agente.",
 };
 
-export default App;
+export default function Home() {
+  return (
+    <main className="gx">
+      <div className="gx-grain" aria-hidden="true" />
+      <Nav />
+      <Hero />
+      <Marquee />
+      <Manifesto />
+      <Steps />
+      <Product />
+      <Flow />
+      <div className="gx-wrap gx-rule" />
+      <Connect />
+      <Privacy />
+      <Closing />
+      <Reveal />
+      <Liquid />
+    </main>
+  );
+}

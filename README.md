@@ -1,165 +1,159 @@
-<p align="center">
-  <img src="public/banner-genio.svg" alt="GENIO Banner" width="100%" />
-</p>
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js" />
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white" />
-  <img src="https://img.shields.io/badge/TailwindCSS-0EA5E9?style=for-the-badge&logo=tailwindcss&logoColor=white" />
-  <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" />
-  <img src="https://img.shields.io/badge/ExpoTec-2025-purple?style=for-the-badge" />
-</p>
+<div align="center">
 
-# 🧠 GENIO -- Creador de Sitios Web Inteligente
+# estela
 
-**GENIO** es una plataforma **no-code / low-code** desarrollada por
-**Carlos Sánchez Hernández**, creada para ayudar a **emprendedores,
-tiendas y pymes** a construir su presencia digital fácilmente mediante
-un sistema **drag & drop** intuitivo, moderno y totalmente funcional.
+**Una memoria para todas tus IAs.**
 
-![Genio Preview](https://your-image-url-here.png)
+Estela guarda tus conversaciones con cualquier IA, saca de ellas lo que vale la pena recordar de ti y se lo devuelve a Claude, Cursor, ChatGPT o tu propio agente cuando lo necesitan. Así tu IA ya no empieza de cero.
 
-------------------------------------------------------------------------
+![La landing de Estela](docs/landing.webp)
 
-## 🚀 Descripción General
+</div>
 
-GENIO permite a los usuarios crear sitios web completos sin necesidad de
-programar, combinando **simplicidad visual** con una **arquitectura
-sólida en React y Next.js**.\
-A través de una interfaz intuitiva basada en **Puck**, los usuarios
-pueden agregar secciones, personalizar colores, ajustar diseños y
-publicar su sitio directamente, con todo guardado en base de datos.
+## Qué hace
 
-> 💡 *El propósito de GENIO es empoderar a los pequeños negocios de
-> Costa Rica y Latinoamérica, dándoles acceso a tecnología profesional
-> de forma sencilla y accesible.*
+Cada vez que abres un chat nuevo, tu IA no sabe quién eres, en qué trabajas ni qué decidiste la semana pasada. Estela es la capa que falta en medio: tú o tu IA le pasan las conversaciones, ella se queda con los datos, preferencias, decisiones, proyectos y personas que importan, y cuando una IA pregunta algo, le responde con los recuerdos justos.
 
-------------------------------------------------------------------------
+La memoria es tuya. Puedes ver de dónde salió cada recuerdo, corregirlo, olvidarlo, descargarla entera o borrarla.
 
-## 🧩 Características Principales
+![Memoria: tus números, el grafo chico y la caja para preguntarle](docs/memoria.webp)
 
--   🖱️ **Editor visual drag & drop** (basado en Puck)
--   🎨 **Componentes personalizables**
--   🧠 **Secciones inteligentes:** encabezados, héroes, carruseles,
-    grids, cartas de producto, secciones "Misión y Visión", perfiles,
-    etc.
--   📱 **Diseño responsive** con Tailwind CSS
--   🔒 **Sistema de autenticación seguro**
--   🗄️ **Base de datos PostgreSQL (Prisma)**
--   ⚙️ **API en Node.js / Express / Prisma**
--   💾 **Persistencia en tiempo real**
--   🌐 **Modo tienda y landing page**
+## Arrancar en un minuto
 
-------------------------------------------------------------------------
+Necesitas Node 20 o más nuevo. No hace falta instalar ninguna base de datos.
 
-## 🧱 Stack Tecnológico
-
-  Tecnología               Uso
-  ------------------------ ---------------------------------------
-  **Next.js 14**           Framework principal del frontend
-  **React 18**             Base del sistema visual
-  **Tailwind CSS**         Estilización rápida y responsive
-  **shadcn/ui**            Componentes modernos
-  **Puck (Measured)**      Motor del editor visual drag & drop
-  **Node.js + Express**    Backend del sistema de autenticación
-  **Prisma ORM**           Gestión de base de datos (PostgreSQL)
-  **Prisma**               Base de datos PostgreSQL escalable
-  **TypeScript**           Tipado seguro
-  **Lucide React Icons**   Iconografía moderna
-
-------------------------------------------------------------------------
-
-## 🧩 Componentes Personalizados
-
-GENIO incluye una librería de elementos diseñados para sitios
-empresariales y tiendas:
-
--   **Encabezado**
--   **Hero Section**
--   **Grid / Flex / Galería**
--   **Carta de Producto**
--   **Sección de Texto**
--   **Misión / Visión / Valores**
--   **Carrusel**
--   **Carta de Perfil**
--   **Espacio**
--   **Video (en desarrollo)**
-
-------------------------------------------------------------------------
-
-## 🔐 Seguridad
-
--   Contraseña mínima de 8 caracteres\
--   Al menos 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial\
--   Contraseñas encriptadas con **bcrypt**
--   Protección de rutas con **JWT**
--   Validación de datos tanto en frontend como backend
-
-------------------------------------------------------------------------
-
-## 🧰 Scripts Principales
-
-``` bash
+```bash
+git clone https://github.com/EstebanCanales/GenioApp.git estela
+cd estela
 npm install
 npm run dev
-npm run build
-npm start
-npx prisma db push
 ```
 
-------------------------------------------------------------------------
+Abre http://localhost:3000. Para llenarla con datos de ejemplo, deja la app corriendo y en otra terminal:
 
-## 🧠 Estructura del Proyecto
+```bash
+npm run seed
+```
 
-    app/
-     ├── api/
-     │   └── auth/
-     │       ├── register/route.ts
-     │       └── login/route.ts
-     ├── puck/
-     │   ├── config.tsx
-     │   └── page.tsx
-     ├── components/
-     │   ├── FloatingInput.tsx
-     │   ├── Modal.tsx
-     │   ├── LogoGenio.tsx
-     │   └── ...
-     ├── (auth)/
-     │   ├── Register.tsx
-     │   ├── Login.tsx
-     │   └── ...
-     └── lib/
-         ├── prisma.ts
-         ├── validations.ts
-         └── utils.ts
+Entra en http://localhost:3000/entrar con `demo@estela.dev` y `estela123`. El seed arma tres semanas de historia de un proyecto de ejemplo: 38 recuerdos, sesiones de Claude, Gemini y Cursor, tres llaves y las preguntas que cada IA le hizo a tu memoria, cada cosa en su fecha. Puedes correrlo las veces que quieras; empieza de cero cada vez.
 
-------------------------------------------------------------------------
+Todo se guarda en `data/estela.json`, que git ignora.
 
-## 💡 Filosofía del Proyecto
+## Lo que hay adentro
 
-> "GENIO no es solo una herramienta.\
-> Es el puente entre la creatividad de las personas y la tecnología que
-> las hace visibles."
+| Página | Para qué |
+| --- | --- |
+| **Memoria** | Tus números, un grafo chico de todo lo que sabe, una caja para preguntarle como lo haría tu IA (con lo que de verdad le llega por MCP) y la tabla de recuerdos. Cada recuerdo abre su historial: de dónde vino, cuántas veces lo usaron y cómo cambió. |
+| **Grafo** | Toda tu memoria como una nube de puntos de luz en 3D. Los recuerdos se agrupan por tipo, se unen cuando hablan de lo mismo y se pueden buscar, filtrar y recorrer en el tiempo. |
+| **Sesiones** | Pega una conversación y mira lo que aprendió. Cada sesión muestra el chat con las líneas que se volvieron recuerdo marcadas. |
+| **Actividad** | Qué IA preguntó qué y cuándo, en un calendario de 35 días. |
+| **Conectar** | Llaves, el bloque listo para MCP y ejemplos de la API. |
+| **Tu memoria** | Descárgala en Markdown o JSON, o bórrala entera. |
 
-Cada decisión en su desarrollo está pensada para: - Simplificar el
-diseño web sin perder personalización.\
-- Reducir las barreras técnicas para emprendedores.\
-- Fomentar el uso de tecnologías modernas en Costa Rica.
+`Ctrl+K` o `⌘K` busca en tu memoria desde cualquier página.
 
-------------------------------------------------------------------------
+![El grafo de tu memoria](docs/grafo.webp)
 
-## 👤 Autor
+![Una sesión con las líneas que se volvieron recuerdo](docs/sesion.webp)
 
-<p align="left">
-  <img src="public/logo-genio.svg" alt="GENIO Logo" width="70" align="left" style="margin-right:10px;" />
-  <strong>Carlos Eduardo Sánchez Hernández</strong><br/>
-  Colegio Técnico Profesional CEDES Don Bosco<br/>
-  🇨🇷 San José, Costa Rica<br/>
-  💻 Especialidad en Desarrollo Web
-</p>
+## Cómo piensa
 
-------------------------------------------------------------------------
+Una sesión es una conversación pegada tal cual, con líneas `Usuario:` y `Claude:` (o el nombre de cualquier IA).
 
-## 📄 Licencia
+1. **Extrae.** Toma solo lo que dijo la persona y lo clasifica en dato, preferencia, decisión, proyecto o persona. Sin llave de IA usa reglas locales. Con `ANTHROPIC_API_KEY` en `.env.local`, Claude escribe cada recuerdo como una frase limpia.
+2. **Ordena.** Si un recuerdo nuevo es casi igual a uno viejo, no lo duplica. Si lo corrige ("ya no usamos MongoDB, ahora Postgres"), reemplaza al viejo y guarda la versión anterior en su historial. Algo que ya se corrigió no vuelve a entrar.
+3. **Recuerda.** La búsqueda combina BM25, palabras relacionadas (así "¿qué base de datos usa?" encuentra "Postgres") y un empujón a lo más reciente.
 
-MIT License © 2025 --- Carlos Sánchez Hernández\
-Libre para uso educativo y de innovación tecnológica.
+Todo eso vive en `lib/memory.ts`.
+
+## Conectar tu IA
+
+En la app, entra a **Conectar** y crea una llave. La app tiene que estar corriendo.
+
+### Por MCP (Claude Desktop, Cursor y cualquier cliente MCP)
+
+Copia el bloque que te da la página en `claude_desktop_config.json` o `.cursor/mcp.json`. Se ve así:
+
+```json
+{
+  "mcpServers": {
+    "estela": {
+      "command": "node",
+      "args": ["/ruta/a/estela/scripts/mcp.mjs"],
+      "env": {
+        "ESTELA_URL": "http://localhost:3000",
+        "ESTELA_KEY": "est_tu_llave"
+      }
+    }
+  }
+}
+```
+
+El servidor es `scripts/mcp.mjs`, no tiene dependencias y le da a tu IA cuatro herramientas:
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `recall` | Busca los recuerdos que responden a una pregunta |
+| `remember` | Guarda un recuerdo suelto |
+| `save_session` | Guarda una conversación entera y aprende de ella |
+| `forget` | Olvida un recuerdo |
+
+![Conectar: llaves, MCP y API](docs/conectar.webp)
+
+### Por API
+
+Todas las rutas aceptan `Authorization: Bearer est_…`.
+
+```bash
+curl "http://localhost:3000/api/v1/recall?q=que+base+de+datos+usa" \
+  -H "Authorization: Bearer est_tu_llave"
+```
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `GET` | `/api/v1/recall?q=…&limit=6` | Los recuerdos que mejor responden a la pregunta |
+| `POST` | `/api/v1/sessions` | Guarda una sesión (`text`, `title`, `source`) y devuelve lo que aprendió |
+| `GET` | `/api/v1/sessions` | Lista tus sesiones |
+| `GET` | `/api/v1/sessions/:id` | Una sesión con los recuerdos que dejó |
+| `GET` | `/api/v1/memories` | Todos tus recuerdos |
+| `POST` | `/api/v1/memories` | Guarda un recuerdo suelto (`text`, `kind`) |
+| `PATCH` | `/api/v1/memories/:id` | Corrige un recuerdo |
+| `DELETE` | `/api/v1/memories/:id` | Lo olvida |
+| `GET` | `/api/v1/graph` | Tu memoria como nodos y conexiones |
+| `GET` | `/api/v1/activity?limit=200` | Lo que pasó en tu memoria, lo más nuevo primero |
+| `GET` | `/api/v1/stats` | Tus números |
+| `GET` | `/api/v1/export?formato=md` | Toda tu memoria en Markdown (o JSON sin `formato`) |
+
+## Variables
+
+Todas son opcionales; sin ninguna, Estela corre igual. Copia `.env.example` a `.env.local` si quieres cambiar algo.
+
+| Variable | Para qué |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Claude lee cada sesión y escribe los recuerdos en frases limpias |
+| `ESTELA_MODEL` | El modelo que lee las sesiones |
+| `ESTELA_SECRET` | Firma de las cookies; si falta, se genera uno y se guarda en `data/` |
+| `ESTELA_DATA` | Dónde se guarda la base; por defecto `data/estela.json` |
+| `ESTELA_DEMO` | Con `1`, `npm run seed` funciona también con `next start` |
+
+## Hecho con
+
+Next.js 15, React 19 y TypeScript. El grafo usa three.js y `react-force-graph-3d`. Los botones, campos, diálogos y avisos de la app son de [affectUI](https://github.com/flohoeller/affectui), copiados sin cambios (licencia MIT en `components/ui/AFFECTUI-LICENSE`). Las ilustraciones isométricas de la landing son de [Illos](https://github.com/navedux/illos-free-illustrations) (licencia en `public/illos/LICENSE.md`), y los videos de fondo son clips de Pexels pasados por un filtro de puntos hecho a mano.
+
+```
+app/                 landing, /entrar, /empezar, /app y la API en /api/v1
+components/landing/  la landing: video con filtro de puntos, vidrio e ilustraciones
+components/app/      el producto por dentro, con el grafo en GraphCanvas.tsx
+components/ui/       componentes de affectUI
+lib/                 store (archivo JSON), auth (scrypt y cookie firmada), memory (el núcleo)
+scripts/             mcp.mjs (servidor MCP) y seed.mjs (datos de ejemplo)
+docs/                las capturas de este README
+```
+
+## Límites conocidos
+
+Es un archivo JSON con una escritura a la vez, pensado para correr en una sola compu. Para producción, el siguiente paso es Postgres con pgvector y búsqueda por significado con embeddings, en lugar de la lista de palabras relacionadas.
+
+---
+
+Hecho por Esteban Canales en Costa Rica. Empezó como Genio, un proyecto de ExpoTec 2025.

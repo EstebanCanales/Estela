@@ -1,39 +1,10 @@
-import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
-export const runtime = "nodejs";
+import { register, startSession } from "@/lib/auth";
+import { body, fail, json } from "@/lib/http";
 
 export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const { email, password, name, lastName } = body;
-
-    if (!email || !password || !name || !lastName) {
-      return NextResponse.json({ error: "Todos los campos son requeridos" }, { status: 400 });
-    }
-
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return NextResponse.json({ error: "El correo ya está registrado" }, { status: 400 });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const user = await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        name,
-        lastName,
-      },
-    });
-
-    return NextResponse.json({ message: "Usuario creado con éxito", user });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: "Error al registrar usuario" }, { status: 500 });
-  }
+  const { email = "", name = "", password = "" } = await body(req);
+  const r = await register(String(email), String(name), String(password));
+  if ("error" in r) return fail(r.error!);
+  await startSession(r.user.id);
+  return json({ user: r.user }, 201);
 }

@@ -1,33 +1,22 @@
 // app/layout.tsx
 import "./styles.css";
-import BotpressWidget from "./components/Chatbot/BotpressWidget";
-import { ThemeProvider } from "@/context/theme-context";
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import { Nunito } from "next/font/google";
 
-const setInitialTheme = `
-(function() {
-  try {
-    const theme = localStorage.getItem('theme');
-    if (theme === 'dark') document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
-  } catch (e) {}
-})();
-`;
+// Títulos: Nunito, redonda. El acento es su misma itálica.
+const display = Nunito({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
+
+export const metadata: Metadata = {
+  title: "Estela",
+  description: "Memoria persistente para IA.",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        {/* Script que aplica el modo oscuro antes de que React monte */}
-        <script dangerouslySetInnerHTML={{ __html: setInitialTheme }} />
-      </head>
-      <body>
-        <ThemeProvider>
-          {children}
-          <BotpressWidget />
-          <SpeedInsights />
-        </ThemeProvider>
-      </body>
+    <html lang="es" className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
