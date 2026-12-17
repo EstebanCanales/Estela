@@ -11,6 +11,8 @@
 
 ### *Lo que le cuentas a una, lo recuerdan todas.*
 
+**[Verla en vivo](https://estela-eight-orpin.vercel.app)** · entra con `demo@estela.dev` / `estela123`
+
 <br />
 
 ![Estela](docs/landing.webp)
@@ -27,7 +29,7 @@
 
 **Sesiones** · pegas una conversación y Estela saca de ella datos, preferencias, decisiones, proyectos y personas.<br />
 **Memoria** · cada recuerdo con su origen, su historial y cuántas veces lo usaron.<br />
-**Grafo** · toda tu memoria conectada en 3D, para buscarla, filtrarla y recorrerla en el tiempo.<br />
+**Grafo** · toda tu memoria como un diagrama: de qué IA y de qué sesión vino cada recuerdo, y cuáles comparten tema.<br />
 **Actividad** · qué IA preguntó qué y cuándo.<br />
 **Conectar** · una llave por IA, por MCP o por API.<br />
 **Tu memoria** · descárgala en Markdown o JSON, o bórrala entera.
